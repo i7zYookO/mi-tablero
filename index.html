@@ -261,7 +261,8 @@ body.gated{overflow:hidden}
 .setrow .sact{flex:none;display:flex;gap:6px}
 @media (max-width:420px){.setrow{flex-wrap:wrap}.setrow .sact{width:100%;justify-content:flex-end}}
 
-nav.tabbar .wrap{grid-template-columns:repeat(5,1fr)}
+nav.tabbar .wrap{grid-template-columns:3fr 3fr 2.7fr 2fr 2fr 2fr}
+nav.tabbar button{font-size:.68rem;min-width:0}nav.tabbar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.tabbar button.center{position:relative}
 nav.tabbar button.center svg.i{box-sizing:content-box;width:30px;height:30px;padding:13px;border-radius:50%;background:var(--accent);color:var(--accent-fg);margin-top:-30px;box-shadow:0 6px 16px rgba(0,0,0,.25);border:4px solid var(--surface)}
 nav.tabbar button.center[aria-current="true"] svg.i{background:#1f6f5c;color:#fff;transform:scale(1.04)}
@@ -417,6 +418,7 @@ div.cbar{cursor:default}
   <button type="button" data-tab="dash" id="tabDash" class="center"></button>
   <button type="button" data-tab="ideas" id="tabIdeas"></button>
   <button type="button" data-tab="journal" id="tabJournal"></button>
+  <button type="button" data-tab="money" id="tabMoney"></button>
 </div></nav>
 
 <button class="fab" id="fab" type="button" aria-label="Nueva tarea" hidden></button>
@@ -1032,7 +1034,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(renderPending&&!edit
 function doRender(){
   renderPending=false;try{purgeOld()}catch(e){console.warn(e)}
   const main=$("main"),y=window.scrollY;main.replaceChildren();
-  let tab=ui.view.startsWith("p:")?"home":ui.view==="money"?"dash":ui.view;
+  let tab=ui.view.startsWith("p:")?"home":ui.view;
   const back=$("backBtn");back.hidden=true;
   if(ui.view.startsWith("p:")){const p=state.projects[ui.view.slice(2)];if(p&&!p.archived){renderProject(main,p);back.hidden=false}else{ui.view="home"}}
   if(ui.view==="dash"){$("title").textContent="Inicio";renderDash(main)}
@@ -1040,7 +1042,7 @@ function doRender(){
   else if(ui.view==="habits"){$("title").textContent="Hábitos";renderHabits(main)}
   else if(ui.view==="ideas"){$("title").textContent="Ideas";renderIdeas(main)}
   else if(ui.view==="journal"){$("title").textContent="Diario";renderJournal(main)}
-  else if(ui.view==="money"){$("title").textContent="Finanzas";renderMoney(main);back.hidden=false}
+  else if(ui.view==="money"){$("title").textContent="Finanzas";renderMoney(main)}
   const jDone=ui.view==="journal"&&!!state.journal[key(today())];
   $("fab").hidden=ui.view==="dash";
   $("fab").setAttribute("aria-label",jDone?"Editar nota de hoy":({habits:"Nuevo hábito",ideas:"Nueva idea",journal:"Nota de hoy",money:"Nuevo gasto o ingreso"}[ui.view]||"Nueva tarea"));
@@ -1051,8 +1053,8 @@ function doRender(){
 }
 $("fab").addEventListener("click",()=>ui.view==="habits"?openHabitModal():ui.view==="ideas"?openIdeaModal():ui.view==="journal"?openJournalModal():ui.view==="money"?openMoneyModal():openTaskModal(ui.view.startsWith("p:")?ui.view.slice(2):null));
 $("gearBtn").append(ic("gear"));$("gearBtn").addEventListener("click",openSettings);
-$("backBtn").append(ic("back"));$("backBtn").addEventListener("click",()=>go(ui.view==="money"?"dash":"home"));
-[["tabDash","brain","Inicio"],["tabHome","folder","Proyectos"],["tabHabits","repeat","Hábitos"],["tabIdeas","bulb","Ideas"],["tabJournal","book","Diario"]].forEach(([id,i,t])=>{const b=$(id);b.append(ic(i),el("span",{text:t}));b.addEventListener("click",()=>go(b.dataset.tab))});
+$("backBtn").append(ic("back"));$("backBtn").addEventListener("click",()=>go("home"));
+[["tabDash","brain","Inicio"],["tabHome","folder","Proyectos"],["tabHabits","repeat","Hábitos"],["tabIdeas","bulb","Ideas"],["tabJournal","book","Diario"],["tabMoney","cash","Dinero"]].forEach(([id,i,t])=>{const b=$(id);b.append(ic(i),el("span",{text:t}));b.addEventListener("click",()=>go(b.dataset.tab))});
 
 /* ---------- modal ---------- */
 function modal(build){

@@ -401,6 +401,20 @@ div.cbar{cursor:default}
 .catpick button{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:500 .84rem var(--font-body);padding:6px 11px;border-radius:999px;cursor:pointer}
 .catpick button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .money-m input[type=date]{font:inherit;color:var(--fg);background:var(--surface-2);border:1px solid transparent;border-radius:10px;padding:9px 12px}
+
+/* review semanal */
+.wtitle{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.wtitle b{font-family:var(--font-display);font-size:1.05rem}.wtitle svg.i{color:var(--accent)}
+.weekm>.wtitle:first-of-type{border-top:0;padding-top:0}
+.wsum{display:grid;gap:10px}
+.wq{display:grid;gap:4px}.wq.row{display:flex;align-items:center;gap:8px}
+.wnexted{display:grid;gap:6px}
+.wview{display:grid;gap:10px}
+.jbody .wview{display:none}.jbody.open .wview{display:grid;margin-bottom:8px}
+.wpri,.wnext{margin:0;padding-left:0;list-style:none;display:grid;gap:4px;font-size:.9rem}
+.wnext{padding-left:1.3em;list-style:decimal}
+.wpri li{display:flex;gap:6px;align-items:flex-start}.wpri svg.i{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
+.wpri li.ok svg.i{color:var(--accent)}.wpri li.no svg.i{color:var(--danger)}.wpri li.no span{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -869,15 +883,19 @@ function openJournalModal(){
     const ta=el("textarea",{rows:old.length?"4":"7",placeholder:old.length?"Sigue escribiendo…":"¿Cómo te fue hoy? Qué hiciste, qué aprendiste, cómo te sentiste…",maxlength:"10000"});
     const clearDraft=draft(ta,"journal."+k);
     const ae=attEditor([],{compact:true});let score=cur&&cur.score||null;
+    const rv=isSun(k)?weekEditor(k,cur):null;
     const save=()=>{if(ae.busy()||old.some(p=>p.ae.busy())){toast("Primero detén la grabación");return}
       if(key(today())!==k){close();toast("Ya cambió el día. Solo se puede escribir la nota de hoy.");return}
       const parts=old.map(p=>({at:p.at,text:p.ta.value.trim(),att:p.ae.get()})).filter(p=>p.text||p.att.length);
       const nat=ae.get();if(ta.value.trim()||nat.length)parts.push({at:now,text:ta.value.trim(),att:nat});
-      if(!parts.length&&!score){ta.focus();return}
-      put("journal",Object.assign({},cur||{id:k,createdAt:now},{parts,text:parts.map(p=>p.text).filter(Boolean).join("\n\n"),att:[],score:score||null,updatedAt:Date.now()}));clearDraft();close();forceRender();toast("Nota del día guardada")};
+      const week=rv?rv.get():(cur&&cur.week)||null;
+      if(!parts.length&&!score&&!hasWeek({week})){ta.focus();return}
+      put("journal",Object.assign({},cur||{id:k,createdAt:now},{parts,text:parts.map(p=>p.text).filter(Boolean).join("\n\n"),att:[],score:score||null,week,updatedAt:Date.now()}));
+      clearDraft();if(rv)rv.clear();close();forceRender();toast(rv?"Review semanal guardada":"Nota del día guardada")};
     const t=today();
-    d.append(el("div",{class:"mbody"},el("h3",{text:(cur?"Editar diario · ":"Diario · ")+DOWL[t.getDay()]+" "+t.getDate()+" de "+MESL[t.getMonth()]}),
-      el("p",{class:"note",text:"Solo puedes escribir la nota de hoy. Cada vez que vuelves se agrega un párrafo nuevo con la hora, y la voz, fotos o dibujos quedan en ese párrafo."}),
+    d.append(el("div",{class:"mbody"+(rv?" weekm":"")},el("h3",{text:(rv?"Domingo de review · ":cur?"Editar diario · ":"Diario · ")+(rv?"":DOWL[t.getDay()]+" ")+t.getDate()+" de "+MESL[t.getMonth()]}),
+      el("p",{class:"note",text:rv?"Cada domingo tu nota es la review de la semana: mira tus números, responde lo que quieras y elige tus 3 prioridades. Abajo puedes escribir tu nota del día como siempre.":"Solo puedes escribir la nota de hoy. Cada vez que vuelves se agrega un párrafo nuevo con la hora, y la voz, fotos o dibujos quedan en ese párrafo."}),
+      ...(rv?rv.nodes:[]),
       el("span",{class:"lbl",text:"¿Qué tal estuvo el día?"}),scorePick(score,v=>score=v),
       ...old.map(p=>el("div",{class:"jpart edit"},el("span",{class:"jtime",text:hm(p.at)}),p.ta,p.ae.node)),
       el("div",{class:"jpart edit"+(old.length?" new":"")},el("span",{class:"jtime",text:hm(now)+(old.length?" · nuevo párrafo":"")}),ta,ae.node),
@@ -893,15 +911,80 @@ function journalStats(){
   const sc=[];for(let x=m0;x<=t;x=addDays(x,1)){const e=state.journal[key(x)];if(e&&e.score)sc.push(e.score)}
   return{streak:s,month:mn,monthDays:t.getDate(),first:ks[0]||null,total:ks.length,avg:sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:null};
 }
+/* ---------- review semanal (la nota del domingo) ---------- */
+const WQ=[["good","¿Qué hice bien?","Lo que salió bien, aunque sea pequeño"],["bad","¿Qué hice mal?","Sin castigarte: qué no salió y por qué"],["improve","¿Qué puedo mejorar?","Un cambio concreto para la próxima semana"],
+  ["win","Mi mayor logro de la semana","Algo de lo que te sientas orgulloso"],["learn","Lo que aprendí","Una lección, idea o habilidad nueva"],["thanks","Agradezco por…","Personas, momentos, oportunidades"]];
+const isSun=k=>parse(k).getDay()===0;
+function weekData(sunK){
+  const end=parse(sunK),start=addDays(end,-6),t0=start.getTime(),t1=addDays(end,1).getTime(),ks=[],lim=today();for(let i=0;i<7;i++)ks.push(key(addDays(start,i)));
+  const habits=habitList().map(h=>{let done=0,exp=0;for(const k of ks){const d=parse(k);if(d>lim||startOf(h)>d)continue;if(has(h,k))done++;exp+=dowOf(h)?(sched(h,d)?1:0):tgt(h)/7}
+    return{h,done,exp,pct:exp?Math.min(1,done/exp):null}}).filter(x=>x.exp>0||x.done);
+  const hDone=habits.reduce((a,x)=>a+Math.min(x.done,x.exp),0),hExp=habits.reduce((a,x)=>a+x.exp,0);
+  const jDays=ks.filter(k=>state.journal[k]).length,sc=ks.map(k=>state.journal[k]&&state.journal[k].score).filter(Boolean);
+  const mw=(a,b)=>moneyList().filter(x=>x.date>=a&&x.date<=b),xs=mw(ks[0],ks[6]),out=xs.filter(x=>x.type==="out");
+  const tOut=out.reduce((s,x)=>s+x.amount,0),tIn=xs.filter(x=>x.type==="in").reduce((s,x)=>s+x.amount,0);
+  const prevOut=mw(key(addDays(start,-7)),key(addDays(start,-1))).filter(x=>x.type==="out").reduce((s,x)=>s+x.amount,0);
+  const bc={};out.forEach(x=>bc[x.cat]=(bc[x.cat]||0)+x.amount);const topCat=Object.entries(bc).sort((a,b)=>b[1]-a[1])[0]||null;
+  const inW=t=>(t||0)>=t0&&(t||0)<t1;
+  const steps=Object.values(state.steps).filter(s=>inW(s.at)),tasks=Object.values(state.items).filter(i=>i.kind==="task"&&i.done&&inW(i.doneAt));
+  const ideas=Object.values(state.items).filter(i=>i.kind==="idea"&&inW(i.createdAt)).length;
+  return{start,end,habits,hPct:hExp?Math.min(1,hDone/hExp):null,jDays,avg:sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:null,tOut,tIn,prevOut,topCat,steps,tasks,ideas};
+}
+function prevPriorities(sunK){const p=state.journal[key(addDays(parse(sunK),-7))];return p&&p.week&&Array.isArray(p.week.next)?p.week.next.filter(Boolean):[]}
+const hasWeek=e=>!!(e&&e.week&&(WQ.some(([k])=>e.week[k])||(e.week.next||[]).some(Boolean)||e.week.energy));
+function weekSummary(sunK){
+  const W=weekData(sunK),tile=(big,lbl)=>el("div",{class:"stat"},el("b",{text:big}),el("span",{text:lbl}));
+  const box=el("div",{class:"wsum"});
+  box.append(el("span",{class:"lbl",text:"Tu semana · "+W.start.getDate()+" "+MES[W.start.getMonth()]+" al "+W.end.getDate()+" "+MES[W.end.getMonth()]}),
+    el("div",{class:"hsum four"},tile(pctTxt(W.hPct),"de tus hábitos"),tile(W.jDays+"/7","días con diario"+(W.avg?" · "+W.avg+"/10":"")),
+      tile(money(W.tOut),"gastaste"+(W.prevOut?" · "+(W.tOut>W.prevOut?"▲ ":"▼ ")+money(Math.abs(W.tOut-W.prevOut))+" vs la anterior":"")),
+      tile(String(W.steps.length+W.tasks.length),"pasos y tareas hechos")));
+  if(W.habits.length){const hp=el("div",{class:"hper"});
+    W.habits.forEach(x=>hp.append(el("div",{class:"hrow"},el("span",{class:"hname",text:x.h.name}),el("span",{class:"hbar"},el("i",{style:"width:"+Math.round((x.pct||0)*100)+"%"})),
+      el("span",{class:"hval",text:pctTxt(x.pct)}),el("span",{class:"hst",text:x.done+" de "+Math.round(x.exp)}))));box.append(hp)}
+  const notes=[],rk=W.habits.filter(x=>x.pct!=null).sort((a,b)=>b.pct-a.pct);
+  if(rk.length>1&&rk[0].pct>rk[rk.length-1].pct)notes.push("Tu mejor hábito fue "+rk[0].h.name+" y el que más te costó, "+rk[rk.length-1].h.name+".");
+  if(W.topCat)notes.push("Donde más gastaste: "+W.topCat[0]+" ("+money(W.topCat[1])+").");
+  if(W.tIn)notes.push("Te entraron "+money(W.tIn)+".");
+  const pn=[...new Set(W.steps.map(s=>(state.projects[s.project]||{}).name).filter(Boolean))];if(pn.length)notes.push("Avanzaste en "+pn.join(", ")+".");
+  if(W.ideas)notes.push("Anotaste "+W.ideas+" idea"+(W.ideas>1?"s":"")+".");
+  if(notes.length)box.append(el("p",{class:"note",text:notes.join(" ")}));
+  return box;
+}
+function weekView(e){const w=e&&e.week;if(!hasWeek(e))return null;const box=el("div",{class:"wview"});
+  const prev=prevPriorities(e.id);
+  if(prev.length&&Array.isArray(w.prevDone))box.append(el("div",{class:"wq"},el("span",{class:"lbl",text:"Prioridades de la semana pasada"}),
+    el("ul",{class:"wpri"},...prev.map((p,i)=>el("li",{class:w.prevDone[i]?"ok":"no"},ic(w.prevDone[i]?"check":"x"),el("span",{text:p}))))));
+  for(const [k,q] of WQ)if(w[k])box.append(el("div",{class:"wq"},el("span",{class:"lbl",text:q}),el("p",{class:"jtext",text:w[k]})));
+  if(w.energy)box.append(el("div",{class:"wq row"},el("span",{class:"lbl",text:"Energía de la semana"}),scoreBadge(w.energy)));
+  const nx=(w.next||[]).filter(Boolean);if(nx.length)box.append(el("div",{class:"wq"},el("span",{class:"lbl",text:"Prioridades de la próxima semana"}),el("ol",{class:"wnext"},...nx.map(t=>el("li",{text:t})))));
+  return box}
+function weekEditor(k,cur){
+  const w=Object.assign({},cur&&cur.week),prev=prevPriorities(k),prevDone=prev.map((_,i)=>!!(w.prevDone||[])[i]);
+  const tas={},drafts=[];for(const [f,,ph] of WQ){const x=el("textarea",{rows:"2",placeholder:ph,maxlength:"3000"});x.value=w[f]||"";drafts.push(draft(x,"week."+k+"."+f));tas[f]=x}
+  let energy=w.energy||null;
+  const nx=["La más importante","La segunda","La tercera"].map((ph,i)=>{const x=el("input",{type:"text",maxlength:"140",placeholder:ph});x.value=(w.next||[])[i]||"";drafts.push(draft(x,"week."+k+".n"+i));return x});
+  const nodes=[el("div",{class:"wtitle"},ic("cal"),el("b",{text:"Review semanal"})),weekSummary(k)];
+  if(prev.length){const b=el("div",{class:"qh"});prev.forEach((p,i)=>{const x=el("button",{class:"qhb",type:"button","aria-pressed":String(prevDone[i])},el("span",{class:"qc"},ic("check")),el("span",{text:p}));
+      x.addEventListener("click",()=>{prevDone[i]=!prevDone[i];x.setAttribute("aria-pressed",String(prevDone[i]))});b.append(x)});
+    nodes.push(el("span",{class:"lbl",text:"¿Cumpliste tus prioridades de la semana pasada?"}),b)}
+  for(const [f,q] of WQ)nodes.push(el("label",{class:"wq"},el("span",{class:"lbl",text:q}),tas[f]));
+  nodes.push(el("span",{class:"lbl",text:"¿Cómo estuvo tu energía y ánimo esta semana?"}),scorePick(energy,v=>energy=v));
+  nodes.push(el("span",{class:"lbl",text:"Tus 3 prioridades para la próxima semana"}),el("div",{class:"wnexted"},...nx));
+  nodes.push(el("div",{class:"wtitle"},ic("book"),el("b",{text:"Nota del día"})));
+  return{nodes,get:()=>{const o={prevDone,energy:energy||null,next:nx.map(x=>x.value.trim())};for(const [f] of WQ)o[f]=tas[f].value.trim();return o},clear:()=>drafts.forEach(f=>f())};
+}
 function renderJournal(main){
   const t=today(),tk=key(t),cur=state.journal[tk],st=journalStats();
   main.append(el("div",{class:"hello"},el("h2",{text:DOWL[t.getDay()]+" "+t.getDate()+" de "+MESL[t.getMonth()]}),
     el("span",{class:"note",text:st.total?"Racha "+st.streak+" día"+(st.streak===1?"":"s")+" · este mes "+st.month+" de "+st.monthDays+(st.avg?" · promedio "+st.avg+"/10":""):"Escribe una nota cada día. Solo se puede la de hoy."})));
-  if(cur){main.append(el("section",{class:"panel jtoday"},el("div",{class:"sec-h"},el("span",{class:"jh"},el("span",{class:"lbl",text:"Nota de hoy"}),scoreBadge(cur.score)),
+  if(cur){main.append(el("section",{class:"panel jtoday"},el("div",{class:"sec-h"},el("span",{class:"jh"},el("span",{class:"lbl",text:isSun(tk)?"Review de la semana":"Nota de hoy"}),scoreBadge(cur.score)),
       el("button",{class:"ibtn",type:"button",onclick:openJournalModal},ic("pencil"),"Editar")),
-    jPartsView(cur,false)))}
+    isSun(tk)&&!hasWeek(cur)?el("button",{class:"btn",type:"button",onclick:openJournalModal},ic("cal"),"Hacer la review semanal"):null,
+    weekView(cur),jPartsView(cur,false)))}
   else main.append(el("button",{class:"current jcta",type:"button",style:"--pc:#1f6f5c",onclick:openJournalModal},
-    el("span",{class:"ttl"},ic("book"),el("span",{class:"lbl",text:"Diario"})),el("span",{class:"big",text:"Escribir la nota de hoy"})));
+    el("span",{class:"ttl"},ic("book"),el("span",{class:"lbl",text:"Diario"})),el("span",{class:"big",text:isSun(tk)?"Hacer la review semanal":"Escribir la nota de hoy"})));
+  if(isSun(tk))main.append(el("section",{class:"panel"},weekSummary(tk)));
 
   const hc=habitChecks(t);if(hc)main.append(el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Hábitos de hoy"}),habitSummary(t)),hc));
   // hilo: de ayer hacia atrás hasta la primera nota
@@ -917,9 +1000,9 @@ function renderJournal(main){
     const n=diffDays(t,d),lbl=n===1?"Ayer":DOW[d.getDay()]+" "+d.getDate()+" "+MES[d.getMonth()]+(d.getFullYear()!==t.getFullYear()?" "+d.getFullYear():"");
     const li=el("li",{class:e?"on":"off",style:"--c:"+col(k)+";--cu:"+up+";--cd:"+dn+(i===0?";--first:1":"")},
       el("span",{class:"rail"},el("span",{class:"node"},ic(e?"check":"x"))),
-      el("div",{class:"jbody"},el("span",{class:"jh"},el("span",{class:"lbl",text:lbl}),e?scoreBadge(e.score):null,habitSummary(d),e&&jAttCount(e)?el("span",{class:"chip",text:jAttCount(e)+" archivo"+(jAttCount(e)>1?"s":"")}):null),
-        e?jPartsView(e,true):el("span",{class:"note",text:"Sin nota"})));
-    if(e)li.querySelector(".jbody").addEventListener("click",ev=>{if(ev.target.closest("audio,.thumb"))return;const p=li.querySelector(".jparts");if(p)p.classList.toggle("clamp")});
+      el("div",{class:"jbody"},el("span",{class:"jh"},el("span",{class:"lbl",text:lbl}),e?scoreBadge(e.score):null,habitSummary(d),hasWeek(e)?el("span",{class:"chip good",text:"Review semanal"}):null,e&&jAttCount(e)?el("span",{class:"chip",text:jAttCount(e)+" archivo"+(jAttCount(e)>1?"s":"")}):null),
+        e?weekView(e):null,e?jPartsView(e,true):el("span",{class:"note",text:"Sin nota"})));
+    if(e)li.querySelector(".jbody").addEventListener("click",ev=>{if(ev.target.closest("audio,.thumb"))return;const p=li.querySelector(".jparts");if(p)p.classList.toggle("clamp");li.querySelector(".jbody").classList.toggle("open")});
     tl.append(li)}
   sec.append(tl);
   if(days.length>LIM)sec.append(el("div",null,el("button",{class:"btn ghost",type:"button",onclick:()=>{ui.jrAll=true;saveUi();forceRender()}},"Ver los "+(days.length-LIM)+" días anteriores")));
@@ -1195,7 +1278,7 @@ function renderDash(main){
     area("habits","repeat","Hábitos",hs.length?hDone+"/"+hs.length:"—",hs.length?(hDone===hs.length?"completos hoy":"hechos hoy")+(bestSt?" · racha "+bestSt:""):(hsAll.length?"hoy no toca":"crea el primero")),
     area("home","folder","Proyectos",String(list.length),all.length+" tareas pendientes"),
     area("ideas","bulb","Ideas",String(ideas.length),ideas[0]?"última "+ago(ideas[0].createdAt):"anota la primera"),
-    area("journal","book","Diario",state.journal[tk]?"Hecho":"Pendiente",state.journal[tk]?"nota de hoy lista":"escribe la nota de hoy",state.journal[tk]?"":"warn"),
+    (()=>{const sun=isSun(tk),ok=sun?hasWeek(state.journal[tk]):!!state.journal[tk];return area("journal",sun?"cal":"book",sun?"Review semanal":"Diario",ok?"Hecho":"Pendiente",ok?(sun?"semana revisada":"nota de hoy lista"):(sun?"hoy toca revisar tu semana":"escribe la nota de hoy"),ok?"":"warn")})(),
     (()=>{const S=monthSum(t.getFullYear(),t.getMonth()),bal=S.tIn-S.tOut;return area("money","cash","Finanzas",money(S.tOut),S.xs.length?"gastado en "+MESL[t.getMonth()]+" · te quedan "+money(bal):"anota tus gastos",bal<0?"bad":"")})(),
     area("today","cal","Para hoy",String(dueNow.length),late?late+" vencida"+(late>1?"s":""):(dueNow.length?"tareas":"nada vence hoy"),late?"bad":"")));
 

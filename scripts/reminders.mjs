@@ -52,13 +52,16 @@ async function runUser(u) {
     const parts = [];
     if (pendingH.length) parts.push(`${pendingH.length} hábito${pendingH.length > 1 ? "s" : ""}: ${list}`);
     if (tasks.length) parts.push(`${tasks.length} tarea${tasks.length > 1 ? "s" : ""} para hoy` + (late ? ` (${late} vencida${late > 1 ? "s" : ""})` : ""));
+    if (now.wd === 0) parts.push("hoy toca tu review semanal");
     add("morning", "Buenos días · " + DOWN[now.wd], parts.length ? parts.join(" · ") : "Día libre de pendientes. Elige tu siguiente paso.");
   }
   if (due(prefs.evening || "20:45", now)) {
-    const jd = (await ref.collection("journal").doc(now.key).get()).exists;
+    const jdoc = await ref.collection("journal").doc(now.key).get(), jd = jdoc.exists;
+    const sun = now.wd === 0, wk = jd && jdoc.data().week && Object.values(jdoc.data().week).some(v => Array.isArray(v) ? v.some(Boolean) : !!v);
     const bits = [];
     if (pendingH.length) bits.push(pendingH.map(h => h.name).join(", "));
-    if (!jd) bits.push("tu nota del diario");
+    if (sun && !wk) bits.push("tu review semanal");
+    else if (!jd) bits.push("tu nota del diario");
     if (bits.length) add("evening", pendingH.length ? "Te faltan " + pendingH.length + " hábito" + (pendingH.length > 1 ? "s" : "") : "Escribe tu diario", "Pendiente hoy: " + bits.join(" y ") + ".");
   }
   if (!msgs.length) return;

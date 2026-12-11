@@ -56,13 +56,13 @@ async function runUser(u) {
     const [day, hhmm] = t.remindAt.split("T");
     if (day === now.key && due(hhmm, now)) add("t:" + d.id + ":" + t.remindAt, "🔔 " + t.text, t.note ? String(t.note).slice(0, 140) : (t.kind === "event" ? "Recordatorio de tu evento." : "Recordatorio de tu tarea."));
   }
+  // resúmenes: un pendiente por renglón, con viñeta, para leerlos fácil
   if (prefs.morningOn !== false && due(prefs.morning || "06:00", now)) {
-    const late = tasks.filter(t => t.due < now.key).length, list = pendingH.map(h => h.name).slice(0, 4).join(", ");
-    const parts = [];
-    if (pendingH.length) parts.push(`${pendingH.length} hábito${pendingH.length > 1 ? "s" : ""}: ${list}`);
-    if (tasks.length) parts.push(`${tasks.length} tarea${tasks.length > 1 ? "s" : ""} para hoy` + (late ? ` (${late} vencida${late > 1 ? "s" : ""})` : ""));
-    if (now.wd === 0) parts.push("hoy toca tu review semanal");
-    add("morning", "Buenos días · " + DOWN[now.wd], parts.length ? parts.join(" · ") : "Día libre de pendientes. Elige tu siguiente paso.");
+    const lines = [];
+    for (const h of pendingH) lines.push("• " + h.name + " (hábito)");
+    for (const t of tasks) lines.push("• " + t.text + (t.due < now.key ? " (vencida)" : ""));
+    if (now.wd === 0) lines.push("• Tu review semanal");
+    add("morning", "Buenos días · " + DOWN[now.wd], lines.length ? lines.join("\n") : "Día libre de pendientes. Elige tu siguiente paso.");
   }
   // aviso de la noche: todo lo que quedó pendiente hoy; al tocarlo abre Inicio en "Tus áreas"
   if (prefs.eveningOn !== false && due(prefs.evening || "20:45", now)) {
@@ -70,14 +70,14 @@ async function runUser(u) {
     const sun = now.wd === 0, wk = jd && jdoc.data().week && Object.values(jdoc.data().week).some(v => Array.isArray(v) ? v.some(Boolean) : !!v);
     const todayT = its.docs.map(d => d.data()).filter(i => i.kind === "task" && !i.done && i.due === now.key);
     const steps = ps.docs.map(d => d.data()).filter(p => !p.archived && p.next && p.nextDue === now.key);
-    const bits = [];
-    if (pendingH.length) bits.push("hábitos: " + pendingH.map(h => h.name).join(", "));
-    if (todayT.length) bits.push("tareas: " + todayT.map(t => t.text).slice(0, 4).join(", ") + (todayT.length > 4 ? "…" : ""));
-    if (steps.length) bits.push("pasos: " + steps.map(p => p.next).slice(0, 3).join(", "));
-    if (sun && !wk) bits.push("tu review semanal");
-    else if (!jd) bits.push("tu nota del diario");
+    const lines = [];
+    for (const h of pendingH) lines.push("• " + h.name + " (hábito)");
+    for (const t of todayT) lines.push("• " + t.text + " (vence hoy)");
+    for (const p of steps) lines.push("• " + p.next + " (paso que vence hoy)");
+    if (sun && !wk) lines.push("• Tu review semanal");
+    else if (!jd) lines.push("• Tu nota del diario");
     const n = pendingH.length + todayT.length + steps.length;
-    if (bits.length) add("evening", n ? `Te quedan ${n} pendiente${n > 1 ? "s" : ""} hoy` : "Escribe tu diario", bits.join(" · ") + ".", "./#areas");
+    if (lines.length) add("evening", n ? `Te quedan ${n} pendiente${n > 1 ? "s" : ""} hoy` : "Escribe tu diario", lines.join("\n"), "./#areas");
   }
   if (!msgs.length) return;
 

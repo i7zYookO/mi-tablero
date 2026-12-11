@@ -189,6 +189,7 @@ dialog.modal::backdrop{background:rgba(10,12,16,.55)}
 .current .big.none{font-size:1rem;font-weight:500;opacity:.9}
 .current .meta{font-size:.8rem;opacity:.85}
 .current .ibtn.on-pc{color:#fff}
+.chip.onpc{background:rgba(255,255,255,.2);color:#fff}.chip.onpc.late{background:#fff;color:var(--danger)}
 .current .ibtn.on-pc:hover{background:rgba(255,255,255,.15)}
 .btn.light{background:#fff;color:#161922}
 .btn.ghostpc{background:rgba(255,255,255,.18);color:#fff}
@@ -533,6 +534,38 @@ section.current{cursor:pointer}
 .phrase.qmini{padding:12px 14px;border-radius:14px}
 .phrase.qmini q{font-size:1rem}
 .editp{box-shadow:var(--shadow-up),0 0 0 1px color-mix(in srgb,var(--pc) 50%,transparent)}
+
+/* ===== sin neones ni sombras (Ajustes) ===== */
+html.nofx *{box-shadow:none!important;text-shadow:none!important;filter:none!important}
+html.nofx .pcard,html.nofx .panel,html.nofx ul.list,html.nofx .habit,html.nofx .stat,html.nofx .ov,html.nofx .tile,html.nofx .area,html.nofx .setrow,html.nofx .hslim,html.nofx .phrase,html.nofx .calsec,html.nofx .gear{border:1px solid var(--line)}
+html.nofx .tile{border-top:4px solid var(--pc)}
+html.nofx .current{background:var(--pc)}html.nofx .current.empty{background:#000}
+html.nofx header.top,html.nofx nav.tabbar{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* interruptor */
+.setrow:has(.switch){flex-wrap:nowrap}.setrow:has(.switch) .sact{width:auto}
+.switch{width:46px;height:28px;border-radius:999px;border:0;background:var(--surface-2);position:relative;cursor:pointer;padding:0;flex:none;transition:background .25s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{transform:translateX(18px)}
+/* ===== animaciones suaves (estilo HyperOS) ===== */
+html.anim main.enter>*{animation:hyIn .52s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 38ms)}
+@keyframes hyIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+html.anim dialog.modal[open]{animation:hyPop .38s cubic-bezier(.32,1.25,.5,1) both}
+html.anim dialog.modal[open]::backdrop{animation:hyFade .3s ease both}
+html.anim dialog.modal.closing{animation:hyOut .19s cubic-bezier(.4,0,1,1) both}
+html.anim dialog.modal.closing::backdrop{animation:hyFade .19s ease reverse both}
+html.anim dialog.viewer[open] img{animation:hyPop .36s cubic-bezier(.32,1.25,.5,1) both}
+@keyframes hyPop{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes hyOut{to{opacity:0;transform:translateY(12px) scale(.94)}}
+@keyframes hyFade{from{opacity:0}to{opacity:1}}
+html.anim button,html.anim .gc,html.anim .area,html.anim .tile{transition:transform .28s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .25s,border-color .2s,opacity .2s}
+html.anim button:active,html.anim .area:active,html.anim .pcard:active,html.anim section.current:active{transform:scale(.96)}
+html.anim nav.tabbar button[aria-current="true"] svg.i{animation:hyTab .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes hyTab{0%{transform:scale(.8) translateY(3px)}100%{transform:none}}
+html.anim .calfilters,html.anim .editp,html.anim .agenda{animation:hyIn .4s cubic-bezier(.22,1,.36,1) both}
+html.anim .toast:not([hidden]){animation:hyToast .4s cubic-bezier(.32,1.25,.5,1) both}
+@keyframes hyToast{from{opacity:0;transform:translate(-50%,16px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+html.anim .carousel{scroll-behavior:smooth}
 </style>
 </head>
 <body>
@@ -638,6 +671,11 @@ let ui=Object.assign({view:"dash",layout:"grid",ptab:"tareas",ideaProj:"",openHa
 ui.calFilter=Object.assign({habits:true,tasks:true,steps:true},ui.calFilter||{});
 if(!/^(dash|home|habits|ideas|journal|money|quotes|p:.+)$/.test(ui.view))ui.view="dash";
 let db=null,gotServer=false,lastError=false;
+/* apariencia (por aparato): neones/sombras y animaciones */
+const LOOK_K="tablero.look";
+let look=Object.assign({fx:true,anim:!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)},lsGet(LOOK_K,{}));
+function applyLook(){const r=document.documentElement;r.classList.toggle("nofx",!look.fx);r.classList.toggle("anim",!!look.anim)}
+applyLook();
 
 const $=id=>document.getElementById(id);
 function el(tag,props,...kids){const n=document.createElement(tag);if(props)for(const k in props){const v=props[k];if(v==null||v===false)continue;if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else n.setAttribute(k,v===true?"":v)}for(const c of kids){if(c!=null&&c!==false)n.append(typeof c==="string"?document.createTextNode(c):c)}return n}
@@ -834,6 +872,11 @@ function renderSettings(main){
     sec.append(card("sun","Resumen de la mañana","Lo que toca hoy: hábitos y tareas.",t("morning","06:00")));
     sec.append(card("moon","Aviso de la noche","Hábitos que te faltan del día.",t("evening","20:45")));
   }
+  // apariencia
+  const sw_=(k,label)=>{const b=el("button",{class:"switch",type:"button",role:"switch","aria-checked":String(!!look[k]),"aria-label":label});
+    b.addEventListener("click",()=>{look[k]=!look[k];lsSet(LOOK_K,look);applyLook();b.setAttribute("aria-checked",String(look[k]))});return b};
+  sec.append(card("bolt","Neones y sombras","Brillo neón y sombras suaves en botones y tarjetas.",sw_("fx","Neones y sombras")));
+  sec.append(card("repeat","Animaciones","Transiciones suaves al cambiar de sección y abrir ventanas.",sw_("anim","Animaciones")));
   // nombre para el saludo de Inicio
   const nmI=el("input",{type:"text",maxlength:"30",placeholder:(user&&user.displayName||"Tu nombre").split(/\s+/)[0],"aria-label":"Tu nombre",style:"max-width:150px"});
   nmI.value=prefs.name||lsGet(LS.name,"");
@@ -1270,7 +1313,10 @@ let renderPending=false;
 function editing(){const a=document.activeElement;return a&&a.closest&&a.closest("#main")&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type==="text"))}
 function saveUi(){lsSet(LS.ui,ui)}
 function go(view){if(view==="today"){view="dash";setTimeout(()=>{const x=$("sec-today");if(x)x.scrollIntoView({behavior:"smooth"})},80)}
-  ui.view=view;ui.ptab="tareas";ui.openStep=null;ui.showAllTl=false;ui.editProj=false;saveUi();renderPending=false;forceRender();window.scrollTo(0,0)}
+  ui.view=view;ui.ptab="tareas";ui.openStep=null;ui.showAllTl=false;ui.editProj=false;saveUi();renderPending=false;forceRender();window.scrollTo(0,0);animIn()}
+/* animación al entrar a una sección: sube y aparece con rebote suave, tarjetas en cascada */
+function animIn(){if(!look.anim)return;const m=$("main");m.classList.remove("enter");void m.offsetWidth;m.classList.add("enter");
+  [...m.children].forEach((c,i)=>c.style.setProperty("--i",Math.min(i,8)));clearTimeout(animIn.t);animIn.t=setTimeout(()=>m.classList.remove("enter"),900)}
 function forceRender(){const a=document.activeElement;if(a&&a.blur&&a.closest&&a.closest("#main"))a.blur();renderPending=false;doRender()}
 function render(){if(editing()){renderPending=true;return}doRender()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(renderPending&&!editing())doRender()},60));
@@ -1306,7 +1352,10 @@ $("backBtn").append(ic("back"));$("backBtn").addEventListener("click",()=>go(ui.
 /* ---------- modal ---------- */
 function modal(build){
   const d=el("dialog",{class:"modal"});document.body.append(d);
-  const close=()=>{try{d.close()}catch(e){}d.remove()};
+  let closing=false;
+  const close=()=>{if(closing)return;closing=true;
+    if(look.anim&&d.open){d.classList.add("closing");setTimeout(()=>{try{d.close()}catch(e){}d.remove()},190)}
+    else{try{d.close()}catch(e){}d.remove()}};
   d.addEventListener("close",()=>d.remove());
   d.addEventListener("click",e=>{if(e.target===d)close()});
   build(d,close);
@@ -1322,6 +1371,15 @@ function segPick(opts,cur,onPick){
 const PRIO={1:{t:"Alta",c:"p1"},2:{t:"Media",c:"p2"},3:{t:"Baja",c:"p3"}};
 const prioOf=it=>PRIO[it.prio]?Number(it.prio):2;
 
+/* fecha límite: botones rápidos (el elegido se pinta) + calendario */
+function datePick(id,val){
+  const dt=el("input",{type:"date",id,"aria-label":"Fecha límite"});dt.value=val||"";
+  const quick=el("div",{class:"chips datepick"});
+  const mark=()=>{quick.querySelectorAll("button").forEach(b=>{const n=b.dataset.n;const v=n===""?"":key(addDays(today(),Number(n)));b.setAttribute("aria-pressed",String(dt.value===v))})};
+  [["Hoy",0],["Mañana",1],["En una semana",7],["Sin fecha",null]].forEach(([t,n])=>quick.append(el("button",{class:"chip",type:"button","data-n":n==null?"":String(n),onclick:()=>{dt.value=n==null?"":key(addDays(today(),n));mark()}},t)));
+  dt.addEventListener("change",mark);dt.addEventListener("input",mark);mark();
+  return{input:dt,chips:quick,get:()=>/^\d{4}-\d{2}-\d{2}$/.test(dt.value)?dt.value:null};
+}
 /* tarea: text = título (obligatorio), note = detalles (opcional). Siempre pertenece a un proyecto. */
 function openTaskModal(pid,task){
   const editing_=!!task;let prio=task?prioOf(task):2;
@@ -1332,11 +1390,7 @@ function openTaskModal(pid,task){
     const nt=el("textarea",{id:"mTaskNote",rows:"3",placeholder:"Agregar nota: detalles, links, pasos…",maxlength:"4000"});nt.value=task&&task.note||"";const clearNt=editing_?()=>{}:draft(nt,"tasknote."+proj0);
     let projSel=null;
     if(editing_){projSel=el("select",{id:"mTaskProj","aria-label":"Proyecto"});projList().forEach(p=>projSel.append(el("option",{value:p.id},p.name)));projSel.value=proj0}
-    const dt=el("input",{type:"date",id:"mTaskDate","aria-label":"Fecha límite"});dt.value=task&&task.due||"";
-    const quick=el("div",{class:"chips datepick"}),opts=[["Hoy",0],["Mañana",1],["En una semana",7],["Sin fecha",null]];
-    const mark=()=>{quick.querySelectorAll("button").forEach(b=>{const n=b.dataset.n;const v=n===""?"":key(addDays(today(),Number(n)));b.setAttribute("aria-pressed",String(dt.value===v))})};
-    opts.forEach(([t,n])=>quick.append(el("button",{class:"chip",type:"button","data-n":n==null?"":String(n),onclick:()=>{dt.value=n==null?"":key(addDays(today(),n));mark()}},t)));
-    dt.addEventListener("change",mark);dt.addEventListener("input",mark);mark();
+    const dp=datePick("mTaskDate",task&&task.due),dt=dp.input,quick=dp.chips;
     const save=()=>{const text=tx.value.trim();if(!text){tx.focus();toast("Ponle un título a la tarea");return}
       const proj=projSel?projSel.value:proj0;if(!state.projects[proj]){toast("Ese proyecto ya no existe");return}
       const note=nt.value.trim();
@@ -1361,14 +1415,16 @@ const nextAttOf=p=>Array.isArray(p&&p.nextAtt)?p.nextAtt.filter(a=>a&&a.id):[];
 function attIcons(att){const ts=[...new Set((att||[]).map(a=>a.type))];if(!ts.length)return null;
   const w=el("span",{class:"atticons","aria-label":"Tiene archivos adjuntos"});
   for(const t of ["photo","draw","audio"])if(ts.includes(t))w.append(ic(t==="audio"?"mic":t==="draw"?"brush":"image"));return w}
+function stepDueChip(p,light){const di=p&&p.next?dueInfo(p.nextDue):null;if(!di)return null;const c=el("span",{class:"chip "+di.cls+(light?" onpc":"")});c.append(ic("cal"),di.txt);return c}
 function openNewStepModal(p){
   modal((d,close)=>{
     const ta=el("textarea",{id:"mStepText",rows:"3",placeholder:"Algo concreto que puedas hacer en una sentada. Ej. Mandar 5 cold emails con la plantilla 01",maxlength:"500"});
-    const clearS=draft(ta,"step."+p.id),ae=attEditor([]);
+    const clearS=draft(ta,"step."+p.id),ae=attEditor([]),dp=datePick("mStepDue",null);
     const save=()=>{if(ae.busy()){toast("Primero detén la grabación");return}const t=ta.value.trim();if(!t){ta.focus();return}
-      putProject(Object.assign({},state.projects[p.id],{next:t,nextAt:Date.now(),nextAtt:ae.get()}));clearS();close();forceRender();toast("Nuevo paso en curso")};
+      putProject(Object.assign({},state.projects[p.id],{next:t,nextAt:Date.now(),nextAtt:ae.get(),nextDue:dp.get()}));clearS();close();forceRender();toast("Nuevo paso en curso")};
     ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();save()}});
     d.append(el("div",{class:"mbody"},el("h3",{text:"¿Cuál es tu siguiente paso?"}),el("p",{class:"note",text:p.name}),ta,
+      el("span",{class:"lbl",text:"Fecha límite (opcional)"}),dp.chips,dp.input,
       el("span",{class:"lbl",text:"Evidencia (opcional)"}),ae.node,
       el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Después"),el("button",{class:"btn",type:"button",onclick:save},"Guardar paso"))));
   });
@@ -1378,8 +1434,8 @@ function openCompleteStepModal(p){
   modal((d,close)=>{
     const note=el("textarea",{id:"mStepNote",rows:"3",placeholder:"¿Cómo te fue? Qué salió, qué falta, links… (opcional)",maxlength:"2000"});const clearN=draft(note,"note."+p.id);
     const done=()=>{const c=state.projects[p.id];if(!c||!c.next){close();return}
-      put("steps",{id:"s-"+uid(),project:p.id,text:c.next.slice(0,500),note:note.value.trim(),at:Date.now(),startedAt:c.nextAt||null,att:nextAttOf(c)});
-      putProject(Object.assign({},c,{next:"",nextAt:null,nextAtt:[]}));clearN();close();forceRender();toast("Paso completado")};
+      put("steps",{id:"s-"+uid(),project:p.id,text:c.next.slice(0,500),note:note.value.trim(),at:Date.now(),startedAt:c.nextAt||null,att:nextAttOf(c),due:c.nextDue||null});
+      putProject(Object.assign({},c,{next:"",nextAt:null,nextAtt:[],nextDue:null}));clearN();close();forceRender();toast("Paso completado")};
     d.append(el("div",{class:"mbody"},el("h3",{text:"Completar paso"}),
       el("div",{class:"quote",style:"--pc:"+color(cur)},el("span",{class:"lbl",text:"Paso en curso"}),el("b",{text:cur.next})),
       el("label",{class:"lbl",for:"mStepNote",text:"Nota (opcional)"}),note,
@@ -1390,12 +1446,13 @@ function openCompleteStepModal(p){
 function openEditStepModal(p){
   modal((d,close)=>{
     const ta=el("textarea",{id:"mEditStep",rows:"3",maxlength:"500"});ta.value=p.next||"";
-    const ae=attEditor(nextAttOf(p));
-    d.append(el("div",{class:"mbody"},el("h3",{text:"Editar el paso en curso"}),el("p",{class:"note",text:"Arregla la redacción o agrega evidencia. Para avanzar, usa Completado."}),ta,
+    const ae=attEditor(nextAttOf(p)),dp=datePick("mEditDue",p.nextDue);
+    d.append(el("div",{class:"mbody"},el("h3",{text:"Editar el paso en curso"}),el("p",{class:"note",text:"Arregla la redacción, la fecha o agrega evidencia. Para avanzar, usa Completado."}),ta,
+      el("span",{class:"lbl",text:"Fecha límite (opcional)"}),dp.chips,dp.input,
       el("span",{class:"lbl",text:"Evidencia"}),ae.node,
       el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),
         el("button",{class:"btn",type:"button",onclick:()=>{if(ae.busy()){toast("Primero detén la grabación");return}const t=ta.value.trim();if(!t){ta.focus();return}
-          putProject(Object.assign({},state.projects[p.id],{next:t,nextAtt:ae.get()}));close();forceRender()}},"Guardar"))));
+          putProject(Object.assign({},state.projects[p.id],{next:t,nextAtt:ae.get(),nextDue:dp.get()}));close();forceRender()}},"Guardar"))));
   });
 }
 /* tocar el recuadro: si no hay paso, crea uno; si hay, lo abre con su multimedia */
@@ -1404,7 +1461,7 @@ function openStepBox(p){
   modal((d,close)=>{
     const att=nextAttOf(cur);
     d.append(el("div",{class:"mbody"},el("div",{class:"ttl"},picon(cur,true),el("span",{class:"lbl",text:"Paso en curso · "+cur.name})),
-      el("h3",{text:cur.next}),cur.nextAt?el("span",{class:"note",text:"Empezado "+ago(cur.nextAt)}):null,
+      el("h3",{text:cur.next}),el("div",{class:"chips"},cur.nextAt?el("span",{class:"note",text:"Empezado "+ago(cur.nextAt)}):null,stepDueChip(cur)),
       att.length?attView(att,true):el("p",{class:"note",text:"Sin evidencia todavía. Toca Editar para agregar fotos, voz o dibujos."}),
       el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:()=>{close();openEditStepModal(cur)}},ic("pencil"),"Editar"),
         el("button",{class:"btn",type:"button",onclick:()=>{close();openCompleteStepModal(cur)}},ic("check"),"Completado"))));
@@ -1505,7 +1562,7 @@ function stepCarousel(ps){
   ps.forEach((p,i)=>{
     track.append(el("button",{class:"current focus slide",type:"button",style:"--pc:"+color(p),onclick:()=>go("p:"+p.id)},
       el("span",{class:"ttl"},picon(p,true),el("span",{class:"lbl",text:"Tu siguiente paso · "+p.name}),attIcons(nextAttOf(p))),
-      el("span",{class:"big",text:p.next}),p.nextAt?el("span",{class:"meta",text:"Empezado "+ago(p.nextAt)}):null));
+      el("span",{class:"big",text:p.next}),el("span",{class:"chips"},p.nextAt?el("span",{class:"meta",text:"Empezado "+ago(p.nextAt)}):null,stepDueChip(p,true))));
     if(ps.length>1)dots.append(el("button",{type:"button","aria-label":"Paso "+(i+1),"aria-current":String(i===0),onclick:()=>track.children[i].scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"})}));
   });
   if(ps.length>1)track.addEventListener("scroll",()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth*.9));dots.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",String(j===i)))},{passive:true});
@@ -1513,14 +1570,15 @@ function stepCarousel(ps){
 }
 
 /* ---------- CALENDARIO de Inicio ----------
-   Por día: tareas con fecha límite, hábitos que tocan y pasos de proyecto (completados ese día; los en curso salen hoy). */
+   Por día: tareas con fecha límite, hábitos que tocan y pasos de proyecto
+   (el día que completaste un paso y el día que vence el paso en curso, si le pusiste fecha). */
 const CALF=[["habits","Hábitos","repeat"],["tasks","Tareas","check"],["steps","Pasos de proyecto","arrow"]];
 function dayEvents(d){
   const k=key(d),tk=key(today()),f=ui.calFilter,ev=[];
   if(f.tasks)for(const it of Object.values(state.items)){const p=state.projects[it.project];if(it.kind!=="task"||it.due!==k||!p||p.archived)continue;
     ev.push({kind:"task",text:it.text,done:!!it.done,late:!it.done&&k<tk,pc:color(p),it,p})}
   if(f.steps){for(const st of Object.values(state.steps)){const p=state.projects[st.project];if(!p||p.archived||!st.at||key(new Date(st.at))!==k)continue;ev.push({kind:"step",text:st.text,done:true,pc:color(p),p})}
-    if(k===tk)for(const p of projList())if(p.next)ev.push({kind:"step",text:p.next,done:false,pc:color(p),p})}
+    for(const p of projList())if(p.next&&p.nextDue===k)ev.push({kind:"step",text:p.next,done:false,late:k<tk,pc:color(p),p})}
   let hab=null;
   if(f.habits){const hs=habitList().filter(h=>startOf(h)<=d&&sched(h,d));if(hs.length)hab={hs,n:hs.filter(h=>has(h,k)).length}}
   return{ev,hab};
@@ -1560,7 +1618,7 @@ function calendarSection(){
   ag.append(el("div",{class:"sec-h"},el("b",{text:(key(sel)===key(t)?"Hoy · ":"")+DOWL[sel.getDay()]+" "+sel.getDate()+" de "+MESL[sel.getMonth()]}),el("span",{class:"lbl",text:ev.length+(hab?hab.hs.length:0)?"":"libre"})));
   const ul=el("ul",{class:"aglist"});
   for(const e of ev){ul.append(el("li",{class:(e.done?"done ":"")+(e.late?"late":""),style:"--pc:"+e.pc,onclick:()=>e.it?openTaskModal(e.it.project,e.it):go("p:"+e.p.id)},
-    el("span",{class:"bar"}),el("span",{class:"agt"},el("span",{text:e.text}),el("small",{text:(e.kind==="task"?"Tarea":e.done?"Paso completado":"Paso en curso")+" · "+e.p.name+(e.late?" · vencida":"")}))))}
+    el("span",{class:"bar"}),el("span",{class:"agt"},el("span",{text:e.text}),el("small",{text:(e.kind==="task"?"Tarea":e.done?"Paso completado":"Vence el paso")+" · "+e.p.name+(e.late?" · vencida":"")}))))}
   if(hab)for(const h of hab.hs){const on=has(h,key(sel)),fut=sel>t;
     ul.append(el("li",{class:"hab"+(on?" done":"")},el("button",{class:"qc"+(on?" on":""),type:"button",disabled:fut,"aria-label":on?"Desmarcar":"Marcar hecho",onclick:()=>toggleDay(h,key(sel))},ic("check")),
       el("span",{class:"agt"},el("span",{text:h.name}),el("small",{text:"Hábito"+(h.remind?" · "+h.remind:"")}))))}
@@ -1631,7 +1689,7 @@ function renderProject(main,p){
   cur.append(el("div",{class:"sec-h",style:"align-items:center"},el("span",{class:"ttl"},picon(p,true),el("span",{class:"lbl",text:"Paso en curso"}),attIcons(att)),
       has_?el("button",{class:"ibtn on-pc",type:"button","aria-label":"Editar paso en curso",onclick:()=>openEditStepModal(p)},ic("pencil"),"Editar"):null),
     el("div",{class:"big"+(has_?"":" none"),text:p.next||"No tienes un paso en curso. Toca aquí para definir uno."}),
-    has_&&p.nextAt?el("span",{class:"meta",text:"Empezado "+ago(p.nextAt)}):null,
+    has_?el("div",{class:"chips"},p.nextAt?el("span",{class:"meta",text:"Empezado "+ago(p.nextAt)}):null,stepDueChip(p,true)):null,
     el("div",{class:"inline"},has_?el("button",{class:"btn light",type:"button",onclick:()=>openCompleteStepModal(p)},ic("check"),"Completado")
       :el("button",{class:"btn light",type:"button",onclick:()=>openNewStepModal(p)},ic("arrow"),"Siguiente paso")));
   main.append(cur);

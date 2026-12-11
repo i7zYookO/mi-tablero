@@ -35,11 +35,11 @@ function needsToday(h, now) {
 
 async function runUser(u) {
   const prefs = u.data(), tokens = Object.keys(prefs.tokens || {});
-  if (!tokens.length) return;
+  if (!tokens.length || prefs.notifOn === false) return;   // apagadas en Ajustes > Notificaciones
   const tz = prefs.tz || "America/Hermosillo", now = localNow(tz);
   const ref = u.ref, sentRef = ref.collection("meta").doc("sent");
   const sent = (await sentRef.get()).data() || {};
-  const [hs, its] = await Promise.all([ref.collection("habits").get(), ref.collection("items").get()]);
+  const [hs, its, ps] = await Promise.all([ref.collection("habits").get(), ref.collection("items").get(), ref.collection("projects").get()]);
   const habits = hs.docs.map(d => ({ id: d.id, ...d.data() }));
   const pendingH = habits.filter(h => needsToday(h, now));
   const tasks = its.docs.map(d => d.data()).filter(i => i.kind === "task" && !i.done && i.due && i.due <= now.key);
@@ -50,11 +50,11 @@ async function runUser(u) {
   // tareas con recordatorio a fecha y hora exactas (remindAt "AAAA-MM-DDTHH:MM")
   for (const d of its.docs) {
     const t = d.data();
-    if (t.kind !== "task" || t.done || typeof t.remindAt !== "string") continue;
+    if ((t.kind !== "task" && t.kind !== "event") || t.done || typeof t.remindAt !== "string") continue;
     const [day, hhmm] = t.remindAt.split("T");
-    if (day === now.key && due(hhmm, now)) add("t:" + d.id + ":" + t.remindAt, "🔔 " + t.text, t.note ? String(t.note).slice(0, 140) : "Recordatorio de tu tarea.");
+    if (day === now.key && due(hhmm, now)) add("t:" + d.id + ":" + t.remindAt, "🔔 " + t.text, t.note ? String(t.note).slice(0, 140) : (t.kind === "event" ? "Recordatorio de tu evento." : "Recordatorio de tu tarea."));
   }
-  if (due(prefs.morning || "06:00", now)) {
+  if (prefs.morningOn !== false && due(prefs.morning || "06:00", now)) {
     const late = tasks.filter(t => t.due < now.key).length, list = pendingH.map(h => h.name).slice(0, 4).join(", ");
     const parts = [];
     if (pendingH.length) parts.push(`${pendingH.length} hábito${pendingH.length > 1 ? "s" : ""}: ${list}`);
@@ -62,14 +62,20 @@ async function runUser(u) {
     if (now.wd === 0) parts.push("hoy toca tu review semanal");
     add("morning", "Buenos días · " + DOWN[now.wd], parts.length ? parts.join(" · ") : "Día libre de pendientes. Elige tu siguiente paso.");
   }
-  if (due(prefs.evening || "20:45", now)) {
+  // aviso de la noche: todo lo que quedó pendiente hoy; al tocarlo abre Inicio en "Tus áreas"
+  if (prefs.eveningOn !== false && due(prefs.evening || "20:45", now)) {
     const jdoc = await ref.collection("journal").doc(now.key).get(), jd = jdoc.exists;
     const sun = now.wd === 0, wk = jd && jdoc.data().week && Object.values(jdoc.data().week).some(v => Array.isArray(v) ? v.some(Boolean) : !!v);
+    const todayT = its.docs.map(d => d.data()).filter(i => i.kind === "task" && !i.done && i.due === now.key);
+    const steps = ps.docs.map(d => d.data()).filter(p => !p.archived && p.next && p.nextDue === now.key);
     const bits = [];
-    if (pendingH.length) bits.push(pendingH.map(h => h.name).join(", "));
+    if (pendingH.length) bits.push("hábitos: " + pendingH.map(h => h.name).join(", "));
+    if (todayT.length) bits.push("tareas: " + todayT.map(t => t.text).slice(0, 4).join(", ") + (todayT.length > 4 ? "…" : ""));
+    if (steps.length) bits.push("pasos: " + steps.map(p => p.next).slice(0, 3).join(", "));
     if (sun && !wk) bits.push("tu review semanal");
     else if (!jd) bits.push("tu nota del diario");
-    if (bits.length) add("evening", pendingH.length ? "Te faltan " + pendingH.length + " hábito" + (pendingH.length > 1 ? "s" : "") : "Escribe tu diario", "Pendiente hoy: " + bits.join(" y ") + ".");
+    const n = pendingH.length + todayT.length + steps.length;
+    if (bits.length) add("evening", n ? `Te quedan ${n} pendiente${n > 1 ? "s" : ""} hoy` : "Escribe tu diario", bits.join(" · ") + ".", "./#areas");
   }
   if (!msgs.length) return;
 

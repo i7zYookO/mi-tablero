@@ -669,13 +669,55 @@ dialog.modal .mbody>:first-child{padding-right:40px}
 .fchips .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:0 0 10px var(--glow)}
 nav.tabbar button{font-size:.62rem}
 nav.tabbar button.center svg.i{width:26px;height:26px;padding:11px}
+
+/* ronda 5: carrusel de 1 paso con flechas */
+.cwrap{position:relative}
+.cwrap .carousel{gap:32px}
+.cwrap .carousel .slide{flex:0 0 100%}
+.carr{position:absolute;top:calc(50% - 21px);width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0;z-index:2;box-shadow:var(--shadow);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.carr svg.i{width:16px;height:16px}
+.carr.l{left:-8px}.carr.r{right:-8px}
+.cwrap.multi .carousel .slide{padding-left:30px;padding-right:30px}
+.carr{width:28px;height:28px}
+.carr:active{transform:scale(.92)}
+/* eventos */
+.tcnt .ev,.lg.ev{background:color-mix(in srgb,#7c5cff 22%,transparent);color:#6b4ee6}
+:root[data-theme="dark"] .tcnt .ev,:root[data-theme="dark"] .lg.ev{color:#b3a2ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tcnt .ev,:root:not([data-theme="light"]) .lg.ev{color:#b3a2ff}}
+.aglist li.evt .bar{background:#7c5cff;box-shadow:0 0 8px rgba(124,92,255,.6)}
+.evli{display:flex;align-items:center;gap:10px}
+.evic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,#7c5cff 18%,transparent);color:#7c5cff}
+.evic svg.i{width:17px;height:17px}
+.evrow{margin-bottom:10px}
+/* ajustes con pestañas */
+.settabs{display:flex;width:100%;margin:0 0 12px}
+.settabs button{flex:1;justify-content:center;padding:8px 6px}
+.settings{display:grid;gap:8px}
+.setrow .sact{align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.setrow .sact input[type=time]{width:auto}
+.setrow .sact input[type=date]{width:auto;max-width:150px}
+.setrow.tall{flex-wrap:wrap}
+.setrow.tall .sact{flex-basis:100%;padding-left:46px;justify-content:flex-start;gap:10px}
+.setrow.tall .sact .switch{margin-left:auto}
+.pval{font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
+.ibtn svg.i{width:17px;height:17px}
+.profhead{display:flex;align-items:center;gap:12px;padding:6px 2px 8px}
+.profhead .stxt{display:grid;gap:2px;flex:1;min-width:0}
+.profhead small{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.profhead .sact{display:flex;gap:6px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;overflow:hidden;padding:0;cursor:pointer;flex:none;font:700 .95rem var(--font-display)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.big{width:64px;height:64px;font-size:1.5rem;cursor:default}
+html:not(.nofx) .avatar{box-shadow:0 0 10px var(--glow)}
+[id^="sec-"]{scroll-margin-top:84px}
 </style>
 </head>
 <body>
 
 <header class="top"><div class="wrap">
-  <div class="ttl"><button class="back" id="backBtn" type="button" aria-label="Volver" hidden></button><h1 id="title">Proyectos</h1><div class="seg tsw" id="ideaSwitch" role="group" aria-label="Ver ideas o frases" hidden></div></div>
-  <div class="hright"><span class="sync" id="sync" data-s="wait"><span class="dot"></span><span id="syncTxt">Conectando…</span></span><button class="gear" id="projEditBtn" type="button" aria-label="Editar proyecto" hidden></button><button class="gear" id="gearBtn" type="button" aria-label="Ajustes" hidden></button></div>
+  <div class="ttl"><button class="back" id="backBtn" type="button" aria-label="Volver" hidden></button><h1 id="title">Proyectos</h1><div class="seg tsw" id="ideaSwitch" role="group" aria-label="Ver ideas o frases motivacionales" hidden></div></div>
+  <div class="hright"><span class="sync" id="sync" data-s="wait"><span class="dot"></span><span id="syncTxt">Conectando…</span></span><button class="gear" id="projEditBtn" type="button" aria-label="Editar proyecto" hidden></button><button class="gear" id="gearBtn" type="button" aria-label="Ajustes" hidden></button><button class="avatar" id="avatarBtn" type="button" aria-label="Tu perfil"></button></div>
 </div></header>
 
 <main class="wrap" id="main"><div class="blank">Cargando tu tablero…</div></main>
@@ -779,7 +821,31 @@ let db=null,gotServer=false,lastError=false;
 /* apariencia (por aparato): neones/sombras y animaciones */
 const LOOK_K="tablero.look";
 let look=Object.assign({fx:true,anim:!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)},lsGet(LOOK_K,{}));
-function applyLook(){const r=document.documentElement;r.classList.toggle("nofx",!look.fx);r.classList.toggle("anim",!!look.anim)}
+if(look.sfx===undefined)look.sfx=true;if(!["auto","light","dark"].includes(look.theme))look.theme="auto";
+function applyLook(){const r=document.documentElement;r.classList.toggle("nofx",!look.fx);r.classList.toggle("anim",!!look.anim);
+  if(look.theme==="auto")delete r.dataset.theme;else r.dataset.theme=look.theme;
+  const dark=look.theme==="dark"||(look.theme==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0a0c10":"#f3f4f7")}
+/* efectos de sonido sintetizados (sin archivos): moneda, clic, papel a la basura, lápiz, interruptor */
+let actx=null;const sfxLast={};let sfxAny=0;
+function sfx(name,force){
+  if(!look.sfx&&!force)return;const now=Date.now();if(!force&&(now-(sfxLast[name]||0)<160||now-sfxAny<90))return;sfxLast[name]=now;sfxAny=now;
+  try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;actx=new A()}if(actx.state==="suspended")actx.resume();
+    const c=actx,t0=c.currentTime+.01,out=c.createGain();out.gain.value=.5;out.connect(c.destination);
+    const tone=(f,t,d,type,v,f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.3,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)};
+    const noise=(t,d,v,fq,q,shape)=>{const n=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);
+      for(let i=0;i<n;i++){const k=i/n;x[i]=(Math.random()*2-1)*(shape?shape(k):1-k)}
+      const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=fq||2000;f.Q.value=q||1;const g=c.createGain();g.gain.value=v||.4;
+      s.connect(f);f.connect(g);g.connect(out);s.start(t)};
+    if(name==="coin"){tone(988,t0,.09,"square",.12);tone(1319,t0+.08,.32,"square",.12)}
+    else if(name==="check"){noise(t0,.018,.5,3500,.8);tone(1700,t0,.05,"triangle",.18,900)}
+    else if(name==="toggle"){noise(t0,.012,.45,4200,1);tone(2200,t0,.025,"sine",.12)}
+    else if(name==="trash"){for(let i=0;i<7;i++)noise(t0+i*.045+Math.random()*.02,.05,.35+Math.random()*.3,1500+Math.random()*2500,.7);tone(140,t0+.4,.18,"sine",.35,60);noise(t0+.4,.08,.25,400,.8)}
+    else if(name==="pencil"){for(let i=0;i<4;i++)noise(t0+i*.11,.1,.22,5200+i*300,2.5,k=>Math.sin(Math.PI*k))}
+  }catch(e){}
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".switch,.seg button,.chip");if(b)sfx("toggle")},true);
 applyLook();
 
 const $=id=>document.getElementById(id);
@@ -811,8 +877,11 @@ function dueInfo(due){if(!due||!/^\d{4}-\d{2}-\d{2}$/.test(due))return null;cons
 /* ---------- sync: local first, then outbox ---------- */
 function persist(){lsSet(LS.state,state);lsSet(LS.out,outbox)}
 function queue(path,data){outbox=outbox.filter(o=>o.path!==path);outbox.push({path,data});persist();updateSync();flush()}
-function put(coll,obj){state[coll][obj.id]=obj;const c=Object.assign({},obj);delete c.id;queue(coll+"/"+obj.id,c)}
-function del(coll,id){delete state[coll][id];queue(coll+"/"+id,null)}
+function put(coll,obj){const prev=state[coll][obj.id];
+  if(!prev)sfx("coin");else if((!prev.done&&obj.done)||(!prev.doneAt&&obj.doneAt)||(coll==="habits"&&JSON.stringify(prev.days||{})!==JSON.stringify(obj.days||{})))sfx("check");
+  else if(["text","title","name","note","body","reason"].some(k=>(prev[k]||"")!==(obj[k]||"")))sfx("pencil");
+  state[coll][obj.id]=obj;const c=Object.assign({},obj);delete c.id;queue(coll+"/"+obj.id,c)}
+function del(coll,id){if(state[coll][id])sfx("trash");delete state[coll][id];queue(coll+"/"+id,null)}
 function putProject(p){p.updatedAt=Date.now();put("projects",p)}
 function touch(pid){const p=state.projects[pid];if(p)putProject(Object.assign({},p))}
 /* ---------- nube: Firebase (Firestore guarda copia y cola sin internet) ---------- */
@@ -828,12 +897,17 @@ function flush(){
 }
 window.addEventListener("online",()=>{flush();flushMedia();updateSync()});
 window.addEventListener("offline",updateSync);
+/* estado: con sesión y sin internet = "Sin conexión"; sin sesión = "Sin sesión"; ninguna de las dos = ambas */
+let authReady=false;const GUEST_K="tablero.guest";
 function updateSync(){
-  const s=$("sync"),t=$("syncTxt");
-  if(!HAS_FB){s.dataset.s="off";t.textContent="Solo en este dispositivo";return}
-  if(!user){s.dataset.s=outbox.length?"wait":"off";t.textContent=outbox.length?"Sin sesión · "+outbox.length+" por subir":"Sin sesión";return}
-  const pend=fbPending>0||outbox.length>0||Object.values(collPending).some(Boolean);
-  if(!navigator.onLine){s.dataset.s="off";t.textContent=pend?"Sin internet · se sube al volver":"Sin internet · todo a salvo aquí";return}
+  const s=$("sync"),t=$("syncTxt");if(!s||!t)return;
+  const on=navigator.onLine,had=!!lsGet(LS.who,""),n=outbox.length;
+  if(!HAS_FB){s.dataset.s="off";t.textContent=had&&!on?"Sin conexión · guardado aquí":(self.FB_CONFIG&&self.FB_CONFIG.apiKey)?(on?"Conectando…":"Sin conexión · guardado aquí"):"Solo en este dispositivo";return}
+  if(!user){
+    if(had&&(!authReady||!on)){s.dataset.s=on?"wait":"off";t.textContent=on?"Conectando…":"Sin conexión"+(n?" · "+n+" por subir":" · guardado aquí");return}
+    s.dataset.s=n?"wait":"off";t.textContent=(on?"Sin sesión":"Sin sesión y sin conexión")+(n?" · "+n+" por subir":"");return}
+  const pend=fbPending>0||n>0||Object.values(collPending).some(Boolean);
+  if(!on){s.dataset.s="off";t.textContent=pend?"Sin conexión · se sube al volver":"Sin conexión · todo a salvo aquí";return}
   if(pend){s.dataset.s="wait";t.textContent="Guardando…";return}
   if(!gotServer){s.dataset.s="wait";t.textContent="Conectando…";return}
   s.dataset.s=lastError?"off":"ok";t.textContent=lastError?"Error al guardar · reintentando":"Guardado en la nube";
@@ -853,16 +927,21 @@ function connect(){
   auth.getRedirectResult().catch(gateError);
   auth.onAuthStateChanged(u=>{
     unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];collPending={};
-    user=u;
-    if(!u){db=null;gotServer=false;showGate(true);updateSync();return}
-    lsSet(LS.who,u.uid);showGate(false);db=scoped();gotServer=false;
+    user=u;authReady=true;
+    if(!u){db=null;gotServer=false;showGate(!lsGet(GUEST_K,false)&&!lsGet(LS.who,""));updateSync();render();return}
+    lsSet(LS.who,u.uid);lsSet(GUEST_K,false);showGate(false);db=scoped();gotServer=false;
     const seen={};
     const handle=coll=>snap=>{collPending[coll]=snap.metadata.hasPendingWrites;merge(coll,snap);
       if(!snap.metadata.fromCache){seen[coll]=true;if(COLLS.every(c=>seen[c]))gotServer=true}
       persist();updateSync();render()};
     const onErr=e=>{console.warn(e);lastError=true;updateSync()};
     for(const c of COLLS)unsubs.push(db.collection(c).limit(2000).onSnapshot({includeMetadataChanges:true},handle(c),onErr));
-    unsubs.push(fs.doc("users/"+u.uid).onSnapshot(s=>{prefs=s.data()||{};if(ui.view==="dash")render()},()=>{}));
+    let prefsFirst=true;
+    unsubs.push(fs.doc("users/"+u.uid).onSnapshot(s=>{prefs=s.data()||{};
+      if(prefsFirst&&!s.metadata.fromCache){prefsFirst=false;const up={};const ln=lsGet(LS.name,""),lp=lsGet(PHOTO_K,""),lb=lsGet(BDAY_K,"");
+        if(ln&&!prefs.name)up.name=ln;if(lp&&!prefs.photo)up.photo=lp;if(lb&&!prefs.birthday)up.birthday=lb;if(Object.keys(up).length)savePrefs(up)}
+      if(prefs.photo)lsSet(PHOTO_K,prefs.photo);if(prefs.birthday)lsSet(BDAY_K,prefs.birthday);
+      paintAvatarAll();if(ui.view==="dash")render();if(settingsRefresh)settingsRefresh()},()=>{}));
     flush();flushMedia();registerToken();
   });
 }
@@ -877,7 +956,7 @@ function showGate(on){
     g=el("div",{class:"gate",id:"gate"},el("div",{class:"gbox"},el("span",{class:"glogo"},ic("brain")),el("h2",{text:"Mi Tablero"}),
       el("p",{class:"note",text:"Entra con tu cuenta de Google para que tus cosas se guarden en la nube y estén igual en tu celular y tu PC. Solo la primera vez necesitas internet."}),
       btn,el("p",{class:"note err",id:"gateErr",hidden:true}),
-      el("button",{class:"btn ghost",type:"button",onclick:()=>showGate(false)},"Usar sin cuenta por ahora")));
+      el("button",{class:"btn ghost",type:"button",onclick:()=>{lsSet(GUEST_K,true);showGate(false);updateSync()}},"Usar sin cuenta por ahora")));
     document.body.append(g);
   }
   g.hidden=false;document.body.classList.add("gated");
@@ -890,10 +969,11 @@ function signIn(){
   auth.signInWithPopup(pr).catch(e=>{if(e&&/popup-blocked|operation-not-supported/.test(e.code||""))auth.signInWithRedirect(pr).catch(gateError);else gateError(e)});
 }
 function signOut(){
-  confirmBox("¿Cerrar sesión en este dispositivo?","Tus datos siguen en la nube. Al volver a entrar aparecen otra vez.","Cerrar sesión",async()=>{
+  const n=outbox.length;
+  confirmBox("¿Cerrar sesión en este dispositivo?",(n?"Hay "+n+" cambios que aún no se suben; se quedan guardados aquí y se suben cuando vuelvas a entrar. ":"")+"Tus datos se quedan en este aparato y en la nube; puedes seguir usando la app sin cuenta.","Cerrar sesión",async()=>{
+    lsSet(LS.who,"");lsSet(GUEST_K,true);
     try{await auth.signOut()}catch(e){}
-    for(const c of COLLS)state[c]={};outbox=[];persist();try{await fs.clearPersistence()}catch(e){}
-    render();
+    if(settingsRefresh)settingsRefresh();render();toast("Sesión cerrada");
   });
 }
 function confirmBox(title,body,okTxt,onOk,danger){
@@ -961,45 +1041,92 @@ function importFile(){
   document.body.append(inp);inp.click();
 }
 
-/* ---------- ajustes (al final de Inicio) ---------- */
+/* ---------- AJUSTES: Notificaciones · Estética · Perfil ---------- */
+function swBtn(on,label,onToggle){const b=el("button",{class:"switch",type:"button",role:"switch","aria-checked":String(!!on),"aria-label":label});
+  b.addEventListener("click",()=>{const v=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",String(v));onToggle(v)});return b}
 function renderSettings(main){
+  const tab=["notif","look","profile"].includes(ui.setTab)?ui.setTab:"notif";
   const sec=el("section",{class:"sec settings"});
-  const card=(icon,title,sub,...right)=>el("div",{class:"setrow"},el("span",{class:"aico"},ic(icon)),
+  const card=(icon,title,sub,...right)=>el("div",{class:"setrow"+(right.filter(Boolean).length>1||right.some(r=>r&&(r.classList.contains("seg")||r.type==="date"))?" tall":"")},el("span",{class:"aico"},ic(icon)),
     el("span",{class:"stxt"},el("b",{text:title}),sub?el("small",{text:sub}):null),el("span",{class:"sact"},...right));
-  // notificaciones
-  const perm=notifOk()?Notification.permission:"no";
-  if(perm==="granted"&&user)sec.append(card("bell","Notificaciones activas","Te avisan a la hora de cada hábito, en la mañana y en la noche.",el("button",{class:"btn ghost",type:"button",onclick:testNotif},"Probar")));
-  else sec.append(card("bell","Notificaciones",perm==="denied"?"Están bloqueadas. Ábrelas en los ajustes del navegador para este sitio.":perm==="no"?"Este navegador no las permite.":"Actívalas para que te recuerde tus hábitos.",
-    perm==="default"||(perm==="granted"&&!user)?el("button",{class:"btn",type:"button",onclick:enableNotifs},"Activar"):null));
-  if(user){
-    const t=(k,def)=>{const i=el("input",{type:"time",value:prefs[k]||def,"aria-label":k==="morning"?"Hora del resumen de la mañana":"Hora del aviso de la noche"});
-      i.addEventListener("change",()=>savePrefs({[k]:i.value||""}));return i};
-    sec.append(card("sun","Resumen de la mañana","Lo que toca hoy: hábitos y tareas.",t("morning","06:00")));
-    sec.append(card("moon","Aviso de la noche","Hábitos que te faltan del día.",t("evening","20:45")));
+  sec.append(el("div",{class:"seg settabs",role:"tablist"},...[["notif","Notificaciones","bell"],["look","Estética","palette"],["profile","Perfil","user"]].map(([v,l,i])=>
+    el("button",{type:"button",role:"tab","aria-pressed":String(v===tab),onclick:()=>{ui.setTab=v;saveUi();if(settingsRefresh)settingsRefresh()}},ic(i),l))));
+  if(tab==="notif"){
+    const perm=notifOk()?Notification.permission:"no",on=perm==="granted"&&!!user&&prefs.notifOn!==false;
+    sec.append(card("bell","Notificaciones",!user?"Entra con tu cuenta (en Perfil) para recibirlas.":perm==="denied"?"Están bloqueadas. Ábrelas en los ajustes del navegador para este sitio.":perm==="no"?"Este navegador no las permite.":on?"Activas en este celular.":"Desactivadas.",
+      swBtn(on,"Notificaciones",async v=>{if(v){if(perm!=="granted"){await enableNotifs()}savePrefs({notifOn:true})}else savePrefs({notifOn:false});if(settingsRefresh)settingsRefresh()}),
+      el("button",{class:"btn ghost",type:"button",onclick:testNotif},"Probar")));
+    const t=(k,def,lbl)=>{const i=el("input",{type:"time",value:prefs[k]||def,"aria-label":lbl});i.addEventListener("change",()=>savePrefs({[k]:i.value||""}));return i};
+    sec.append(card("sun","Resumen de la mañana","Lo que tienes pendiente hoy.",t("morning","06:00","Hora del resumen de la mañana"),swBtn(prefs.morningOn!==false,"Resumen de la mañana",v=>savePrefs({morningOn:v}))));
+    sec.append(card("moon","Aviso de la noche","Todo lo que quedó pendiente del día. Al tocarlo te lleva a Tus áreas.",t("evening","20:45","Hora del aviso de la noche"),swBtn(prefs.eveningOn!==false,"Aviso de la noche",v=>savePrefs({eveningOn:v}))));
+    sec.append(el("p",{class:"note",text:"Los recordatorios con día y hora que pongas en una tarea o evento llegan aparte. En la app nativa las notificaciones serán todavía más completas."}));
   }
-  // apariencia
-  const sw_=(k,label)=>{const b=el("button",{class:"switch",type:"button",role:"switch","aria-checked":String(!!look[k]),"aria-label":label});
-    b.addEventListener("click",()=>{look[k]=!look[k];lsSet(LOOK_K,look);applyLook();b.setAttribute("aria-checked",String(look[k]))});return b};
-  sec.append(card("bolt","Neones y sombras","Brillo neón y sombras suaves en botones y tarjetas.",sw_("fx","Neones y sombras")));
-  sec.append(card("repeat","Animaciones","Transiciones suaves al cambiar de sección y abrir ventanas.",sw_("anim","Animaciones")));
-  // nombre para el saludo de Inicio
-  const nmI=el("input",{type:"text",maxlength:"30",placeholder:(user&&user.displayName||"Tu nombre").split(/\s+/)[0],"aria-label":"Tu nombre",style:"max-width:150px"});
-  nmI.value=prefs.name||lsGet(LS.name,"");
-  nmI.addEventListener("change",()=>{const v=nmI.value.trim();lsSet(LS.name,v);savePrefs({name:v});render()});
-  sec.append(card("user","Tu nombre","Así te saludo en Inicio.",nmI));
-  // respaldo
+  if(tab==="look"){
+    const sw_=(k,label)=>swBtn(look[k],label,v=>{look[k]=v;lsSet(LOOK_K,look);applyLook();if(k==="sfx"&&v)sfx("toggle")});
+    sec.append(card("moon","Tema","Claro, oscuro o el mismo que tu celular.",segPick([["auto","Auto"],["light","Claro"],["dark","Oscuro"]],look.theme||"auto",v=>{look.theme=v;lsSet(LOOK_K,look);applyLook()})));
+    sec.append(card("bolt","Neones y sombras","Brillo neón y sombras suaves en botones y tarjetas.",sw_("fx","Neones y sombras")));
+    sec.append(card("repeat","Animaciones","Transiciones suaves al cambiar de sección y abrir ventanas.",sw_("anim","Animaciones")));
+    sec.append(card("mic","Efectos de sonido","Moneda al agregar, clic al completar, papel a la basura al borrar, lápiz al editar y clic de interruptor.",sw_("sfx","Efectos de sonido"),
+      el("button",{class:"btn ghost",type:"button",onclick:()=>{const xs=["coin","check","trash","pencil","toggle"];xs.forEach((x,i)=>setTimeout(()=>sfx(x,true),i*650))}},"Oír")));
+  }
+  if(tab==="profile")renderProfile(sec,card);
+  main.append(sec);
+}
+/* perfil: nombre, cumpleaños, foto, cuenta, respaldos y borrar datos */
+const PHOTO_K="tablero.photo",BDAY_K="tablero.bday";
+const myPhoto=()=>prefs.photo||lsGet(PHOTO_K,"");
+const myBday=()=>prefs.birthday||lsGet(BDAY_K,"");
+function renderProfile(sec,card){
+  const ph=myPhoto(),nm=userName()||"";
+  const av=el("span",{class:"avatar big"});paintAvatar(av);
+  const pick=()=>{const inp=el("input",{type:"file",accept:"image/*",style:"display:none"});inp.addEventListener("change",async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;
+      try{const u=await squareThumb(f,256);lsSet(PHOTO_K,u);savePrefs({photo:u});prefs.photo=u;paintAvatarAll();if(settingsRefresh)settingsRefresh();toast("Foto actualizada")}catch(e){toast("No se pudo usar esa foto")}});document.body.append(inp);inp.click()};
+  sec.append(el("div",{class:"profhead"},av,el("div",{class:"stxt"},el("b",{text:nm||"Sin nombre"}),el("small",{text:user?(user.email||""):"Sin cuenta · todo se guarda en este aparato"})),
+    el("div",{class:"sact"},el("button",{class:"btn ghost",type:"button",onclick:pick},ic("camera"),ph?"Cambiar":"Foto"),ph?el("button",{class:"ibtn",type:"button","aria-label":"Quitar foto",onclick:()=>confirmBox("¿Quitar tu foto?","","Quitar",()=>{lsSet(PHOTO_K,"");savePrefs({photo:""});prefs.photo="";paintAvatarAll();if(settingsRefresh)settingsRefresh()},true)},ic("x")):null)));
+  // nombre con botón de editar
+  let editingName=false;const nameBox=el("span",{class:"sact"});
+  const paintName=()=>{nameBox.replaceChildren();if(!editingName){nameBox.append(el("span",{class:"pval",text:prefs.name||lsGet(LS.name,"")||nm||"—"}),el("button",{class:"ibtn",type:"button","aria-label":"Editar nombre",onclick:()=>{editingName=true;paintName()}},ic("pencil")))}
+    else{const i=el("input",{type:"text",maxlength:"30",value:prefs.name||lsGet(LS.name,"")||nm,"aria-label":"Tu nombre",style:"max-width:140px"});
+      const ok=()=>{const v=i.value.trim();lsSet(LS.name,v);savePrefs({name:v});prefs.name=v;editingName=false;render();if(settingsRefresh)settingsRefresh();sfx("pencil")};
+      i.addEventListener("keydown",e=>{if(e.key==="Enter")ok()});nameBox.append(i,el("button",{class:"btn",type:"button",onclick:ok},"Guardar"));setTimeout(()=>i.focus(),30)}};
+  paintName();
+  sec.append(el("div",{class:"setrow"},el("span",{class:"aico"},ic("user")),el("span",{class:"stxt"},el("b",{text:"Nombre"}),el("small",{text:"Así te saludo en Inicio."})),nameBox));
+  const bd=el("input",{type:"date","aria-label":"Cumpleaños",value:myBday()});bd.addEventListener("change",()=>{lsSet(BDAY_K,bd.value);savePrefs({birthday:bd.value});prefs.birthday=bd.value;render()});
+  sec.append(card("star","Cumpleaños","Ese día te felicito en Inicio.",bd));
+  // cuenta
+  if(HAS_FB)sec.append(user?card("user","Cuenta de Google",user.email||user.displayName||"Conectada",el("button",{class:"btn ghost",type:"button",onclick:signOut},"Salir"))
+    :card("user","Sin cuenta","Lo que hagas se guarda en este aparato. Al entrar se sube a la nube sin borrar nada.",el("button",{class:"btn",type:"button",onclick:()=>{lsSet(GUEST_K,false);signIn()}},"Entrar con Google")));
+  // respaldos
   const lb=lsGet(LS.lastBk,0);
-  sec.append(card("download","Respaldo en archivo",lb?"Último: "+ago(lb):"Todo se guarda solo en la nube y en este aparato. Esto te baja una copia extra.",
-    el("button",{class:"btn ghost",type:"button",onclick:downloadBackup},"Descargar")));
+  sec.append(card("download","Descargar respaldo",lb?"Último: "+ago(lb):"Una copia de todos tus datos en un archivo.",el("button",{class:"btn ghost",type:"button",onclick:downloadBackup},"Descargar")));
+  sec.append(card("upload","Importar respaldo","Trae tus datos desde un archivo (.json o .md). No borra lo que ya tienes.",el("button",{class:"btn ghost",type:"button",onclick:importFile},"Elegir archivo")));
   const nA=allAtts().length;
   sec.append(card("image","Tus archivos",nA?nA+" entre voz, fotos y dibujos. Se borran solos a los 3 meses; antes te aviso en Inicio.":"Voz, fotos y dibujos se borran solos a los 3 meses; antes te aviso en Inicio.",
     nA?el("button",{class:"btn ghost",type:"button",onclick:()=>downloadMedia(allAtts().sort((a,b)=>a.at-b.at),"archivos")},"Descargar"):null));
-  sec.append(card("upload","Importar respaldo","Trae tus datos desde un archivo de respaldo (.json o .md).",
-    el("button",{class:"btn ghost",type:"button",onclick:importFile},"Elegir archivo")));
-  // cuenta
-  if(HAS_FB)sec.append(user?card("user","Cuenta",user.email||user.displayName||"Conectada",el("button",{class:"btn ghost",type:"button",onclick:signOut},"Salir"))
-    :card("user","Sin cuenta","Lo que hagas se guarda solo en este aparato hasta que entres.",el("button",{class:"btn",type:"button",onclick:()=>{document.querySelectorAll("dialog").forEach(x=>{try{x.close()}catch(e){}});showGate(true)}},"Entrar")));
-  main.append(sec);
+  sec.append(card("alert","Borrar todos mis datos",user?"Borra todo de este aparato y de tu cuenta en la nube. No se puede deshacer.":"Borra todo lo guardado en este aparato. No se puede deshacer.",
+    el("button",{class:"btn red",type:"button",onclick:wipeAll},"Borrar")));
+}
+/* foto cuadrada chiquita para el perfil */
+async function squareThumb(file,size){const url=URL.createObjectURL(file);
+  try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
+    const c=document.createElement("canvas");c.width=c.height=size;const s0=Math.min(img.naturalWidth,img.naturalHeight);
+    c.getContext("2d").drawImage(img,(img.naturalWidth-s0)/2,(img.naturalHeight-s0)/2,s0,s0,0,0,size,size);return c.toDataURL("image/jpeg",.82)}
+  finally{URL.revokeObjectURL(url)}}
+function paintAvatar(n){const ph=myPhoto(),nm=userName()||(user&&user.displayName)||"";n.replaceChildren(ph?el("img",{src:ph,alt:""}):el("span",{text:(nm.trim()[0]||"·").toUpperCase()}))}
+function paintAvatarAll(){document.querySelectorAll(".avatar").forEach(paintAvatar)}
+/* borrar todo: pide escribir BORRAR */
+function wipeAll(){
+  modal((d,close)=>{const inp=el("input",{type:"text",placeholder:"Escribe BORRAR","aria-label":"Confirmación",autocomplete:"off"});
+    const go_=async()=>{if(inp.value.trim().toUpperCase()!=="BORRAR"){inp.focus();toast("Escribe BORRAR para confirmar");return}close();
+      for(const c of COLLS)for(const id of Object.keys(state[c]))del(c,id);
+      if(!user){outbox=[];}
+      try{const dbm=await idb();dbm.transaction("m","readwrite").objectStore("m").clear()}catch(e){}
+      lsSet(LS.mq,[]);try{Object.keys(localStorage).filter(k=>k.startsWith("tablero.draft.")).forEach(k=>localStorage.removeItem(k))}catch(e){}
+      persist();flush();document.querySelectorAll("dialog").forEach(x=>{try{x.close()}catch(e){}x.remove()});go("dash");sfx("trash");toast("Se borraron todos tus datos")};
+    d.append(el("div",{class:"mbody"},el("h3",{text:"¿Borrar todos tus datos?"}),
+      el("p",{class:"note",text:"Se borran proyectos, tareas, hábitos, ideas, frases, diario, finanzas y archivos"+(user?", también de tu cuenta en la nube":"")+". No se puede deshacer. Si quieres, primero descarga un respaldo."}),
+      inp,el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn red",type:"button",onclick:go_},"Borrar todo"))));
+  });
 }
 
 /* ---------- MEDIA: voz, fotos y dibujos ----------
@@ -1457,7 +1584,7 @@ function doRender(){
   $("fab").hidden=ui.view==="dash";
   $("fab").setAttribute("aria-label",jDone?"Editar nota de hoy":({habits:"Nuevo hábito",ideas:"Nueva idea",journal:"Nota de hoy",money:"Nuevo gasto o ingreso",quotes:"Nueva frase",home:"Nuevo proyecto",tasks:"Nueva tarea personal"}[fv]||"Nueva tarea"));
   $("fab").replaceChildren(el("span",{class:"fsm"},ic(jDone?"pencil":"plus")),ic(inProj||fv==="tasks"?"check":({habits:"repeat",ideas:"bulb",journal:"book",money:"cash",quotes:"quote"}[fv]||"folder")));
-  $("gearBtn").hidden=ui.view!=="dash";
+  $("gearBtn").hidden=ui.view!=="dash";paintAvatarAll();
   const pe=$("projEditBtn");pe.hidden=!ui.view.startsWith("p:");pe.setAttribute("aria-pressed",String(!!ui.editProj));
   document.querySelectorAll("nav.tabbar button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tab)));
   window.scrollTo(0,y);
@@ -1465,6 +1592,7 @@ function doRender(){
 $("fab").addEventListener("click",()=>ui.view==="habits"?openHabitModal():ui.view==="ideas"?(ui.ideasTab==="frases"?openQuoteModal():openIdeaModal()):ui.view==="journal"?openJournalModal():ui.view==="money"?openMoneyModal():ui.view==="quotes"?openQuoteModal():ui.view.startsWith("p:")?openTaskModal(ui.view.slice(2)):ui.view==="tasks"?openTaskModal(""):openProjectModal());
 $("projEditBtn").append(ic("pencil"));$("projEditBtn").addEventListener("click",()=>{ui.editProj=!ui.editProj;forceRender();if(ui.editProj)window.scrollTo({top:0,behavior:"smooth"})});
 $("gearBtn").append(ic("gear"));$("gearBtn").addEventListener("click",openSettings);
+$("avatarBtn").addEventListener("click",()=>{ui.setTab="profile";saveUi();openSettings()});
 $("backBtn").append(ic("back"));$("backBtn").addEventListener("click",()=>{if(ui.view==="habits"&&ui.hMgr){ui.hMgr=false;ui.mgrOff=0;saveUi();forceRender();window.scrollTo(0,0);animIn()}else go("home")});
 /* switch Ideas / Frases en el título */
 (()=>{const w=$("ideaSwitch");[["ideas","Ideas","bulb"],["frases","Frases","quote"]].forEach(([v,l,i])=>{const b=el("button",{type:"button","data-v":v},ic(i),l);
@@ -1509,7 +1637,7 @@ function datePick(id,val){
    Tarea de proyecto: project = id. Tarea personal: project = "" (sección Tareas) y puede llevar remindAt "AAAA-MM-DDTHH:MM". */
 function openTaskModal(pid,task,defDue){
   const editing_=!!task;let prio=task?prioOf(task):2;
-  const personal=task?isPersonal(task):pid==="";
+  const personal=task?(isPersonal(task)||isEvent(task)):pid==="";
   const proj0=personal?"":((task&&task.project)||pid);
   if(!personal&&(!proj0||!state.projects[proj0])){toast("Abre un proyecto para agregarle tareas");return}
   const dk=personal?"ptask":proj0;
@@ -1527,28 +1655,46 @@ function openTaskModal(pid,task,defDue){
     const remBtn=el("button",{class:"chip",type:"button"});
     const paintRem=()=>{remBox.hidden=!remOn;remBtn.setAttribute("aria-pressed",String(remOn));remBtn.replaceChildren(ic("bell"),remOn?"Quitar recordatorio":"Agregar recordatorio")};
     remBtn.addEventListener("click",()=>{remOn=!remOn;if(remOn&&!rD.value)rD.value=dp.get()||key(today());paintRem()});paintRem();
-    const save=()=>{const text=tx.value.trim();if(!text){tx.focus();toast("Ponle un título a la tarea");return}
+    // evento: solo aparece en el calendario, no se palomea (solo personal)
+    let evt=isEvent(task);const prioWrap=el("div",{class:"mbody",style:"padding:0;gap:8px"});
+    const evSw=el("button",{class:"switch",type:"button",role:"switch","aria-checked":String(evt),"aria-label":"Es un evento"});
+    const evRow=el("div",{class:"setrow evrow"},el("span",{class:"aico"},ic("cal")),el("span",{class:"stxt"},el("b",{text:"Es un evento"}),el("small",{text:"Sale en el calendario, sin palomita. Necesita fecha."})),el("span",{class:"sact"},evSw));
+    const paintEv=()=>{evSw.setAttribute("aria-checked",String(evt));prioWrap.hidden=evt;const h=d.querySelector("h3");if(h)h.textContent=editing_?(evt?"Editar evento":"Editar tarea"):(evt?"Nuevo evento":"Nueva tarea");
+      tx.placeholder=evt?"Título del evento":"Título de la tarea";const pi=d.querySelector(".ttl .picon");if(pi)pi.replaceChildren(ic(evt?"cal":"check"));
+      if(evt&&!dt.value){dt.value=key(today());dt.dispatchEvent(new Event("change"))}};
+    evSw.addEventListener("click",()=>{evt=!evt;paintEv()});
+    const save=()=>{const text=tx.value.trim();if(!text){tx.focus();toast("Ponle un título");return}
+      if(evt&&!dp.get()){toast("Elige la fecha del evento");return}
       const proj=personal?"":(projSel?projSel.value:proj0);if(!personal&&!state.projects[proj]){toast("Ese proyecto ya no existe");return}
       let remindAt=null;if(personal&&remOn){if(!/^\d{4}-\d{2}-\d{2}$/.test(rD.value)||!/^\d{2}:\d{2}$/.test(rT.value)){toast("Elige día y hora del recordatorio");return}remindAt=rD.value+"T"+rT.value}
-      const note=nt.value.trim(),extra=personal?{remindAt}:{};
+      const note=nt.value.trim(),extra=personal?{remindAt,kind:evt?"event":"task"}:{};
       if(editing_)put("items",Object.assign({},task,{text,note,project:proj,due:dt.value||null,prio},extra));
       else put("items",Object.assign({id:"i-"+uid(),project:proj,kind:"task",text,note,done:false,due:dt.value||null,prio,createdAt:Date.now()},extra));
-      if(!personal){touch(proj);if(editing_&&proj!==task.project)touch(task.project)}clearTx();clearNt();close();forceRender();toast(editing_?"Tarea actualizada":"Tarea agregada")};
+      if(!personal){touch(proj);if(editing_&&proj!==task.project)touch(task.project)}clearTx();clearNt();close();forceRender();toast(evt?(editing_?"Evento actualizado":"Evento agregado"):(editing_?"Tarea actualizada":"Tarea agregada"))};
     tx.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save()}});
     const P0=personal?{color:PERSONAL_C,icon:"user"}:state.projects[proj0];
     const head=el("div",{class:"ttl"});if(personal){const pi=el("span",{class:"picon sm",style:"--pc:"+PERSONAL_C});pi.append(ic("check"));head.append(pi)}else head.append(picon(P0,true));
     head.append(el("h3",{text:editing_?"Editar tarea":"Nueva tarea"}));
+    prioWrap.append(el("span",{class:"lbl",text:"Prioridad"}),segPick([[1,"Alta"],[2,"Media"],[3,"Baja"]],prio,v=>prio=v));
     d.append(el("div",{class:"mbody"},head,
       el("label",{class:"lbl",for:"mTaskText",text:"Título"}),tx,
       el("label",{class:"lbl",for:"mTaskNote",text:"Nota (opcional)"}),nt,
-      el("span",{class:"lbl",text:"Prioridad"}),segPick([[1,"Alta"],[2,"Media"],[3,"Baja"]],prio,v=>prio=v),
-      el("label",{class:"lbl",for:"mTaskDate",text:"Fecha límite (opcional)"}),quick,dt,
+      personal?evRow:null,
+      prioWrap,
+      el("label",{class:"lbl",for:"mTaskDate",text:"Fecha"+(personal?"":" límite (opcional)")}),quick,dt,
       personal?el("span",{class:"lbl",text:"Recordatorio (opcional)"}):null,personal?remBtn:null,personal?remBox:null,
       personal?el("p",{class:"note",text:"Te llega una notificación ese día a esa hora (con las notificaciones activadas en Ajustes)."}):null,
       personal?null:(projSel?el("details",null,el("summary",{text:"Mover a otro proyecto"}),projSel):el("p",{class:"note",text:"En "+P0.name})),
-      el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:save},editing_?"Guardar":"Agregar tarea"))));
+      el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:save},editing_?"Guardar":"Agregar"))));
+    if(personal)paintEv();
   });
 }
+/* evento en lista: sin palomita */
+function eventRow(it){const d=it.due?parse(it.due):null;const chips=el("div",{class:"chips"});
+  if(d){const c=el("span",{class:"chip"});c.append(ic("cal"),DOW[d.getDay()]+" "+d.getDate()+" "+MES[d.getMonth()]);chips.append(c)}
+  if(it.remindAt){const c=el("span",{class:"chip"});c.append(ic("bell"),it.remindAt.split("T")[1]);chips.append(c)}
+  return el("li",{class:"evli"},el("span",{class:"evic"},ic("cal")),el("span",{class:"txt"},el("button",{class:"ttext",type:"button",onclick:()=>openTaskModal("",it)},it.text),chips),
+    el("button",{class:"ibtn",type:"button","aria-label":"Borrar",onclick:()=>askDelete("items",it,"¿Borrar el evento "+it.text+"?")},ic("x")))}
 /* reagendar: solo pregunta la nueva fecha */
 function openRescheduleModal(it){
   modal((d,close)=>{
@@ -1697,7 +1843,8 @@ function renderDash(main){
   const wkSteps=Object.values(state.steps).filter(s=>!s.cancelled&&(s.at||0)>=monday(t).getTime()).length;
 
   const eb=expiryBanner(),nm=userName();
-  main.append(el("div",{class:"hello"},el("h2",{text:"¡"+(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+(nm?", "+nm:"")+"!"}),
+  if(quoteList().length)main.append(phraseCard());
+  main.append(el("div",{class:"hello"},el("h2",{text:(myBday()&&myBday().slice(5)===key(today()).slice(5))?"¡Feliz cumpleaños"+(nm?", "+nm:"")+"! 🎉":"¡"+(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+(nm?", "+nm:"")+"!"}),
     el("span",{class:"note",text:DOWL[t.getDay()]+" "+t.getDate()+" de "+MESL[t.getMonth()]})));
 
   if(eb)main.append(eb);
@@ -1710,10 +1857,11 @@ function renderDash(main){
     el("span",{class:"aico"},ic(icon)),el("span",{class:"aname",text:name}),el("b",{text:big}),el("small",{class:extra||"",text:sub}));
   const bestSt=hsAll.reduce((m,x)=>Math.max(m,streak(x).n),0);
   const areasL=ui.areasLayout==="list"?"list":"grid";
-  main.append(el("div",{class:"sec-h",style:"align-items:center"},el("h2",{text:"Tus áreas"}),
+  main.append(el("div",{class:"sec-h",id:"sec-areas",style:"align-items:center"},el("h2",{text:"Tus áreas"}),
     segPick([["list","Lista","list"],["grid","Cuadros","grid"]],areasL,v=>{ui.areasLayout=v;saveUi();forceRender()})));
   main.append(el("section",{class:"areas"+(areasL==="list"?" listv":"")},
     area("habits","repeat","Hábitos",hs.length?hDone+"/"+hs.length:"—",hs.length?(hDone===hs.length?"completos hoy":"hechos hoy")+(bestSt?" · racha "+bestSt:""):(hsAll.length?"hoy no toca":"crea el primero")),
+    (()=>{const pt=personalTasks(),op=pt.filter(i=>!i.done),lt=op.filter(i=>i.due&&i.due<tk).length;return area("tasks","tasks","Tareas",String(op.length),lt?lt+" vencida"+(lt>1?"s":""):(op.length?"pendientes":"todo al día"),lt?"bad":"")})(),
     area("home","folder","Proyectos",String(list.length),all.length+" tareas pendientes"),
     area("ideas","bulb","Ideas",String(ideas.length),ideas[0]?"última "+ago(ideas[0].createdAt):"anota la primera"),
     (()=>{const sun=isSun(tk),ok=sun?hasWeek(state.journal[tk]):!!state.journal[tk];return area("journal",sun?"cal":"book",sun?"Review semanal":"Diario",ok?"Hecho":"Pendiente",ok?(sun?"semana revisada":"nota de hoy lista"):(sun?"hoy toca revisar tu semana":"escribe la nota de hoy"),ok?"":"warn")})(),
@@ -1728,10 +1876,12 @@ function renderDash(main){
 
 /* ---------- TAREAS PERSONALES (sin proyecto) ---------- */
 const personalTasks=()=>Object.values(state.items).filter(isPersonal);
-function dayTaskCounts(k){const xs=personalTasks().filter(i=>i.due===k);return{all:xs.length,done:xs.filter(i=>i.done).length,open:xs.filter(i=>!i.done).length,xs}}
+const eventsOn=k=>Object.values(state.items).filter(i=>isEvent(i)&&!i.project&&i.due===k);
+function dayTaskCounts(k){const xs=personalTasks().filter(i=>i.due===k);return{all:xs.length,done:xs.filter(i=>i.done).length,open:xs.filter(i=>!i.done).length,xs,evs:eventsOn(k)}}
 function openDayTasksModal(k){const d=parse(k);
   modal((dl,close)=>{const body=el("div",{class:"mbody"});dl.append(body);
-    const paint=()=>{const {xs}=dayTaskCounts(k);body.replaceChildren(el("h3",{text:DOWL[d.getDay()]+" "+d.getDate()+" de "+MESL[d.getMonth()]}),
+    const paint=()=>{const {xs,evs}=dayTaskCounts(k);body.replaceChildren(el("h3",{text:DOWL[d.getDay()]+" "+d.getDate()+" de "+MESL[d.getMonth()]}),
+      evs.length?el("ul",{class:"list"},...evs.map(eventRow)):"",
       xs.length?ptList(xs.sort(byDue),paint):el("p",{class:"note",text:"No hay tareas este día."}),
       el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:()=>{close();ui.tSel=k;saveUi();openTaskModal("",null,k);}},ic("plus"),"Nueva tarea")))};
     paint();
@@ -1748,21 +1898,28 @@ function renderTasks(main){
   const g=el("div",{class:"tkgrid"+(P.mode==="week"?" wk":"")});WK.forEach(w=>g.append(el("span",{class:"h",text:w})));for(let i=0;i<P.lead;i++)g.append(el("span",{class:"c x"}));
   for(const d of P.days){const k=key(d),c=dayTaskCounts(k);
     g.append(el("button",{type:"button",class:"c"+(k===tk?" td":"")+(k===sel?" sel":"")+(d<t?" past":""),"aria-label":d.getDate()+": "+c.all+" tareas, "+c.done+" completadas, "+c.open+" sin completar",
-      onclick:()=>{ui.tSel=k;saveUi();forceRender();if(c.all)openDayTasksModal(k)}},
+      onclick:()=>{ui.tSel=k;saveUi();forceRender();if(c.all||c.evs.length)openDayTasksModal(k)}},
       el("span",{class:"dn",text:String(d.getDate())}),
+      c.evs.length?el("span",{class:"tcnt"},...c.evs.slice(0,P.mode==="week"?3:1).map(e=>el("i",{class:"ev",text:e.text}))):"",
       c.all?el("span",{class:"tcnt"},el("i",{class:"a",text:c.all+(P.mode==="week"?" tareas":"")}),c.done?el("i",{class:"ok",text:c.done+(P.mode==="week"?" hechas":"")}):null,c.open?el("i",{class:"no",text:c.open+(P.mode==="week"?" sin hacer":"")}):null):null))}
-  box.append(g,el("div",{class:"hleg"},el("i",{class:"lg a"}),el("span",{text:"tareas"}),el("i",{class:"lg ok"}),el("span",{text:"completadas"}),el("i",{class:"lg no"}),el("span",{text:"sin completar"})));
+  box.append(g,el("div",{class:"hleg"},el("i",{class:"lg a"}),el("span",{text:"tareas"}),el("i",{class:"lg ok"}),el("span",{text:"completadas"}),el("i",{class:"lg no"}),el("span",{text:"sin completar"}),el("i",{class:"lg ev"}),el("span",{text:"eventos"})));
   // tareas del día elegido
-  const sd=parse(sel),dayXs=all.filter(i=>i.due===sel).sort(byDue);
+  const sd=parse(sel),dayXs=all.filter(i=>i.due===sel).sort(byDue),dayEv=eventsOn(sel);
   box.append(el("div",{class:"sec-h"},el("b",{text:(sel===tk?"Hoy · ":"")+DOWL[sd.getDay()]+" "+sd.getDate()+" de "+MESL[sd.getMonth()]}),el("span",{class:"lbl",text:dayXs.length?dayXs.filter(i=>i.done).length+" de "+dayXs.length:"libre"})),
-    dayXs.length?ptList(dayXs):el("p",{class:"note",text:"Sin tareas para este día."}));
+    dayEv.length?el("ul",{class:"list"},...dayEv.map(eventRow)):"",
+    dayXs.length?ptList(dayXs):el("p",{class:"note",text:dayEv.length?"Sin tareas para este día.":"Nada para este día."}));
   main.append(box);
   // todas las tareas, con filtros
-  const F=[["all","Todas"],["late","Vencidas"],["dated","Con fecha"],["nodate","Sin fecha"],["p1","Alta"],["p2","Media"],["p3","Baja"]],f=ui.tFilter||"all";
+  const F=[["all","Todas"],["late","Vencidas"],["dated","Con fecha"],["nodate","Sin fecha"],["p1","Alta"],["p2","Media"],["p3","Baja"],["events","Eventos"]],f=ui.tFilter||"all";
   const test={all:()=>true,late:i=>i.due&&i.due<tk,dated:i=>!!i.due,nodate:i=>!i.due,p1:i=>prioOf(i)===1,p2:i=>prioOf(i)===2,p3:i=>prioOf(i)===3}[f]||(()=>true);
   const open=all.filter(i=>!i.done&&test(i)).sort(byDue),done=all.filter(i=>i.done&&test(i)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const chips=el("div",{class:"chips fchips"});F.forEach(([v,l])=>chips.append(el("button",{class:"chip",type:"button","aria-pressed":String(v===f),onclick:()=>{ui.tFilter=v;saveUi();forceRender()}},l+(v==="late"?" ("+all.filter(i=>!i.done&&i.due&&i.due<tk).length+")":""))));
   const sec=el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Tus tareas"}),el("span",{class:"lbl",text:all.filter(i=>!i.done).length+" pendientes"})),chips);
+  if(f==="events"){const evs=Object.values(state.items).filter(i=>isEvent(i)&&!i.project).sort((a,b)=>String(b.due).localeCompare(String(a.due)));
+    const up=evs.filter(e=>e.due>=tk).reverse(),past=evs.filter(e=>e.due<tk);
+    sec.append(up.length?el("ul",{class:"list"},...up.map(eventRow)):el("div",{class:"blank",text:"No tienes eventos próximos. Al crear una tarea, activa \"Es un evento\"."}));
+    if(past.length)sec.append(el("details",null,el("summary",{text:"Eventos pasados ("+past.length+")"}),el("ul",{class:"list"},...past.slice(0,40).map(eventRow))));
+    main.append(sec);return}
   sec.append(open.length?ptList(open):el("div",{class:"blank",text:all.length?"Nada con este filtro.":"Aquí van tus tareas personales, sin proyecto. Toca + para agregar la primera."}));
   if(done.length){const ul=el("ul",{class:"list"});done.slice(0,40).forEach(x=>ul.append(taskRow(x)));sec.append(el("details",null,el("summary",{text:"Completadas ("+done.length+")"}),ul))}
   main.append(sec);
@@ -1772,15 +1929,20 @@ function userName(){const n=(prefs.name||lsGet(LS.name,"")||(user&&user.displayN
 
 /* carrusel de siguientes pasos (desliza de lado) */
 function stepCarousel(ps){
-  const track=el("div",{class:"carousel"}),dots=el("div",{class:"cdots"});
+  const track=el("div",{class:"carousel"}),dots=el("div",{class:"cdots"}),n=ps.length;
+  const goTo=i=>{i=(i+n)%n;track.scrollTo({left:track.clientWidth*i,behavior:look.anim?"smooth":"auto"})};
+  const cur=()=>Math.round(track.scrollLeft/Math.max(1,track.clientWidth));
   ps.forEach((p,i)=>{
     track.append(el("button",{class:"current focus slide",type:"button",style:"--pc:"+color(p),onclick:()=>go("p:"+p.id)},
       el("span",{class:"ttl"},picon(p,true),el("span",{class:"lbl",text:"Tu siguiente paso · "+p.name}),attIcons(nextAttOf(p))),
       el("span",{class:"big",text:p.next}),el("span",{class:"chips"},p.nextAt?el("span",{class:"meta",text:"Empezado "+ago(p.nextAt)}):null,stepDueChip(p,true))));
-    if(ps.length>1)dots.append(el("button",{type:"button","aria-label":"Paso "+(i+1),"aria-current":String(i===0),onclick:()=>track.children[i].scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"})}));
+    if(n>1)dots.append(el("button",{type:"button","aria-label":"Paso "+(i+1),"aria-current":String(i===0),onclick:()=>goTo(i)}));
   });
-  if(ps.length>1)track.addEventListener("scroll",()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth*.9));dots.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",String(j===i)))},{passive:true});
-  return el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:ps.length>1?"Siguientes pasos":"Siguiente paso"}),ps.length>1?el("span",{class:"lbl",text:ps.length+" en curso"}):null),track,ps.length>1?dots:null);
+  const wrap=el("div",{class:"cwrap"+(n>1?" multi":"")},track);
+  if(n>1){track.addEventListener("scroll",()=>{const i=cur();dots.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",String(j===i)))},{passive:true});
+    wrap.append(el("button",{class:"carr l",type:"button","aria-label":"Paso anterior",onclick:()=>goTo(cur()-1)},ic("left")),
+      el("button",{class:"carr r",type:"button","aria-label":"Paso siguiente",onclick:()=>goTo(cur()+1)},ic("right")))}
+  return el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:n>1?"Siguientes pasos":"Siguiente paso"}),n>1?el("span",{class:"lbl",text:n+" en curso"}):null),wrap,n>1?dots:null);
 }
 
 /* ---------- CALENDARIO de Inicio ----------
@@ -1789,9 +1951,11 @@ function stepCarousel(ps){
 const CALF=[["habits","Hábitos","repeat"],["tasks","Tareas de proyecto","folder"],["personal","Tareas personales","check"],["steps","Pasos de proyecto","arrow"]];
 const PERSONAL_C="#8b5cf6";
 const isPersonal=it=>it&&it.kind==="task"&&!it.project;
+const isEvent=it=>it&&it.kind==="event";
 function dayEvents(d){
   const k=key(d),tk=key(today()),f=ui.calFilter,ev=[];
-  for(const it of Object.values(state.items)){if(it.kind!=="task"||it.due!==k)continue;
+  for(const it of Object.values(state.items)){if(it.kind==="event"&&!it.project&&it.due===k&&f.personal!==false){ev.push({kind:"event",text:it.text,done:false,pc:PERSONAL_C,it});continue}
+    if(it.kind!=="task"||it.due!==k)continue;
     if(isPersonal(it)){if(f.personal!==false)ev.push({kind:"ptask",text:it.text,done:!!it.done,late:!it.done&&k<tk,pc:PERSONAL_C,it});continue}
     const p=state.projects[it.project];if(!f.tasks||!p||p.archived)continue;
     ev.push({kind:"task",text:it.text,done:!!it.done,late:!it.done&&k<tk,pc:color(p),it,p})}
@@ -1849,8 +2013,11 @@ function calendarSection(){
   const {ev,hab}=dayEvents(sel),ag=el("div",{class:"agenda"});
   ag.append(el("div",{class:"sec-h"},el("b",{text:(key(sel)===key(t)?"Hoy · ":"")+DOWL[sel.getDay()]+" "+sel.getDate()+" de "+MESL[sel.getMonth()]}),el("span",{class:"lbl",text:ev.length+(hab?hab.hs.length:0)?"":"libre"})));
   const ul=el("ul",{class:"aglist"});
-  for(const e of ev){ul.append(el("li",{class:(e.done?"done ":"")+(e.late?"late":""),style:"--pc:"+e.pc,onclick:()=>e.it?openTaskModal(e.it.project||"",e.it):e.st?openStepDetail(e.st.id):go("p:"+e.p.id)},
-    el("span",{class:"bar"}),el("span",{class:"agt"},el("span",{text:e.text}),el("small",{text:({task:"Tarea",ptask:"Tarea personal",stepx:"Paso cancelado"}[e.kind]||(e.done?"Paso completado":"Vence el paso"))+(e.p?" · "+e.p.name:"")+(e.late&&e.kind!=="stepx"?" · vencida":"")}))))}
+  for(const e of ev){const tk_=e.it&&e.it.kind==="task";
+    const chk=tk_?el("button",{class:"qc"+(e.done?" on":""),type:"button","aria-label":e.done?"Desmarcar":"Completar",onclick:ev_=>{ev_.stopPropagation();const it=state.items[e.it.id]||e.it,dn=!it.done;
+      put("items",Object.assign({},it,{done:dn,doneAt:dn?Date.now():null}));touch(it.project);if(dn)toast("Tarea hecha");render()}},ic("check")):null;
+    ul.append(el("li",{class:(e.done?"done ":"")+(e.late?"late":"")+(e.kind==="event"?" evt":""),style:"--pc:"+e.pc,onclick:()=>e.it?openTaskModal(e.it.project||"",e.it):e.st?openStepDetail(e.st.id):go("p:"+e.p.id)},
+    el("span",{class:"bar"}),chk||"",el("span",{class:"agt"},el("span",{text:e.text}),el("small",{text:({task:"Tarea",ptask:"Tarea personal",stepx:"Paso cancelado",event:"Evento"+(e.it&&e.it.remindAt?" · "+e.it.remindAt.split("T")[1]:"")}[e.kind]||(e.done?"Paso completado":"Vence el paso"))+(e.p?" · "+e.p.name:"")+(e.late&&e.kind!=="stepx"?" · vencida":"")}))))}
   ag.append(ul);
   if(hab)ag.append(habitDayList(sel,hab.hs));
   if(!ul.children.length&&!hab)ul.append(el("li",{class:"emptyday"},el("span",{class:"note",text:"Nada pendiente este día."})));
@@ -2016,18 +2183,18 @@ function pickQuote(){
 function phraseCard(){
   const q=pickQuote();
   if(!q)return el("button",{class:"phrase empty",type:"button",onclick:()=>{go("quotes");openQuoteModal()}},
-    el("span",{class:"lbl"},ic("quote"),"Frases para el camino"),el("b",{text:"Escribe tu primera frase"}),
+    el("span",{class:"lbl"},ic("quote"),"Frases motivacionales"),el("b",{text:"Escribe tu primera frase"}),
     el("span",{text:"Frases que te recuerden hacia dónde vas. Aquí saldrá una distinta cada 4 horas."}));
   const nx=(Math.floor(new Date().getHours()/4)+1)*4%24;
   return el("button",{class:"phrase",type:"button","aria-label":"Ver tus frases",onclick:()=>go("quotes")},
-    el("span",{class:"lbl"},ic("quote"),"Frase para el camino"),
+    el("span",{class:"lbl"},ic("quote"),"Frase motivacional"),
     el("q",{text:q.text}),q.author?el("span",{class:"who",text:"— "+q.author}):null,
     el("span",{class:"note",text:"Cambia a las "+hm(new Date(2000,0,1,nx).getTime())}));
 }
 /* frases: sección chiquita al final de Ideas */
 function phraseMini(){
   const q=pickQuote(),n=quoteList().length;
-  return el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Frases para el camino"}),el("span",{class:"lbl",text:String(n)})),
+  return el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Frases motivacionales"}),el("span",{class:"lbl",text:String(n)})),
     el("button",{class:"phrase qmini"+(q?"":" empty"),type:"button",onclick:()=>{go("quotes");if(!q)openQuoteModal()}},
       q?el("q",{text:q.text}):el("b",{text:"Escribe tu primera frase"}),q&&q.author?el("span",{class:"who",text:"— "+q.author}):null,
       el("span",{class:"note",text:q?"Toca para ver y editar tus frases":"Frases que te recuerden hacia dónde vas."})));
@@ -2434,7 +2601,12 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&key(today
 let lastBlock=qBlock();
 setInterval(()=>{if(key(today())!==lastDay||qBlock()!==lastBlock){lastDay=key(today());lastBlock=qBlock();render()}},60000);
 
-doRender();updateSync();connect();
+/* abrir desde el aviso de la noche: ./#areas → Inicio en "Tus áreas" */
+function openHash(){const h=location.hash.replace("#","");if(!h)return;
+  if(h==="areas"||h==="today"){if(ui.view!=="dash"){ui.view="dash";saveUi()}setTimeout(()=>{forceRender();const x=$(h==="areas"?"sec-areas":"sec-today");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},150)}
+  history.replaceState(null,"",location.pathname+location.search)}
+window.addEventListener("hashchange",openHash);
+doRender();updateSync();connect();openHash();
 })();
 </script>
 </body>

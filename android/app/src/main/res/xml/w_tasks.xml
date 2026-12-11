@@ -7,4 +7,5 @@
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
     android:description="@string/w_tasks_desc"
+    android:previewImage="@drawable/w_preview_tasks"
     android:initialLayout="@layout/glance_default_loading_layout"/>

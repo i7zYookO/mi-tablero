@@ -36,6 +36,8 @@ function needsToday(h, now) {
 async function runUser(u) {
   const prefs = u.data(), tokens = Object.keys(prefs.tokens || {});
   if (!tokens.length || prefs.notifOn === false) return;   // apagadas en Ajustes > Notificaciones
+  // con la app de Android instalada, ella misma avisa (sin internet y a la hora exacta): no mandar doble
+  if (prefs.nativeNotif === true) return;
   const tz = prefs.tz || "America/Hermosillo", now = localNow(tz);
   const ref = u.ref, sentRef = ref.collection("meta").doc("sent");
   const sent = (await sentRef.get()).data() || {};

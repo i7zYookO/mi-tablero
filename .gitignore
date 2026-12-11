@@ -1,3 +1,5 @@
 node_modules/
 *.key.json
 service-account*.json
+android/keystore/
+*.jks

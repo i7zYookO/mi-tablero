@@ -2,11 +2,11 @@
    - Guarda la app en el teléfono para abrirla sin internet.
    - index.html: primero la red (así llegan los cambios solos), si no hay señal usa la copia.
    - Recibe las notificaciones (Firebase Cloud Messaging). */
-const V = "tablero-v11";
+const V = "tablero-v12";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "firebase-config.js",
   "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js",
   "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js",
-  "icons/icon-192.png", "icons/badge-96.png", "icons/favicon-32.png", "icons/apple-touch-icon.png"];
+  "fonts/inter.woff2", "fonts/sora.woff2", "icons/icon-192.png", "icons/badge-96.png", "icons/favicon-32.png", "icons/apple-touch-icon.png"];
 const FONTS = "tablero-fonts";
 
 importScripts("firebase-config.js", "vendor/firebase-app-compat.js", "vendor/firebase-messaging-compat.js");

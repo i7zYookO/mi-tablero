@@ -1747,7 +1747,7 @@ function openTaskModal(pid,task,defDue){
     let projSel=null;
     if(editing_&&!personal){projSel=el("select",{id:"mTaskProj","aria-label":"Proyecto"});projList().forEach(p=>projSel.append(el("option",{value:p.id},p.name)));projSel.value=proj0}
     const dp=datePick("mTaskDate",task?task.due:defDue),dt=dp.input,quick=dp.chips;
-    // recordatorio (solo tareas personales): fecha y hora exactas, opcional
+    // recordatorio (tareas personales y de proyecto): fecha y hora exactas, opcional
     let remOn=!!(task&&task.remindAt);const r0=(task&&task.remindAt||"").split("T");
     const rD=el("input",{type:"date","aria-label":"Día del recordatorio"});rD.value=r0[0]||"";
     const rT=el("input",{type:"time","aria-label":"Hora del recordatorio"});rT.value=r0[1]||"09:00";
@@ -1766,8 +1766,8 @@ function openTaskModal(pid,task,defDue){
     const save=()=>{const text=tx.value.trim();if(!text){tx.focus();toast("Ponle un título");return}
       if(evt&&!dp.get()){toast("Elige la fecha del evento");return}
       const proj=personal?"":(projSel?projSel.value:proj0);if(!personal&&!state.projects[proj]){toast("Ese proyecto ya no existe");return}
-      let remindAt=null;if(personal&&remOn){if(!/^\d{4}-\d{2}-\d{2}$/.test(rD.value)||!/^\d{2}:\d{2}$/.test(rT.value)){toast("Elige día y hora del recordatorio");return}remindAt=rD.value+"T"+rT.value}
-      const note=nt.value.trim(),extra=personal?{remindAt,kind:evt?"event":"task"}:{};
+      let remindAt=null;if(remOn){if(!/^\d{4}-\d{2}-\d{2}$/.test(rD.value)||!/^\d{2}:\d{2}$/.test(rT.value)){toast("Elige día y hora del recordatorio");return}remindAt=rD.value+"T"+rT.value}
+      const note=nt.value.trim(),extra=personal?{remindAt,kind:evt?"event":"task"}:{remindAt};
       if(editing_)put("items",Object.assign({},task,{text,note,project:proj,due:dt.value||null,prio},extra));
       else put("items",Object.assign({id:"i-"+uid(),project:proj,kind:"task",text,note,done:false,due:dt.value||null,prio,createdAt:Date.now()},extra));
       if(!personal){touch(proj);if(editing_&&proj!==task.project)touch(task.project)}clearTx();clearNt();close();forceRender();toast(evt?(editing_?"Evento actualizado":"Evento agregado"):(editing_?"Tarea actualizada":"Tarea agregada"))};
@@ -1782,8 +1782,8 @@ function openTaskModal(pid,task,defDue){
       personal?evRow:null,
       prioWrap,
       el("label",{class:"lbl",for:"mTaskDate",text:"Fecha"+(personal?"":" límite (opcional)")}),quick,dt,
-      personal?el("span",{class:"lbl",text:"Recordatorio (opcional)"}):null,personal?remBtn:null,personal?remBox:null,
-      personal?el("p",{class:"note",text:"Te llega una notificación ese día a esa hora (con las notificaciones activadas en Ajustes)."}):null,
+      el("span",{class:"lbl",text:"Recordatorio (opcional)"}),remBtn,remBox,
+      el("p",{class:"note",text:"Te llega una notificación ese día a esa hora (con las notificaciones activadas en Ajustes)."}),
       personal?null:(projSel?el("details",null,el("summary",{text:"Mover a otro proyecto"}),projSel):el("p",{class:"note",text:"En "+P0.name})),
       el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:save},editing_?"Guardar":"Agregar"))));
     if(personal)paintEv();

@@ -1,5 +1,7 @@
 package com.yooko.mitablero
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -23,7 +25,7 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.updateAll
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
@@ -67,11 +69,15 @@ fun navIntent(ctx: Context, nav: String): Intent =
 private fun open(ctx: Context, nav: String): Action = actionStartActivity(navIntent(ctx, nav))
 
 object Widgets {
+    /** Cada widget se actualiza buscando sus ids por SU receptor, así nunca se pinta uno con el contenido de otro. */
     suspend fun updateAll(ctx: Context) {
-        try {
-            MonthWidget().updateAll(ctx); WeekWidget().updateAll(ctx)
-            AreasWidget().updateAll(ctx); TasksWidget().updateAll(ctx)
-        } catch (e: Exception) { }
+        val am = AppWidgetManager.getInstance(ctx); val gm = GlanceAppWidgetManager(ctx)
+        val pairs = listOf(MonthWidgetReceiver::class.java to MonthWidget(), WeekWidgetReceiver::class.java to WeekWidget(),
+            AreasWidgetReceiver::class.java to AreasWidget(), TasksWidgetReceiver::class.java to TasksWidget())
+        for ((rc, w) in pairs) {
+            val ids = try { am.getAppWidgetIds(ComponentName(ctx, rc)) } catch (e: Exception) { IntArray(0) }
+            for (id in ids) try { w.update(ctx, gm.getGlanceIdBy(id)) } catch (e: Exception) { }
+        }
     }
     fun refresh(ctx: Context) { App.scope.launch { updateAll(ctx.applicationContext) } }
 }

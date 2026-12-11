@@ -973,7 +973,7 @@ let authReady=false;const GUEST_K="tablero.guest";
 function updateSync(){
   const s=$("sync"),t=$("syncTxt");if(!s||!t)return;
   const on=navigator.onLine,had=!!lsGet(LS.who,""),n=outbox.length;
-  if(netOff){s.dataset.s="off";t.textContent="Conexión cortada"+(n?" · "+n+" por subir":" · todo a salvo aquí");return}
+  if(netOff){s.dataset.s="off";t.textContent="Conexión cortada"+(n?" · "+n+" por subir":"");return}
   if(!HAS_FB){s.dataset.s="off";t.textContent=had&&!on?"Sin conexión · guardado aquí":(self.FB_CONFIG&&self.FB_CONFIG.apiKey)?(on?"Conectando…":"Sin conexión · guardado aquí"):"Solo en este dispositivo";return}
   if(!user){
     if(had&&(!authReady||!on)){s.dataset.s=on?"wait":"off";t.textContent=on?"Conectando…":"Sin conexión"+(n?" · "+n+" por subir":" · guardado aquí");return}

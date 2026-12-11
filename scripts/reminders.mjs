@@ -47,6 +47,13 @@ async function runUser(u) {
   const add = (id, title, body, url = "./") => { const k = now.key + "|" + id; if (!sent[k]) msgs.push({ k, title, body, tag: id, url }); };
 
   for (const h of pendingH) if (h.remind && due(h.remind, now)) add("h:" + h.id, "⏰ " + h.name, "Toca hoy. Márcalo cuando lo hagas.");
+  // tareas con recordatorio a fecha y hora exactas (remindAt "AAAA-MM-DDTHH:MM")
+  for (const d of its.docs) {
+    const t = d.data();
+    if (t.kind !== "task" || t.done || typeof t.remindAt !== "string") continue;
+    const [day, hhmm] = t.remindAt.split("T");
+    if (day === now.key && due(hhmm, now)) add("t:" + d.id + ":" + t.remindAt, "🔔 " + t.text, t.note ? String(t.note).slice(0, 140) : "Recordatorio de tu tarea.");
+  }
   if (due(prefs.morning || "06:00", now)) {
     const late = tasks.filter(t => t.due < now.key).length, list = pendingH.map(h => h.name).slice(0, 4).join(", ");
     const parts = [];

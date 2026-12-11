@@ -272,7 +272,7 @@ body.gated{overflow:hidden}
 .setrow .sact{flex:none;display:flex;gap:6px}
 @media (max-width:420px){.setrow{flex-wrap:wrap}.setrow .sact{width:100%;justify-content:flex-end}}
 
-nav.tabbar .wrap{grid-template-columns:3fr 3fr 2.7fr 2fr 2fr 2fr}
+nav.tabbar .wrap{grid-template-columns:1fr 1fr 1fr 1.15fr 1fr 1fr 1fr}
 nav.tabbar button{font-size:.68rem;min-width:0}nav.tabbar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.tabbar button.center{position:relative}
 nav.tabbar button.center svg.i{box-sizing:content-box;width:30px;height:30px;padding:13px;border-radius:50%;background:var(--accent);color:var(--accent-fg);margin-top:-30px;box-shadow:0 6px 16px rgba(0,0,0,.25);border:4px solid var(--surface)}
@@ -636,6 +636,39 @@ html.nofx .hcard,html.nofx .balcard{border:1px solid var(--line)}
 .gcal.wk .gc{min-height:120px}
 .jpeek{border-radius:10px;transition:background .2s,transform .25s}
 @media (hover:hover){.jpeek:hover{background:var(--surface);box-shadow:var(--shadow);transform:translateX(3px)}}
+
+/* ===== ronda 4: tareas personales, X en ventanas, pasos cancelados ===== */
+dialog.modal>.mx{position:sticky;top:8px;z-index:3;display:grid;place-items:center;width:34px;height:34px;margin:8px 8px -42px auto;border:0;border-radius:50%;background:var(--surface-2);color:var(--fg);cursor:pointer;padding:0}
+dialog.modal>.mx svg.i{width:18px;height:18px}
+dialog.modal>.mx:hover{background:var(--line)}
+dialog.modal .mbody>:first-child{padding-right:40px}
+.tacts{display:inline-flex;align-items:center;gap:0;flex:none}
+.tile .tt .tacts .ibtn{padding:4px}
+.tl li.cancel .nd{background:var(--danger);color:#fff;display:grid;place-items:center}
+.tl li.cancel .nd svg.i{width:11px;height:11px;stroke-width:3.2}
+.tl li.cancel .what{color:var(--muted);text-decoration:line-through}
+.tl li.cancel .nt{color:var(--danger)}
+.tkgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.tkgrid .h{font-size:.66rem;color:var(--muted);text-align:center}
+.tkgrid .c{min-height:58px;border:0;border-radius:9px;background:var(--surface-2);color:var(--fg);font:inherit;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px 2px;cursor:pointer;min-width:0}
+.tkgrid.wk .c{min-height:96px}
+.tkgrid .c.x{background:transparent;cursor:default}
+.tkgrid .c.past{opacity:.75}
+.tkgrid .c.td .dn{background:var(--accent);color:var(--accent-fg);border-radius:999px;width:22px;margin:0 auto;box-shadow:0 0 10px var(--glow)}
+.tkgrid .c.sel{box-shadow:0 0 0 1.5px var(--accent),0 0 12px var(--glow)}
+.tkgrid .dn{font-size:.72rem;font-weight:600;text-align:center;line-height:1.5}
+.tcnt{display:grid;gap:2px}
+.tcnt i{font-style:normal;font-size:.58rem;font-weight:700;border-radius:4px;padding:0 3px;text-align:center;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcnt .a,.lg.a{background:color-mix(in srgb,var(--muted) 22%,transparent);color:var(--muted)}
+.tcnt .ok,.lg.ok{background:color-mix(in srgb,#22a06b 22%,transparent);color:#1b8a5a}
+.tcnt .no,.lg.no{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+.hleg .lg{width:12px;height:12px;border-radius:4px;display:inline-block}
+.tcal{gap:10px}
+.fchips{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}
+.fchips .chip{padding:6px 12px;font-size:.8rem;white-space:nowrap;flex:none}
+.fchips .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:0 0 10px var(--glow)}
+nav.tabbar button{font-size:.62rem}
+nav.tabbar button.center svg.i{width:26px;height:26px;padding:11px}
 </style>
 </head>
 <body>
@@ -648,6 +681,7 @@ html.nofx .hcard,html.nofx .balcard{border:1px solid var(--line)}
 <main class="wrap" id="main"><div class="blank">Cargando tu tablero…</div></main>
 
 <nav class="tabbar" aria-label="Secciones"><div class="wrap">
+  <button type="button" data-tab="tasks" id="tabTasks"></button>
   <button type="button" data-tab="home" id="tabHome"></button>
   <button type="button" data-tab="habits" id="tabHabits"></button>
   <button type="button" data-tab="dash" id="tabDash" class="center"></button>
@@ -693,7 +727,7 @@ const P={
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>', brush:'<path d="M14 4l6 6-8.5 8.5-6-6z"/><path d="M5.5 12.5C3 13 3 16 3 21c3.5 0 7-.5 8.5-2.5"/>', eraser:'<path d="M7 20h13M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H8z"/>', undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5h.01"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
-  down:'<path d="M6 9l6 6 6-6"/>', note:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+  down:'<path d="M6 9l6 6 6-6"/>', resched:'<path d="M3 17C6 7 15 5 20 11"/><path d="M15.5 10.5L20.5 11.5 21 6.5"/>', tasks:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 12.5l3 3 6-6.5"/>', note:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   /* iconos extra para proyectos */
   music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   game:'<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v4M5 13h4M15.5 12h.01M18 14h.01"/>',
@@ -738,9 +772,9 @@ let state=lsGet(LS.state,null)||Object.assign({projects:{},items:{}},lsGet(LS.ol
 for(const c of COLLS){if(!state[c]||typeof state[c]!=="object")state[c]={};for(const k in state[c]){if(state[c][k]&&typeof state[c][k]==="object")state[c][k].id=k;else delete state[c][k]}}
 let outbox=lsGet(LS.out,[]);
 let ui=Object.assign({view:"dash",layout:"grid",ptab:"tareas",ideaProj:"",openHabit:null,monthOff:0,openStep:null,showAllTl:false,editProj:false,areasLayout:"grid",calOff:0,calSel:null,calMenu:false},lsGet(LS.ui,{}));
-ui.calFilter=Object.assign({habits:true,tasks:true,steps:true},ui.calFilter||{});
+ui.calFilter=Object.assign({habits:true,tasks:true,personal:true,steps:true},ui.calFilter||{});
 if(ui.view==="quotes"){ui.view="ideas";ui.ideasTab="frases"}
-if(!/^(dash|home|habits|ideas|journal|money|p:.+)$/.test(ui.view))ui.view="dash";
+if(!/^(dash|home|tasks|habits|ideas|journal|money|p:.+)$/.test(ui.view))ui.view="dash";
 let db=null,gotServer=false,lastError=false;
 /* apariencia (por aparato): neones/sombras y animaciones */
 const LOOK_K="tablero.look";
@@ -1033,7 +1067,7 @@ function attEditor(initial,opt){
   let list=(Array.isArray(initial)?initial:[]).filter(a=>a&&a.id).map(a=>Object.assign({},a));
   const wrap=el("div",{class:"atted"}),items=el("div",{class:"atts edit"});
   const paint=()=>{items.replaceChildren();for(const a of list){
-    const rm=el("button",{class:"rm",type:"button","aria-label":"Quitar"},ic("x"));rm.addEventListener("click",()=>{list=list.filter(x=>x!==a);paint()});
+    const rm=el("button",{class:"rm",type:"button","aria-label":"Quitar"},ic("x"));rm.addEventListener("click",()=>confirmBox("¿Quitar este archivo?","Se quita de esta nota al guardar.","Quitar",()=>{list=list.filter(x=>x!==a);paint()},true));
     let n;if(a.type==="audio"){n=el("div",{class:"aud"},ic("mic"),el("span",{class:"note",text:fmtDur(a.dur)}),rm);mediaUrl(a.id).then(u=>{if(u)n.replaceChildren(el("audio",{controls:true,preload:"metadata",src:u}),rm)})}
     else{n=el("div",{class:"thumb"+(a.type==="draw"?" draw":"")},ic("image"),rm);mediaUrl(a.id).then(u=>{if(u)n.replaceChildren(el("img",{src:u,alt:""}),rm)})}
     items.append(n)}};
@@ -1178,8 +1212,7 @@ function openJournalModal(){
 /* ver una nota de un día anterior completa, en ventana */
 function openJournalView(k){const e=state.journal[k];if(!e)return;const d=parse(k);
   modal((dl,close)=>{dl.classList.add("jview");
-    dl.append(el("div",{class:"mbody"},el("div",{class:"sec-h",style:"align-items:center"},el("h3",{text:DOWL[d.getDay()]+" "+d.getDate()+" de "+MESL[d.getMonth()]+(d.getFullYear()!==today().getFullYear()?" "+d.getFullYear():"")}),
-        el("button",{class:"ibtn",type:"button","aria-label":"Cerrar",onclick:close},ic("x"))),
+    dl.append(el("div",{class:"mbody"},el("h3",{text:DOWL[d.getDay()]+" "+d.getDate()+" de "+MESL[d.getMonth()]+(d.getFullYear()!==today().getFullYear()?" "+d.getFullYear():"")}),
       el("span",{class:"jh"},scoreBadge(e.score),hasWeek(e)?el("span",{class:"chip good",text:"Review semanal"}):null),
       hasWeek(e)?(()=>{const w=weekView(e);if(w)w.style.display="grid";return w})():null,
       jPartsView(e,false)||el("p",{class:"note",text:"Sin texto."})));
@@ -1207,7 +1240,7 @@ function weekData(sunK){
   const prevOut=mw(key(addDays(start,-7)),key(addDays(start,-1))).filter(x=>x.type==="out").reduce((s,x)=>s+x.amount,0);
   const bc={};out.forEach(x=>bc[x.cat]=(bc[x.cat]||0)+x.amount);const topCat=Object.entries(bc).sort((a,b)=>b[1]-a[1])[0]||null;
   const inW=t=>(t||0)>=t0&&(t||0)<t1;
-  const steps=Object.values(state.steps).filter(s=>inW(s.at)),tasks=Object.values(state.items).filter(i=>i.kind==="task"&&i.done&&inW(i.doneAt));
+  const steps=Object.values(state.steps).filter(s=>!s.cancelled&&inW(s.at)),tasks=Object.values(state.items).filter(i=>i.kind==="task"&&i.done&&inW(i.doneAt));
   const ideas=Object.values(state.items).filter(i=>i.kind==="idea"&&inW(i.createdAt)).length;
   return{start,end,habits,hPct:hExp?Math.min(1,hDone/hExp):null,jDays,avg:sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:null,tOut,tIn,prevOut,topCat,steps,tasks,ideas};
 }
@@ -1384,7 +1417,7 @@ let settingsRefresh=null;
 function openSettings(){
   modal((d,close)=>{
     const body=el("div",{class:"mbody setm"});
-    const paint=()=>{body.replaceChildren(el("div",{class:"sec-h"},el("h3",{text:"Ajustes"}),el("button",{class:"ibtn",type:"button","aria-label":"Cerrar",onclick:close},ic("x"))));renderSettings(body)};
+    const paint=()=>{body.replaceChildren(el("div",{class:"sec-h"},el("h3",{text:"Ajustes"})));renderSettings(body)};
     settingsRefresh=paint;d.addEventListener("close",()=>{if(settingsRefresh===paint)settingsRefresh=null});
     paint();d.append(body);
   });
@@ -1411,6 +1444,7 @@ function doRender(){
   if(ui.view.startsWith("p:")){const p=state.projects[ui.view.slice(2)];if(p&&!p.archived){renderProject(main,p);back.hidden=false}else{ui.view="home"}}
   if(ui.view==="dash"){$("title").textContent="Inicio";renderDash(main)}
   else if(ui.view==="home"){$("title").textContent="Proyectos";renderHome(main)}
+  else if(ui.view==="tasks"){$("title").textContent="Tareas";renderTasks(main)}
   else if(ui.view==="habits"){$("title").textContent=ui.hMgr?"Administrar":"Hábitos";if(ui.hMgr)back.hidden=false;renderHabits(main)}
   else if(ui.view==="ideas"){$("title").textContent=ui.ideasTab==="frases"?"Frases":"Ideas";if(ui.ideasTab==="frases")renderQuotes(main);else renderIdeas(main)}
   else if(ui.view==="journal"){$("title").textContent="Diario";renderJournal(main)}
@@ -1421,21 +1455,21 @@ function doRender(){
   const jDone=ui.view==="journal"&&!!state.journal[key(today())];
   const inProj=ui.view.startsWith("p:");
   $("fab").hidden=ui.view==="dash";
-  $("fab").setAttribute("aria-label",jDone?"Editar nota de hoy":({habits:"Nuevo hábito",ideas:"Nueva idea",journal:"Nota de hoy",money:"Nuevo gasto o ingreso",quotes:"Nueva frase",home:"Nuevo proyecto"}[fv]||"Nueva tarea"));
-  $("fab").replaceChildren(el("span",{class:"fsm"},ic(jDone?"pencil":"plus")),ic(inProj?"check":({habits:"repeat",ideas:"bulb",journal:"book",money:"cash",quotes:"quote"}[fv]||"folder")));
+  $("fab").setAttribute("aria-label",jDone?"Editar nota de hoy":({habits:"Nuevo hábito",ideas:"Nueva idea",journal:"Nota de hoy",money:"Nuevo gasto o ingreso",quotes:"Nueva frase",home:"Nuevo proyecto",tasks:"Nueva tarea personal"}[fv]||"Nueva tarea"));
+  $("fab").replaceChildren(el("span",{class:"fsm"},ic(jDone?"pencil":"plus")),ic(inProj||fv==="tasks"?"check":({habits:"repeat",ideas:"bulb",journal:"book",money:"cash",quotes:"quote"}[fv]||"folder")));
   $("gearBtn").hidden=ui.view!=="dash";
   const pe=$("projEditBtn");pe.hidden=!ui.view.startsWith("p:");pe.setAttribute("aria-pressed",String(!!ui.editProj));
   document.querySelectorAll("nav.tabbar button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tab)));
   window.scrollTo(0,y);
 }
-$("fab").addEventListener("click",()=>ui.view==="habits"?openHabitModal():ui.view==="ideas"?(ui.ideasTab==="frases"?openQuoteModal():openIdeaModal()):ui.view==="journal"?openJournalModal():ui.view==="money"?openMoneyModal():ui.view==="quotes"?openQuoteModal():ui.view.startsWith("p:")?openTaskModal(ui.view.slice(2)):openProjectModal());
+$("fab").addEventListener("click",()=>ui.view==="habits"?openHabitModal():ui.view==="ideas"?(ui.ideasTab==="frases"?openQuoteModal():openIdeaModal()):ui.view==="journal"?openJournalModal():ui.view==="money"?openMoneyModal():ui.view==="quotes"?openQuoteModal():ui.view.startsWith("p:")?openTaskModal(ui.view.slice(2)):ui.view==="tasks"?openTaskModal(""):openProjectModal());
 $("projEditBtn").append(ic("pencil"));$("projEditBtn").addEventListener("click",()=>{ui.editProj=!ui.editProj;forceRender();if(ui.editProj)window.scrollTo({top:0,behavior:"smooth"})});
 $("gearBtn").append(ic("gear"));$("gearBtn").addEventListener("click",openSettings);
 $("backBtn").append(ic("back"));$("backBtn").addEventListener("click",()=>{if(ui.view==="habits"&&ui.hMgr){ui.hMgr=false;ui.mgrOff=0;saveUi();forceRender();window.scrollTo(0,0);animIn()}else go("home")});
 /* switch Ideas / Frases en el título */
 (()=>{const w=$("ideaSwitch");[["ideas","Ideas","bulb"],["frases","Frases","quote"]].forEach(([v,l,i])=>{const b=el("button",{type:"button","data-v":v},ic(i),l);
   b.addEventListener("click",()=>{if(ui.ideasTab===v)return;ui.ideasTab=v;saveUi();forceRender();window.scrollTo(0,0);animIn()});w.append(b)})})();
-[["tabDash","brain","Inicio"],["tabHome","folder","Proyectos"],["tabHabits","repeat","Hábitos"],["tabIdeas","bulb","Ideas"],["tabJournal","book","Diario"],["tabMoney","cash","Dinero"]].forEach(([id,i,t])=>{const b=$(id);b.append(ic(i),el("span",{text:t}));b.addEventListener("click",()=>go(b.dataset.tab))});
+[["tabTasks","tasks","Tareas"],["tabDash","brain","Inicio"],["tabHome","folder","Proyectos"],["tabHabits","repeat","Hábitos"],["tabIdeas","bulb","Ideas"],["tabJournal","book","Diario"],["tabMoney","cash","Dinero"]].forEach(([id,i,t])=>{const b=$(id);b.append(ic(i),el("span",{text:t}));b.addEventListener("click",()=>go(b.dataset.tab))});
 
 /* ---------- modal ---------- */
 function modal(build){
@@ -1447,6 +1481,8 @@ function modal(build){
   d.addEventListener("close",()=>d.remove());
   d.addEventListener("click",e=>{if(e.target===d)close()});
   build(d,close);
+  /* toda ventana lleva su X para salir, arriba a la derecha */
+  d.prepend(el("button",{class:"mx",type:"button","aria-label":"Cerrar",onclick:close},ic("x")));
   try{d.showModal()}catch(e){d.setAttribute("open","")}
   setTimeout(()=>{const f=d.querySelector("[autofocus],textarea,input[type=text]");if(f)f.focus()},40);
   return close;
@@ -1469,31 +1505,57 @@ function datePick(id,val){
   return{input:dt,chips:quick,get:()=>/^\d{4}-\d{2}-\d{2}$/.test(dt.value)?dt.value:null};
 }
 /* tarea: text = título (obligatorio), note = detalles (opcional). Siempre pertenece a un proyecto. */
-function openTaskModal(pid,task){
+/* tarea: text = título (obligatorio), note = detalles (opcional).
+   Tarea de proyecto: project = id. Tarea personal: project = "" (sección Tareas) y puede llevar remindAt "AAAA-MM-DDTHH:MM". */
+function openTaskModal(pid,task,defDue){
   const editing_=!!task;let prio=task?prioOf(task):2;
-  const proj0=(task&&task.project)||pid;
-  if(!proj0||!state.projects[proj0]){toast("Abre un proyecto para agregarle tareas");return}
+  const personal=task?isPersonal(task):pid==="";
+  const proj0=personal?"":((task&&task.project)||pid);
+  if(!personal&&(!proj0||!state.projects[proj0])){toast("Abre un proyecto para agregarle tareas");return}
+  const dk=personal?"ptask":proj0;
   modal((d,close)=>{
-    const tx=el("input",{type:"text",id:"mTaskText",placeholder:"Título de la tarea",maxlength:"500"});tx.value=task?task.text:"";const clearTx=editing_?()=>{}:draft(tx,"task."+proj0);
-    const nt=el("textarea",{id:"mTaskNote",rows:"3",placeholder:"Agregar nota: detalles, links, pasos…",maxlength:"4000"});nt.value=task&&task.note||"";const clearNt=editing_?()=>{}:draft(nt,"tasknote."+proj0);
+    const tx=el("input",{type:"text",id:"mTaskText",placeholder:"Título de la tarea",maxlength:"500"});tx.value=task?task.text:"";const clearTx=editing_?()=>{}:draft(tx,"task."+dk);
+    const nt=el("textarea",{id:"mTaskNote",rows:"3",placeholder:"Agregar nota: detalles, links, pasos…",maxlength:"4000"});nt.value=task&&task.note||"";const clearNt=editing_?()=>{}:draft(nt,"tasknote."+dk);
     let projSel=null;
-    if(editing_){projSel=el("select",{id:"mTaskProj","aria-label":"Proyecto"});projList().forEach(p=>projSel.append(el("option",{value:p.id},p.name)));projSel.value=proj0}
-    const dp=datePick("mTaskDate",task&&task.due),dt=dp.input,quick=dp.chips;
+    if(editing_&&!personal){projSel=el("select",{id:"mTaskProj","aria-label":"Proyecto"});projList().forEach(p=>projSel.append(el("option",{value:p.id},p.name)));projSel.value=proj0}
+    const dp=datePick("mTaskDate",task?task.due:defDue),dt=dp.input,quick=dp.chips;
+    // recordatorio (solo tareas personales): fecha y hora exactas, opcional
+    let remOn=!!(task&&task.remindAt);const r0=(task&&task.remindAt||"").split("T");
+    const rD=el("input",{type:"date","aria-label":"Día del recordatorio"});rD.value=r0[0]||"";
+    const rT=el("input",{type:"time","aria-label":"Hora del recordatorio"});rT.value=r0[1]||"09:00";
+    const remBox=el("div",{class:"inline",style:"align-items:center"},rD,rT);
+    const remBtn=el("button",{class:"chip",type:"button"});
+    const paintRem=()=>{remBox.hidden=!remOn;remBtn.setAttribute("aria-pressed",String(remOn));remBtn.replaceChildren(ic("bell"),remOn?"Quitar recordatorio":"Agregar recordatorio")};
+    remBtn.addEventListener("click",()=>{remOn=!remOn;if(remOn&&!rD.value)rD.value=dp.get()||key(today());paintRem()});paintRem();
     const save=()=>{const text=tx.value.trim();if(!text){tx.focus();toast("Ponle un título a la tarea");return}
-      const proj=projSel?projSel.value:proj0;if(!state.projects[proj]){toast("Ese proyecto ya no existe");return}
-      const note=nt.value.trim();
-      if(editing_)put("items",Object.assign({},task,{text,note,project:proj,due:dt.value||null,prio}));
-      else put("items",{id:"i-"+uid(),project:proj,kind:"task",text,note,done:false,due:dt.value||null,prio,createdAt:Date.now()});
-      touch(proj);if(editing_&&proj!==task.project)touch(task.project);clearTx();clearNt();close();forceRender();toast(editing_?"Tarea actualizada":"Tarea agregada")};
+      const proj=personal?"":(projSel?projSel.value:proj0);if(!personal&&!state.projects[proj]){toast("Ese proyecto ya no existe");return}
+      let remindAt=null;if(personal&&remOn){if(!/^\d{4}-\d{2}-\d{2}$/.test(rD.value)||!/^\d{2}:\d{2}$/.test(rT.value)){toast("Elige día y hora del recordatorio");return}remindAt=rD.value+"T"+rT.value}
+      const note=nt.value.trim(),extra=personal?{remindAt}:{};
+      if(editing_)put("items",Object.assign({},task,{text,note,project:proj,due:dt.value||null,prio},extra));
+      else put("items",Object.assign({id:"i-"+uid(),project:proj,kind:"task",text,note,done:false,due:dt.value||null,prio,createdAt:Date.now()},extra));
+      if(!personal){touch(proj);if(editing_&&proj!==task.project)touch(task.project)}clearTx();clearNt();close();forceRender();toast(editing_?"Tarea actualizada":"Tarea agregada")};
     tx.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save()}});
-    const P0=state.projects[proj0];
-    d.append(el("div",{class:"mbody"},el("div",{class:"ttl"},picon(P0,true),el("h3",{text:editing_?"Editar tarea":"Nueva tarea"})),
+    const P0=personal?{color:PERSONAL_C,icon:"user"}:state.projects[proj0];
+    const head=el("div",{class:"ttl"});if(personal){const pi=el("span",{class:"picon sm",style:"--pc:"+PERSONAL_C});pi.append(ic("check"));head.append(pi)}else head.append(picon(P0,true));
+    head.append(el("h3",{text:editing_?"Editar tarea":"Nueva tarea"}));
+    d.append(el("div",{class:"mbody"},head,
       el("label",{class:"lbl",for:"mTaskText",text:"Título"}),tx,
-      el("label",{class:"lbl",for:"mTaskNote",text:"Nota"}),nt,
+      el("label",{class:"lbl",for:"mTaskNote",text:"Nota (opcional)"}),nt,
       el("span",{class:"lbl",text:"Prioridad"}),segPick([[1,"Alta"],[2,"Media"],[3,"Baja"]],prio,v=>prio=v),
-      el("label",{class:"lbl",for:"mTaskDate",text:"Fecha límite"}),quick,dt,
-      projSel?el("details",null,el("summary",{text:"Mover a otro proyecto"}),projSel):el("p",{class:"note",text:"En "+P0.name}),
+      el("label",{class:"lbl",for:"mTaskDate",text:"Fecha límite (opcional)"}),quick,dt,
+      personal?el("span",{class:"lbl",text:"Recordatorio (opcional)"}):null,personal?remBtn:null,personal?remBox:null,
+      personal?el("p",{class:"note",text:"Te llega una notificación ese día a esa hora (con las notificaciones activadas en Ajustes)."}):null,
+      personal?null:(projSel?el("details",null,el("summary",{text:"Mover a otro proyecto"}),projSel):el("p",{class:"note",text:"En "+P0.name})),
       el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:save},editing_?"Guardar":"Agregar tarea"))));
+  });
+}
+/* reagendar: solo pregunta la nueva fecha */
+function openRescheduleModal(it){
+  modal((d,close)=>{
+    const dp=datePick("mResched",it.due);
+    const save=()=>{const cur=state.items[it.id]||it;put("items",Object.assign({},cur,{due:dp.get()}));if(cur.project)touch(cur.project);close();forceRender();toast(dp.get()?"Reagendada para "+dueInfo(dp.get()).txt.toLowerCase():"Ahora sin fecha")};
+    d.append(el("div",{class:"mbody"},el("h3",{text:"¿Cuál es la nueva fecha?"}),el("p",{class:"note",text:it.text}),dp.chips,dp.input,
+      el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:save},ic("resched"),"Reagendar"))));
   });
 }
 /* ---------- SIGUIENTE PASO ----------
@@ -1543,6 +1605,33 @@ function openEditStepModal(p){
           putProject(Object.assign({},state.projects[p.id],{next:t,nextAtt:ae.get(),nextDue:dp.get()}));close();forceRender()}},"Guardar"))));
   });
 }
+/* ver un paso ya registrado (completado o cancelado): solo se edita la nota */
+function openStepDetail(id){const s0=state.steps[id];if(!s0)return;const p=state.projects[s0.project]||{};
+  modal((d,close)=>{const s=state.steps[id]||s0,cx=!!s.cancelled;
+    const nt=el("textarea",{rows:"4",placeholder:cx?"Razón de la cancelación":"Notas de este paso",maxlength:"2000"});nt.value=s.note||"";
+    d.append(el("div",{class:"mbody"},el("div",{class:"ttl"},picon(p,true),el("span",{class:"lbl",text:(cx?"Paso cancelado":"Paso completado")+" · "+(p.name||"")})),
+      el("h3",{text:s.text}),
+      el("div",{class:"chips"},el("span",{class:"chip"+(cx?" late":" good")},ic(cx?"x":"check"),stamp(s.at)),s.startedAt?el("span",{class:"chip",text:"Te tomó "+dur(s.at-s.startedAt)}):null,s.due?el("span",{class:"chip"},ic("cal"),"Fecha límite "+s.due):null),
+      attView(Array.isArray(s.att)?s.att:[],true),
+      el("label",{class:"lbl",text:cx?"Razón (nota)":"Nota"}),nt,
+      el("div",{class:"mfoot"},el("button",{class:"btn danger",type:"button",style:"margin-right:auto",onclick:()=>{close();askDelete("steps",s,"¿Borrar este paso del hilo?")}},"Borrar"),
+        el("button",{class:"btn",type:"button",onclick:()=>{put("steps",Object.assign({},state.steps[id]||s,{note:nt.value.trim().slice(0,2000)}));close();forceRender();toast("Nota guardada")}},"Guardar nota"))));
+  });
+}
+/* cancelar el paso en curso: pide la razón y queda en el hilo con una X */
+function openCancelStepModal(p){
+  const cur=state.projects[p.id];if(!cur||!cur.next)return;
+  modal((d,close)=>{
+    const why=el("textarea",{rows:"3",placeholder:"¿Por qué se cancela? Ej. cambió la tarea, el cliente no quiso…",maxlength:"2000"});
+    const go_=()=>{const r=why.value.trim();if(!r){why.focus();toast("Escribe la razón");return}const c=state.projects[p.id];
+      put("steps",{id:"s-"+uid(),project:p.id,text:c.next.slice(0,500),note:r,at:Date.now(),startedAt:c.nextAt||null,att:nextAttOf(c),due:c.nextDue||null,cancelled:true});
+      putProject(Object.assign({},c,{next:"",nextAt:null,nextAtt:[],nextDue:null}));close();forceRender();toast("Paso cancelado")};
+    d.append(el("div",{class:"mbody"},el("h3",{text:"Cancelar paso"}),
+      el("div",{class:"quote",style:"--pc:"+color(cur)},el("span",{class:"lbl",text:"Paso en curso"}),el("b",{text:cur.next})),
+      el("label",{class:"lbl",text:"Razón"}),why,
+      el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"No cancelar"),el("button",{class:"btn red",type:"button",onclick:go_},ic("x"),"Cancelar paso"))));
+  });
+}
 /* tocar el recuadro: si no hay paso, crea uno; si hay, lo abre con su multimedia */
 function openStepBox(p){
   const cur=state.projects[p.id]||p;if(!cur.next){openNewStepModal(cur);return}
@@ -1551,7 +1640,8 @@ function openStepBox(p){
     d.append(el("div",{class:"mbody"},el("div",{class:"ttl"},picon(cur,true),el("span",{class:"lbl",text:"Paso en curso · "+cur.name})),
       el("h3",{text:cur.next}),el("div",{class:"chips"},cur.nextAt?el("span",{class:"note",text:"Empezado "+ago(cur.nextAt)}):null,stepDueChip(cur)),
       att.length?attView(att,true):el("p",{class:"note",text:"Sin evidencia todavía. Toca Editar para agregar fotos, voz o dibujos."}),
-      el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:()=>{close();openEditStepModal(cur)}},ic("pencil"),"Editar"),
+      el("div",{class:"mfoot"},el("button",{class:"btn danger",type:"button",style:"margin-right:auto",onclick:()=>{close();openCancelStepModal(cur)}},ic("x"),"Cancelar paso"),
+        el("button",{class:"btn ghost",type:"button",onclick:()=>{close();openEditStepModal(cur)}},ic("pencil"),"Editar"),
         el("button",{class:"btn",type:"button",onclick:()=>{close();openCompleteStepModal(cur)}},ic("check"),"Completado"))));
   });
 }
@@ -1579,8 +1669,10 @@ function taskBits(it,showProj){
   if(showProj){const p=state.projects[it.project];if(p){const ch=el("button",{class:"chip proj",type:"button",style:"--pc:"+color(p),onclick:()=>go("p:"+p.id)});ch.append(ic(p.icon||"folder"),p.name);chips.append(ch)}}
   const di=it.done?null:dueInfo(it.due);if(di){const dc=el("span",{class:"chip "+di.cls});dc.append(ic("cal"),di.txt);chips.append(dc)}
   if(it.note){const nc=el("span",{class:"chip",title:it.note});nc.append(ic("note"),"Nota");chips.append(nc)}
-  const txt=el("button",{class:"ttext",type:"button",title:"Editar",onclick:()=>openTaskModal(it.project,it)},it.text);
-  const delB=el("button",{class:"ibtn",type:"button","aria-label":"Borrar",onclick:()=>removeWithUndo("items",it)},ic("x"));
+  const txt=el("button",{class:"ttext",type:"button",title:"Editar",onclick:()=>openTaskModal(it.project||"",it)},it.text);
+  if(it.remindAt&&!it.done){const rc=el("span",{class:"chip",title:"Recordatorio"});const [rd,rt]=it.remindAt.split("T");rc.append(ic("bell"),(rd===key(today())?"Hoy":dueInfo(rd)?dueInfo(rd).txt:rd)+" "+rt);chips.append(rc)}
+  const delB=el("span",{class:"tacts"},it.done?null:el("button",{class:"ibtn",type:"button","aria-label":"Reagendar",title:"Reagendar",onclick:()=>openRescheduleModal(it)},ic("resched")),
+    el("button",{class:"ibtn",type:"button","aria-label":"Borrar",onclick:()=>askDelete("items",it,"¿Borrar la tarea "+it.text+"?")},ic("x")));
   return{c,chips,txt,delB};
 }
 function taskRow(it,showProj){const b=taskBits(it,showProj);return el("li",{class:it.done?"done":""},b.c,el("span",{class:"txt"},b.txt,b.chips.childNodes.length?b.chips:null),b.delB)}
@@ -1599,10 +1691,10 @@ const stepsOf=pid=>Object.values(state.steps).filter(s=>s.project===pid).sort((a
 function renderDash(main){
   const t=today(),tk=key(t),h=new Date().getHours(),list=projList();
   const all=openTasks().filter(i=>state.projects[i.project]);
-  const dueNow=all.filter(i=>i.due&&i.due<=tk).sort(byDue),late=dueNow.filter(i=>i.due<tk).length;
+  const dueNow=openTasks().filter(i=>(state.projects[i.project]||isPersonal(i))&&i.due&&i.due<=tk).sort(byDue),late=dueNow.filter(i=>i.due<tk).length;
   const hsAll=habitList(),hs=hsAll.filter(x=>sched(x,t)),hDone=hs.filter(x=>has(x,tk)).length;
   const ideas=Object.values(state.items).filter(i=>i.kind==="idea").sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const wkSteps=Object.values(state.steps).filter(s=>(s.at||0)>=monday(t).getTime()).length;
+  const wkSteps=Object.values(state.steps).filter(s=>!s.cancelled&&(s.at||0)>=monday(t).getTime()).length;
 
   const eb=expiryBanner(),nm=userName();
   main.append(el("div",{class:"hello"},el("h2",{text:"¡"+(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+(nm?", "+nm:"")+"!"}),
@@ -1634,6 +1726,47 @@ function renderDash(main){
   if(!list.length)main.append(el("section",{class:"sec"},el("div",{class:"blank"},"¿Vienes del tablero anterior? Toca el engrane de arriba y usa Importar respaldo para traer tus proyectos.")));
 }
 
+/* ---------- TAREAS PERSONALES (sin proyecto) ---------- */
+const personalTasks=()=>Object.values(state.items).filter(isPersonal);
+function dayTaskCounts(k){const xs=personalTasks().filter(i=>i.due===k);return{all:xs.length,done:xs.filter(i=>i.done).length,open:xs.filter(i=>!i.done).length,xs}}
+function openDayTasksModal(k){const d=parse(k);
+  modal((dl,close)=>{const body=el("div",{class:"mbody"});dl.append(body);
+    const paint=()=>{const {xs}=dayTaskCounts(k);body.replaceChildren(el("h3",{text:DOWL[d.getDay()]+" "+d.getDate()+" de "+MESL[d.getMonth()]}),
+      xs.length?ptList(xs.sort(byDue),paint):el("p",{class:"note",text:"No hay tareas este día."}),
+      el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:()=>{close();ui.tSel=k;saveUi();openTaskModal("",null,k);}},ic("plus"),"Nueva tarea")))};
+    paint();
+  });
+}
+/* lista de tareas personales; onChange repinta dentro de una ventana */
+function ptList(xs,onChange){const ul=el("ul",{class:"list"});
+  for(const it of xs){const r=taskRow(it,false);if(onChange)r.querySelector(".chk").addEventListener("change",()=>setTimeout(onChange,0));ul.append(r)}return ul}
+function renderTasks(main){
+  const t=today(),tk=key(t),P=periodOf(modeOf("tMode"),ui.tOff),all=personalTasks();
+  const sel=ui.tSel&&/^\d{4}-\d{2}-\d{2}$/.test(ui.tSel)?ui.tSel:tk;
+  // calendario fijo
+  const box=el("section",{class:"panel tcal"},periodBar("tMode","tOff",()=>{ui.tSel=null}));
+  const g=el("div",{class:"tkgrid"+(P.mode==="week"?" wk":"")});WK.forEach(w=>g.append(el("span",{class:"h",text:w})));for(let i=0;i<P.lead;i++)g.append(el("span",{class:"c x"}));
+  for(const d of P.days){const k=key(d),c=dayTaskCounts(k);
+    g.append(el("button",{type:"button",class:"c"+(k===tk?" td":"")+(k===sel?" sel":"")+(d<t?" past":""),"aria-label":d.getDate()+": "+c.all+" tareas, "+c.done+" completadas, "+c.open+" sin completar",
+      onclick:()=>{ui.tSel=k;saveUi();forceRender();if(c.all)openDayTasksModal(k)}},
+      el("span",{class:"dn",text:String(d.getDate())}),
+      c.all?el("span",{class:"tcnt"},el("i",{class:"a",text:c.all+(P.mode==="week"?" tareas":"")}),c.done?el("i",{class:"ok",text:c.done+(P.mode==="week"?" hechas":"")}):null,c.open?el("i",{class:"no",text:c.open+(P.mode==="week"?" sin hacer":"")}):null):null))}
+  box.append(g,el("div",{class:"hleg"},el("i",{class:"lg a"}),el("span",{text:"tareas"}),el("i",{class:"lg ok"}),el("span",{text:"completadas"}),el("i",{class:"lg no"}),el("span",{text:"sin completar"})));
+  // tareas del día elegido
+  const sd=parse(sel),dayXs=all.filter(i=>i.due===sel).sort(byDue);
+  box.append(el("div",{class:"sec-h"},el("b",{text:(sel===tk?"Hoy · ":"")+DOWL[sd.getDay()]+" "+sd.getDate()+" de "+MESL[sd.getMonth()]}),el("span",{class:"lbl",text:dayXs.length?dayXs.filter(i=>i.done).length+" de "+dayXs.length:"libre"})),
+    dayXs.length?ptList(dayXs):el("p",{class:"note",text:"Sin tareas para este día."}));
+  main.append(box);
+  // todas las tareas, con filtros
+  const F=[["all","Todas"],["late","Vencidas"],["dated","Con fecha"],["nodate","Sin fecha"],["p1","Alta"],["p2","Media"],["p3","Baja"]],f=ui.tFilter||"all";
+  const test={all:()=>true,late:i=>i.due&&i.due<tk,dated:i=>!!i.due,nodate:i=>!i.due,p1:i=>prioOf(i)===1,p2:i=>prioOf(i)===2,p3:i=>prioOf(i)===3}[f]||(()=>true);
+  const open=all.filter(i=>!i.done&&test(i)).sort(byDue),done=all.filter(i=>i.done&&test(i)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const chips=el("div",{class:"chips fchips"});F.forEach(([v,l])=>chips.append(el("button",{class:"chip",type:"button","aria-pressed":String(v===f),onclick:()=>{ui.tFilter=v;saveUi();forceRender()}},l+(v==="late"?" ("+all.filter(i=>!i.done&&i.due&&i.due<tk).length+")":""))));
+  const sec=el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Tus tareas"}),el("span",{class:"lbl",text:all.filter(i=>!i.done).length+" pendientes"})),chips);
+  sec.append(open.length?ptList(open):el("div",{class:"blank",text:all.length?"Nada con este filtro.":"Aquí van tus tareas personales, sin proyecto. Toca + para agregar la primera."}));
+  if(done.length){const ul=el("ul",{class:"list"});done.slice(0,40).forEach(x=>ul.append(taskRow(x)));sec.append(el("details",null,el("summary",{text:"Completadas ("+done.length+")"}),ul))}
+  main.append(sec);
+}
 /* nombre para el saludo: el que pongas en Ajustes, o el primero de tu cuenta de Google */
 function userName(){const n=(prefs.name||lsGet(LS.name,"")||(user&&user.displayName)||"").trim();return prefs.name||lsGet(LS.name,"")?n:n.split(/\s+/)[0]}
 
@@ -1653,12 +1786,16 @@ function stepCarousel(ps){
 /* ---------- CALENDARIO de Inicio ----------
    Por día: tareas con fecha límite, hábitos que tocan y pasos de proyecto
    (el día que completaste un paso y el día que vence el paso en curso, si le pusiste fecha). */
-const CALF=[["habits","Hábitos","repeat"],["tasks","Tareas","check"],["steps","Pasos de proyecto","arrow"]];
+const CALF=[["habits","Hábitos","repeat"],["tasks","Tareas de proyecto","folder"],["personal","Tareas personales","check"],["steps","Pasos de proyecto","arrow"]];
+const PERSONAL_C="#8b5cf6";
+const isPersonal=it=>it&&it.kind==="task"&&!it.project;
 function dayEvents(d){
   const k=key(d),tk=key(today()),f=ui.calFilter,ev=[];
-  if(f.tasks)for(const it of Object.values(state.items)){const p=state.projects[it.project];if(it.kind!=="task"||it.due!==k||!p||p.archived)continue;
+  for(const it of Object.values(state.items)){if(it.kind!=="task"||it.due!==k)continue;
+    if(isPersonal(it)){if(f.personal!==false)ev.push({kind:"ptask",text:it.text,done:!!it.done,late:!it.done&&k<tk,pc:PERSONAL_C,it});continue}
+    const p=state.projects[it.project];if(!f.tasks||!p||p.archived)continue;
     ev.push({kind:"task",text:it.text,done:!!it.done,late:!it.done&&k<tk,pc:color(p),it,p})}
-  if(f.steps){for(const st of Object.values(state.steps)){const p=state.projects[st.project];if(!p||p.archived||!st.at||key(new Date(st.at))!==k)continue;ev.push({kind:"step",text:st.text,done:true,pc:color(p),p})}
+  if(f.steps){for(const st of Object.values(state.steps)){const p=state.projects[st.project];if(!p||p.archived||!st.at||key(new Date(st.at))!==k)continue;ev.push({kind:st.cancelled?"stepx":"step",text:st.text,done:true,late:!!st.cancelled,pc:color(p),p,st})}
     for(const p of projList())if(p.next&&p.nextDue===k)ev.push({kind:"step",text:p.next,done:false,late:k<tk,pc:color(p),p})}
   let hab=null;
   if(f.habits){const hs=habitList().filter(h=>startOf(h)<=d&&sched(h,d));if(hs.length)hab={hs,n:hs.filter(h=>has(h,k)).length}}
@@ -1712,8 +1849,8 @@ function calendarSection(){
   const {ev,hab}=dayEvents(sel),ag=el("div",{class:"agenda"});
   ag.append(el("div",{class:"sec-h"},el("b",{text:(key(sel)===key(t)?"Hoy · ":"")+DOWL[sel.getDay()]+" "+sel.getDate()+" de "+MESL[sel.getMonth()]}),el("span",{class:"lbl",text:ev.length+(hab?hab.hs.length:0)?"":"libre"})));
   const ul=el("ul",{class:"aglist"});
-  for(const e of ev){ul.append(el("li",{class:(e.done?"done ":"")+(e.late?"late":""),style:"--pc:"+e.pc,onclick:()=>e.it?openTaskModal(e.it.project,e.it):go("p:"+e.p.id)},
-    el("span",{class:"bar"}),el("span",{class:"agt"},el("span",{text:e.text}),el("small",{text:(e.kind==="task"?"Tarea":e.done?"Paso completado":"Vence el paso")+" · "+e.p.name+(e.late?" · vencida":"")}))))}
+  for(const e of ev){ul.append(el("li",{class:(e.done?"done ":"")+(e.late?"late":""),style:"--pc:"+e.pc,onclick:()=>e.it?openTaskModal(e.it.project||"",e.it):e.st?openStepDetail(e.st.id):go("p:"+e.p.id)},
+    el("span",{class:"bar"}),el("span",{class:"agt"},el("span",{text:e.text}),el("small",{text:({task:"Tarea",ptask:"Tarea personal",stepx:"Paso cancelado"}[e.kind]||(e.done?"Paso completado":"Vence el paso"))+(e.p?" · "+e.p.name:"")+(e.late&&e.kind!=="stepx"?" · vencida":"")}))))}
   ag.append(ul);
   if(hab)ag.append(habitDayList(sel,hab.hs));
   if(!ul.children.length&&!hab)ul.append(el("li",{class:"emptyday"},el("span",{class:"note",text:"Nada pendiente este día."})));
@@ -1780,12 +1917,12 @@ function renderProject(main,p){
   const cur=el("section",{class:"current"+(has_?"":" empty"),style:"--pc:"+color(p),role:"button",tabindex:"0","aria-label":has_?"Abrir paso en curso":"Definir siguiente paso"});
   const openBox=e=>{if(e.target.closest("button"))return;openStepBox(p)};
   cur.addEventListener("click",openBox);cur.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===cur)openStepBox(p)});
-  cur.append(el("div",{class:"sec-h",style:"align-items:center"},el("span",{class:"ttl"},picon(p,true),el("span",{class:"lbl",text:"Paso en curso"}),attIcons(att)),
+  cur.append(...[el("div",{class:"sec-h",style:"align-items:center"},el("span",{class:"ttl"},picon(p,true),el("span",{class:"lbl",text:"Paso en curso"}),attIcons(att)),
       has_?el("button",{class:"ibtn on-pc",type:"button","aria-label":"Editar paso en curso",onclick:()=>openEditStepModal(p)},ic("pencil"),"Editar"):null),
     el("div",{class:"big"+(has_?"":" none"),text:p.next||"No tienes un paso en curso. Toca aquí para definir uno."}),
     has_?el("div",{class:"chips"},p.nextAt?el("span",{class:"meta",text:"Empezado "+ago(p.nextAt)}):null,stepDueChip(p,true)):null,
     el("div",{class:"inline"},has_?el("button",{class:"btn light",type:"button",onclick:()=>openCompleteStepModal(p)},ic("check"),"Completado")
-      :el("button",{class:"btn light",type:"button",onclick:()=>openNewStepModal(p)},ic("arrow"),"Siguiente paso")));
+      :el("button",{class:"btn light",type:"button",onclick:()=>openNewStepModal(p)},ic("arrow"),"Siguiente paso"))].filter(Boolean));
   main.append(cur);
 
   if(ui.editProj){
@@ -1819,20 +1956,15 @@ function renderProject(main,p){
   } else {
     const tsec=el("section",{class:"sec"});
     const tl=el("ol",{class:"tl"});
-    if(p.next)tl.append(el("li",{class:"now"},el("span",{class:"nd"}),el("div",null,el("div",{class:"when",text:"En curso"+(p.nextAt?" · desde "+stamp(p.nextAt).toLowerCase():"")}),el("div",{class:"what",text:p.next}))));
+    if(p.next)tl.append(el("li",{class:"now"},el("span",{class:"nd"}),el("button",{class:"open",type:"button",onclick:()=>openStepBox(p)},
+      el("span",{class:"when",text:"En curso"+(p.nextAt?" · desde "+stamp(p.nextAt).toLowerCase():"")},attIcons(nextAttOf(p))),el("span",{class:"what",text:p.next}))));
     const shown=ui.showAllTl?steps:steps.slice(0,15);
     shown.forEach((s,i)=>{
-      const openS=ui.openStep===s.id,n=steps.length-i;
-      const li=el("li",null,el("span",{class:"nd"}));
-      li.append(el("button",{class:"open",type:"button","aria-expanded":String(openS),onclick:()=>{ui.openStep=openS?null:s.id;forceRender()}},
-        el("span",{class:"when",text:"Paso "+n+" · "+stamp(s.at)},openS?null:attIcons(s.att)),el("span",{class:"what",text:s.text}),
-        s.note?el("span",{class:"nt",text:openS||s.note.length<=90?s.note:s.note.slice(0,90)+"…"}):null));
-      if(openS){
-        const nt=el("textarea",{id:"stepNote",rows:"3",placeholder:"Notas de este paso"});nt.value=s.note||"";
-        li.append(el("div",{class:"edit"},s.startedAt?el("span",{class:"when",text:"Te tomó "+dur(s.at-s.startedAt)}):null,attView(Array.isArray(s.att)?s.att:[],true),nt,el("div",{class:"inline",style:"justify-content:space-between"},
-          el("button",{class:"btn ghost",type:"button",onclick:()=>{put("steps",Object.assign({},s,{note:nt.value.trim().slice(0,2000)}));ui.openStep=null;forceRender();toast("Nota guardada")}},"Guardar nota"),
-          el("button",{class:"btn danger",type:"button",onclick:()=>{ui.openStep=null;removeWithUndo("steps",s)}},"Borrar paso"))));
-      }
+      const n=steps.length-i,cx=!!s.cancelled;
+      const li=el("li",{class:cx?"cancel":""},el("span",{class:"nd"},cx?ic("x"):null));
+      li.append(el("button",{class:"open",type:"button",onclick:()=>openStepDetail(s.id)},
+        el("span",{class:"when",text:(cx?"Cancelado · ":"Paso "+n+" · ")+stamp(s.at)},attIcons(s.att)),el("span",{class:"what",text:s.text}),
+        s.note?el("span",{class:"nt",text:(cx?"Razón: ":"")+(s.note.length<=90?s.note:s.note.slice(0,90)+"…")}):null));
       tl.append(li);
     });
     if(!steps.length&&!p.next)tsec.append(el("p",{class:"note",text:"Aquí se va armando tu hilo: cada paso que completes queda como un punto unido al anterior."}));

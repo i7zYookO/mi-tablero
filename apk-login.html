@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Entrar · Mi Tablero</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0c10;color:#eceef3;font:16px/1.45 system-ui,sans-serif}
+.box{max-width:340px;padding:28px 22px;text-align:center}
+h1{font-size:1.35rem;margin:0 0 8px}p{color:#9aa1b2;margin:0 0 18px}
+button,a.btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:15px;font:600 1rem system-ui;background:#3df5b0;color:#03140e;text-decoration:none;cursor:pointer;margin-top:10px}
+.err{color:#ff8a80}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="t">Entrar a Mi Tablero</h1>
+  <p id="m">Elige tu cuenta de Google. Después regresas a la app y se trae todo lo que ya tienes guardado.</p>
+  <button id="go" type="button">Entrar con Google</button>
+  <a id="back" class="btn" hidden>Volver a la app</a>
+</div>
+<script src="firebase-config.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script>
+/* Página puente para la app de Android: Google no deja entrar desde dentro de una app (WebView),
+   así que la app abre esta página en Chrome, aquí eliges tu cuenta y el permiso vuelve SOLO a la app
+   Mi Tablero (el enlace lleva el nombre del paquete, ninguna otra app lo puede recibir). */
+(function(){
+  const q=new URLSearchParams(location.hash.slice(1)||location.search.slice(1));
+  const st=(q.get("st")||sessionStorage.getItem("apk.st")||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,64);
+  if(st)sessionStorage.setItem("apk.st",st);
+  const PKG="com.yooko.mitablero";
+  const $=id=>document.getElementById(id);
+  if(!st){$("m").textContent="Abre esta página desde la app Mi Tablero.";$("go").hidden=true;return}
+  firebase.initializeApp(self.FB_CONFIG);const auth=firebase.auth();
+  function done(cred){
+    const idt=cred&&cred.idToken;if(!idt){fail("Google no devolvió el permiso. Intenta otra vez.");return}
+    const url="intent://auth#Intent;scheme=mitablero;package="+PKG+";S.st="+encodeURIComponent(st)+";S.idt="+encodeURIComponent(idt)+";end";
+    sessionStorage.removeItem("apk.st");
+    $("t").textContent="¡Listo!";$("m").textContent="Toca el botón para volver a la app.";$("go").hidden=true;
+    const b=$("back");b.href=url;b.hidden=false;
+    try{location.href=url}catch(e){}
+  }
+  function fail(m){$("m").textContent=m;$("m").className="err";$("go").hidden=false}
+  auth.getRedirectResult().then(r=>{if(r&&r.credential)done(r.credential)}).catch(e=>fail("No se pudo entrar ("+(e.code||"error")+")."));
+  $("go").addEventListener("click",()=>{
+    const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
+    auth.signInWithPopup(pr).then(r=>done(r.credential)).catch(e=>{
+      if(e&&/popup-blocked|operation-not-supported/.test(e.code||""))auth.signInWithRedirect(pr).catch(x=>fail("No se pudo entrar ("+(x.code||"error")+")."));
+      else if(!e||e.code!=="auth/popup-closed-by-user")fail("No se pudo entrar ("+(e&&e.code||"error")+").");
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi Tablero">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/inter.woff2) format("woff2")}@font-face{font-family:"Sora";font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/sora.woff2) format("woff2")}</style>
 <style>
 /* Layout: phone-first single column; sticky title bar on top, fixed tab bar (Proyectos / Hábitos / Ideas) at the bottom */
 :root{
@@ -261,7 +261,7 @@ button{-webkit-tap-highlight-color:transparent}
 body.gated{overflow:hidden}
 .gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .gbox{max-width:380px;width:100%;display:grid;gap:14px;justify-items:center;text-align:center}
-.glogo{width:84px;height:84px;border-radius:22px;background:#1f6f5c;color:#fff;display:grid;place-items:center}
+.glogo{width:84px;height:84px;border-radius:22px;background:var(--ic,var(--accent));color:#fff;display:grid;place-items:center}
 .glogo .i{width:50px;height:50px;stroke-width:1.6}
 .gbox .btn{width:100%}.btn.big{padding:14px 16px;font-size:1rem}
 .note.err{color:var(--danger)}
@@ -275,8 +275,8 @@ body.gated{overflow:hidden}
 nav.tabbar .wrap{grid-template-columns:1fr 1fr 1fr 1.15fr 1fr 1fr 1fr}
 nav.tabbar button{font-size:.68rem;min-width:0}nav.tabbar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.tabbar button.center{position:relative}
-nav.tabbar button.center svg.i{box-sizing:content-box;width:30px;height:30px;padding:13px;border-radius:50%;background:var(--accent);color:var(--accent-fg);margin-top:-30px;box-shadow:0 6px 16px rgba(0,0,0,.25);border:4px solid var(--surface)}
-nav.tabbar button.center[aria-current="true"] svg.i{background:#1f6f5c;color:#fff;transform:scale(1.04)}
+nav.tabbar button.center svg.i{box-sizing:content-box;width:30px;height:30px;padding:13px;border-radius:50%;background:var(--ic,var(--accent));color:var(--ic-fg,var(--accent-fg));margin-top:-30px;box-shadow:0 6px 16px rgba(0,0,0,.25);border:4px solid var(--surface)}
+nav.tabbar button.center[aria-current="true"] svg.i{background:var(--ic,var(--accent));color:var(--ic-fg,var(--accent-fg));transform:scale(1.04)}
 .hright{display:flex;align-items:center;gap:8px}
 .gear{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer}
 .gear svg.i{width:21px;height:21px}
@@ -711,6 +711,32 @@ nav.tabbar button.center svg.i{width:26px;height:26px;padding:11px}
 .avatar.big{width:64px;height:64px;font-size:1.5rem;cursor:default}
 html:not(.nofx) .avatar{box-shadow:0 0 10px var(--glow)}
 [id^="sec-"]{scroll-margin-top:84px}
+
+/* ===== conexión y datos, ajustes de la app nativa, color e ícono ===== */
+.sync{cursor:pointer;border-radius:999px;padding:4px 8px;margin:-4px -8px;-webkit-tap-highlight-color:transparent}
+.sync:active{background:var(--surface-2)}
+.netsum{display:grid;gap:2px;margin:6px 0 10px}.netsum b{font:700 1.7rem var(--font-display)}
+.netbars{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:120px;padding:6px 0;border-bottom:1px solid var(--line)}
+.netbars .nb{height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end;cursor:pointer}
+.netbars .nb i{display:block;width:100%;height:max(2px,var(--h));background:color-mix(in srgb,var(--accent) 55%,transparent);border-radius:3px 3px 1px 1px}
+.netbars .nb.now i{background:var(--accent)}.netbars .nb.sel i{background:var(--warn)}
+.netax{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin:3px 0 8px}
+.netm .bigbtn{width:100%;margin-top:12px;padding:14px}
+.nbanners{display:grid;gap:8px;margin:10px 0}
+.banner{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:.88rem}
+.banner span{flex:1}.banner.warn{background:color-mix(in srgb,var(--warn) 16%,var(--surface))}.banner.warn>svg.i{color:var(--warn)}
+.hlist{display:grid;gap:8px;margin:8px 0}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.hrow .stxt{flex:1;display:grid;gap:2px}.hrow small{color:var(--muted)}
+.hrow.ok>svg.i{color:#2e9e6a}.hrow.no>svg.i{color:var(--warn)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 12px 46px}
+.swatches .sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--c);cursor:pointer;padding:0}
+.swatches .sw.def{background:conic-gradient(#1f6f5c 0 50%,#3df5b0 0)}
+.swatches .sw[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}
+.swatches input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;border-radius:50%}
+.glyphs{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px 46px}
+.glyphs button{width:44px;height:44px;border-radius:14px;border:2px solid transparent;background:var(--gc,var(--accent));color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.glyphs button[aria-pressed="true"]{border-color:var(--fg)}
 </style>
 </head>
 <body>
@@ -743,6 +769,7 @@ html:not(.nofx) .avatar{box-shadow:0 0 10px var(--glow)}
 <script src="vendor/firebase-messaging-compat.js"></script>
 <script>
 (function(){
+const NATIVE=(()=>{try{return window.TableroNative||null}catch(e){return null}})();
 /* ---------- icons ---------- */
 const P={
   briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
@@ -825,7 +852,20 @@ if(look.sfx===undefined)look.sfx=true;if(!["auto","light","dark"].includes(look.
 function applyLook(){const r=document.documentElement;r.classList.toggle("nofx",!look.fx);r.classList.toggle("anim",!!look.anim);
   if(look.theme==="auto")delete r.dataset.theme;else r.dataset.theme=look.theme;
   const dark=look.theme==="dark"||(look.theme==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0a0c10":"#f3f4f7")}
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0a0c10":"#f3f4f7");
+  const ac=/^#[0-9a-fA-F]{6}$/.test(look.accent||"")?look.accent:"";
+  if(ac){r.style.setProperty("--accent",ac);r.style.setProperty("--accent-soft","color-mix(in srgb,"+ac+" 22%,var(--bg))");r.style.setProperty("--accent-fg",lumOf(ac)>.5?"#0b0d12":"#ffffff")}
+  else["--accent","--accent-soft","--accent-fg"].forEach(p=>r.style.removeProperty(p));
+  const io=iconOf();if(look.icon){r.style.setProperty("--ic",ICON_COLORS[io.c]);r.style.setProperty("--ic-fg","#ffffff")}else{r.style.removeProperty("--ic");r.style.removeProperty("--ic-fg")}
+  paintCenter();nCall("setBars",dark?"#0a0c10":"#f3f4f7",!!dark)}
+function lumOf(h){const v=[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+/* colores para la app y para el ícono (el ícono del celular solo admite estos 8) */
+const ACCENTS=["#3df5b0","#00e5ff","#2f7fd1","#6366f1","#8b5cf6","#d6409f","#ff2bd6","#ef4444","#f97316","#f59e0b","#84cc16"];
+const ICON_GLYPHS=["brain","bolt","rocket","star","flame","heart","leaf","target"];
+const ICON_COLORS=["#1f6f5c","#0f9f75","#0b8db3","#2f6fd1","#6d4fd6","#c2338f","#e0602b","#c0392b"];
+function iconOf(){const i=look.icon||{};return{g:ICON_GLYPHS.includes(i.g)?i.g:"brain",c:Number.isInteger(i.c)&&i.c>=0&&i.c<ICON_COLORS.length?i.c:0}}
+function paintCenter(){const b=document.getElementById("tabDash");if(!b)return;const s=b.querySelector("svg.i");if(s)s.replaceWith(ic(iconOf().g))}
+function setIcon(g,c){look.icon={g,c};lsSet(LOOK_K,look);applyLook();if(NATIVE){nCall("setIcon",g,c);toast("El ícono del celular cambia en unos segundos")}if(settingsRefresh)settingsRefresh();render()}
 /* efectos de sonido sintetizados (sin archivos): moneda, clic, papel a la basura, lápiz, interruptor */
 let actx=null;const sfxLast={};let sfxAny=0;
 function sfx(name,force){
@@ -875,7 +915,28 @@ function dueInfo(due){if(!due||!/^\d{4}-\d{2}-\d{2}$/.test(due))return null;cons
   return{cls:"",txt:DOW[d.getDay()]+" "+d.getDate()+" "+MES[d.getMonth()],n}}
 
 /* ---------- sync: local first, then outbox ---------- */
-function persist(){lsSet(LS.state,state);lsSet(LS.out,outbox)}
+/* ---------- app nativa (APK): puente con Android ---------- */
+function nCall(fn,...a){try{return NATIVE&&typeof NATIVE[fn]==="function"?NATIVE[fn](...a):null}catch(e){console.warn("native",fn,e);return null}}
+function nJson(fn,...a){try{const r=nCall(fn,...a);return r?JSON.parse(r):null}catch(e){return null}}
+let nativeT=0;
+function nativeSoon(){if(!NATIVE)return;clearTimeout(nativeT);nativeT=setTimeout(nativeSend,250)}
+/* copia ligera para widgets y notificaciones (sin fotos, audios ni textos largos del diario) */
+function nativeSend(){if(!NATIVE)return;
+  try{const j={};for(const k in state.journal){const e=state.journal[k];j[k]={w:hasWeek(e)?1:0}}
+    const st={};for(const k in state.steps){const x=state.steps[k];st[k]={project:x.project||"",text:x.text||"",at:x.at||0,cancelled:!!x.cancelled}}
+    const its={};for(const k in state.items){const x=state.items[k];if(x.kind==="idea"){its[k]={kind:"idea",createdAt:x.createdAt||0};continue}
+      const c=Object.assign({},x);delete c.att;if(c.note)c.note=String(c.note).slice(0,160);its[k]=c}
+    const pr={};for(const k in state.projects){const x=state.projects[k];pr[k]={name:x.name||"",color:color(x),archived:!!x.archived,next:x.next||"",nextDue:x.nextDue||"",updatedAt:x.updatedAt||0,order:x.order}}
+    nCall("onState",JSON.stringify({v:1,at:Date.now(),projects:pr,items:its,habits:state.habits,steps:st,journal:j,money:state.money,
+      prefs:{morning:prefs.morning||"06:00",evening:prefs.evening||"20:45",morningOn:prefs.morningOn!==false,eveningOn:prefs.eveningOn!==false,notifOn:prefs.notifOn!==false,name:userName()},calFilter:ui.calFilter,pending:outbox.length,accent:getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()}))}
+  catch(e){console.warn("nativeSend",e)}}
+let persistT=0;
+function persist(){clearTimeout(persistT);persistT=0;lsSet(LS.state,state);lsSet(LS.out,outbox);nativeSoon()}
+/* lo que llega de la nube se guarda agrupado (no 7 veces seguidas al abrir) */
+function persistSoon(){if(!persistT)persistT=setTimeout(persist,150)}
+window.addEventListener("pagehide",()=>{if(persistT)persist()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&persistT)persist()});
+let rsT=0;function renderSoon(){if(rsT)return;rsT=requestAnimationFrame(()=>{rsT=0;render()})}
 function queue(path,data){outbox=outbox.filter(o=>o.path!==path);outbox.push({path,data});persist();updateSync();flush()}
 function put(coll,obj){const prev=state[coll][obj.id];
   if(!prev)sfx("coin");else if((!prev.done&&obj.done)||(!prev.doneAt&&obj.doneAt)||(coll==="habits"&&JSON.stringify(prev.days||{})!==JSON.stringify(obj.days||{})))sfx("check");
@@ -888,20 +949,31 @@ function touch(pid){const p=state.projects[pid];if(p)putProject(Object.assign({}
 const CFG=self.FB_CONFIG||{},HAS_FB=!!(CFG.apiKey&&window.firebase);
 let fs=null,auth=null,user=null,fbPending=0,unsubs=[],collPending={},prefs={},msgReady=false;
 function scoped(){const b="users/"+user.uid+"/";return{doc:p=>fs.doc(b+p),collection:c=>fs.collection(b+c)}}
+/* cada cambio se queda en la cola (guardada en el aparato) hasta que la nube confirma que lo recibió:
+   si la app se cierra a medio camino, al abrir se vuelve a mandar y no se pierde nada */
+const inflight=new Set();
 function flush(){
-  if(!db||!outbox.length){updateSync();return}
-  const ops=outbox;outbox=[];persist();
-  for(const op of ops){let p;try{const ref=db.doc(op.path);p=op.data===null?ref.delete():ref.set(op.data)}catch(e){console.warn(e);continue}
-    fbPending++;p.then(()=>{lastError=false},()=>{lastError=true}).finally(()=>{fbPending--;updateSync()})}
+  if(!db||!outbox.length||netOff){updateSync();return}
+  for(const op of outbox){if(inflight.has(op)||(op.fails||0)>=3)continue;let p;
+    try{const ref=db.doc(op.path);p=op.data===null?ref.delete():ref.set(op.data)}catch(e){console.warn(e);op.fails=9;continue}
+    inflight.add(op);fbPending++;
+    p.then(()=>{lastError=false;const i=outbox.indexOf(op);if(i>=0){outbox.splice(i,1);persistSoon()}},
+      e=>{console.warn("guardar",op.path,e&&e.code);lastError=true;op.fails=(op.fails||0)+1})
+     .finally(()=>{inflight.delete(op);fbPending--;updateSync()})}
   updateSync();
 }
-window.addEventListener("online",()=>{flush();flushMedia();updateSync()});
+const NET_K="tablero.netOff";let netOff=!!lsGet(NET_K,false);
+function setNetOff(v){netOff=!!v;lsSet(NET_K,netOff);nCall("setNetPaused",netOff);
+  if(fs)(netOff?fs.disableNetwork():fs.enableNetwork()).catch(()=>{});
+  if(!netOff){flush();flushMedia()}updateSync();toast(netOff?"Conexión cortada · todo se guarda aquí":"Conexión reanudada")}
+window.addEventListener("online",()=>{outbox.forEach(o=>{if(o.fails<9)o.fails=0});flush();flushMedia();updateSync()});
 window.addEventListener("offline",updateSync);
 /* estado: con sesión y sin internet = "Sin conexión"; sin sesión = "Sin sesión"; ninguna de las dos = ambas */
 let authReady=false;const GUEST_K="tablero.guest";
 function updateSync(){
   const s=$("sync"),t=$("syncTxt");if(!s||!t)return;
   const on=navigator.onLine,had=!!lsGet(LS.who,""),n=outbox.length;
+  if(netOff){s.dataset.s="off";t.textContent="Conexión cortada"+(n?" · "+n+" por subir":"");return}
   if(!HAS_FB){s.dataset.s="off";t.textContent=had&&!on?"Sin conexión · guardado aquí":(self.FB_CONFIG&&self.FB_CONFIG.apiKey)?(on?"Conectando…":"Sin conexión · guardado aquí"):"Solo en este dispositivo";return}
   if(!user){
     if(had&&(!authReady||!on)){s.dataset.s=on?"wait":"off";t.textContent=on?"Conectando…":"Sin conexión"+(n?" · "+n+" por subir":" · guardado aquí");return}
@@ -924,7 +996,9 @@ function connect(){
   firebase.initializeApp(CFG);auth=firebase.auth();fs=firebase.firestore();
   try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
   fs.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("persistencia",e&&e.code));
-  auth.getRedirectResult().catch(gateError);
+  if(netOff)fs.disableNetwork().catch(()=>{});
+  if(NATIVE)auth.onIdTokenChanged(u=>nCall("setAuth",u?u.uid:"",u?(u.refreshToken||""):"",u?(u.email||""):""));
+  if(!NATIVE)auth.getRedirectResult().catch(gateError);
   auth.onAuthStateChanged(u=>{
     unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];collPending={};
     user=u;authReady=true;
@@ -933,19 +1007,20 @@ function connect(){
     const seen={};
     const handle=coll=>snap=>{collPending[coll]=snap.metadata.hasPendingWrites;merge(coll,snap);
       if(!snap.metadata.fromCache){seen[coll]=true;if(COLLS.every(c=>seen[c]))gotServer=true}
-      persist();updateSync();render()};
+      persistSoon();updateSync();renderSoon()};
     const onErr=e=>{console.warn(e);lastError=true;updateSync()};
-    for(const c of COLLS)unsubs.push(db.collection(c).limit(2000).onSnapshot({includeMetadataChanges:true},handle(c),onErr));
+    for(const c of COLLS)unsubs.push(db.collection(c).onSnapshot({includeMetadataChanges:true},handle(c),onErr));
     let prefsFirst=true;
     unsubs.push(fs.doc("users/"+u.uid).onSnapshot(s=>{prefs=s.data()||{};
       if(prefsFirst&&!s.metadata.fromCache){prefsFirst=false;const up={};const ln=lsGet(LS.name,""),lp=lsGet(PHOTO_K,""),lb=lsGet(BDAY_K,"");
         if(ln&&!prefs.name)up.name=ln;if(lp&&!prefs.photo)up.photo=lp;if(lb&&!prefs.birthday)up.birthday=lb;if(Object.keys(up).length)savePrefs(up)}
       if(prefs.photo)lsSet(PHOTO_K,prefs.photo);if(prefs.birthday)lsSet(BDAY_K,prefs.birthday);
-      paintAvatarAll();if(ui.view==="dash")render();if(settingsRefresh)settingsRefresh()},()=>{}));
+      if(NATIVE&&!s.metadata.fromCache&&prefs.nativeNotif!==true)savePrefs({nativeNotif:true});
+      nativeSoon();paintAvatarAll();if(ui.view==="dash")renderSoon();if(settingsRefresh)settingsRefresh()},()=>{}));
     flush();flushMedia();registerToken();
   });
 }
-function savePrefs(patch){if(!fs||!user)return;Object.assign(prefs,patch);fs.doc("users/"+user.uid).set(patch,{merge:true}).catch(()=>{})}
+function savePrefs(patch){if(!fs||!user)return;Object.assign(prefs,patch);nativeSoon();fs.doc("users/"+user.uid).set(patch,{merge:true}).catch(()=>{})}
 
 /* ---------- entrada con Google ---------- */
 function showGate(on){
@@ -964,7 +1039,11 @@ function showGate(on){
 function gateError(e){if(!e||e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;const p=$("gateErr");
   const m=e.code==="auth/network-request-failed"?"No hay internet. Conéctate para entrar la primera vez.":e.code==="auth/unauthorized-domain"?"Falta autorizar esta dirección en Firebase (Authentication > Configuración > Dominios autorizados).":"No se pudo entrar ("+(e.code||"error")+"). Intenta otra vez.";
   if(p){p.textContent=m;p.hidden=false}else toast(m)}
+/* en la APK: se abre Chrome para elegir la cuenta y regresa aquí con el permiso */
+window.TB_signIn=idToken=>{if(!auth)return;auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idToken)).then(()=>toast("¡Listo! Ya entraste · trayendo tus datos…")).catch(gateError)};
+window.TB_signInError=m=>{const p=$("gateErr");if(p){p.textContent=m;p.hidden=false}else toast(m)};
 function signIn(){
+  if(NATIVE){nCall("googleSignIn");return}
   const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
   auth.signInWithPopup(pr).catch(e=>{if(e&&/popup-blocked|operation-not-supported/.test(e.code||""))auth.signInWithRedirect(pr).catch(gateError);else gateError(e)});
 }
@@ -985,14 +1064,14 @@ function confirmBox(title,body,okTxt,onOk,danger){
 /* ---------- app instalada + notificaciones ---------- */
 let swReg=null;
 function registerSW(){
-  if(!("serviceWorker"in navigator))return;
+  if(NATIVE||!("serviceWorker"in navigator))return;
   navigator.serviceWorker.register("sw.js").then(r=>{swReg=r;setInterval(()=>r.update().catch(()=>{}),3600000)}).catch(e=>console.warn("sw",e));
   let reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded||editing())return;reloaded=true;if(document.hidden)location.reload()});
 }
 const notifOk=()=>"Notification"in window&&"serviceWorker"in navigator;
 async function registerToken(){
-  if(!HAS_FB||!user||!notifOk()||Notification.permission!=="granted"||!self.FB_VAPID)return false;
+  if(NATIVE||!HAS_FB||!user||!notifOk()||Notification.permission!=="granted"||!self.FB_VAPID)return false;
   try{
     if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported()))return false;
     const reg=await navigator.serviceWorker.ready,m=firebase.messaging();
@@ -1019,10 +1098,12 @@ async function testNotif(){
 /* ---------- respaldo e importación ---------- */
 function downloadBackup(){
   const b=buildBackup();
-  try{const url=URL.createObjectURL(new Blob([b.data],{type:"text/markdown;charset=utf-8"}));
-    const a=el("a",{href:url,download:b.filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
-    lsSet(LS.lastBk,Date.now());toast("Respaldo descargado")}
-  catch(e){toast("No se pudo descargar")}
+  saveBlob(new Blob([b.data],{type:"text/markdown;charset=utf-8"}),b.filename).then(ok=>{if(ok){lsSet(LS.lastBk,Date.now());toast(NATIVE?"Respaldo guardado en Descargas":"Respaldo descargado")}else toast("No se pudo descargar")});
+}
+async function saveBlob(blob,name){
+  try{if(NATIVE){const d=await blobToUrl(blob);return !!nCall("saveFile",name,blob.type||"application/octet-stream",d.slice(d.indexOf(",")+1))}
+    const url=URL.createObjectURL(blob),a=el("a",{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);return true}
+  catch(e){console.warn(e);return false}
 }
 function parseBackup(txt){
   let t=txt.trim();const m=t.match(/```json\s*([\s\S]*?)```/);if(m)t=m[1];
@@ -1051,7 +1132,18 @@ function renderSettings(main){
     el("span",{class:"stxt"},el("b",{text:title}),sub?el("small",{text:sub}):null),el("span",{class:"sact"},...right));
   sec.append(el("div",{class:"seg settabs",role:"tablist"},...[["notif","Notificaciones","bell"],["look","Estética","palette"],["profile","Perfil","user"]].map(([v,l,i])=>
     el("button",{type:"button",role:"tab","aria-pressed":String(v===tab),onclick:()=>{ui.setTab=v;saveUi();if(settingsRefresh)settingsRefresh()}},ic(i),l))));
-  if(tab==="notif"){
+  if(tab==="notif"&&NATIVE){
+    const H=nJson("health")||{items:[]},has_=H.notif!==false,on=has_&&prefs.notifOn!==false;
+    sec.append(card("bell","Notificaciones",!user?"Entra con tu cuenta (en Perfil) para guardar tus horarios en la nube.":!has_?"Falta darle permiso a la app.":on?"Activas en este celular. Llegan aunque no tengas internet.":"Desactivadas.",
+      swBtn(on,"Notificaciones",v=>{if(v&&!has_)nCall("fix","notif");savePrefs({notifOn:v});prefs.notifOn=v;nativeSoon();if(settingsRefresh)settingsRefresh()}),
+      el("button",{class:"btn ghost",type:"button",onclick:()=>nCall("testNotif")},"Probar")));
+    const t=(k,def,lbl)=>{const i=el("input",{type:"time",value:prefs[k]||def,"aria-label":lbl});i.addEventListener("change",()=>{prefs[k]=i.value||def;savePrefs({[k]:i.value||""});nativeSoon()});return i};
+    sec.append(card("sun","Resumen de la mañana","Tus tareas personales, de proyecto y siguientes pasos.",t("morning","06:00","Hora del resumen de la mañana"),swBtn(prefs.morningOn!==false,"Resumen de la mañana",v=>{prefs.morningOn=v;savePrefs({morningOn:v});nativeSoon()})));
+    sec.append(card("moon","Aviso del final del día","Hábitos sin hacer, lo que vence hoy, tu diario y tu dinero del día. Al tocarlo te lleva a Tus áreas.",t("evening","20:45","Hora del aviso de la noche"),swBtn(prefs.eveningOn!==false,"Aviso de la noche",v=>{prefs.eveningOn=v;savePrefs({eveningOn:v});nativeSoon()})));
+    sec.append(el("p",{class:"note",text:"Las fechas límite no avisan solas: salen en estos dos resúmenes. Solo los recordatorios con día y hora que pongas en una tarea, evento o hábito llegan aparte."}));
+    sec.append(healthBlock(H));
+  }
+  else if(tab==="notif"){
     const perm=notifOk()?Notification.permission:"no",on=perm==="granted"&&!!user&&prefs.notifOn!==false;
     sec.append(card("bell","Notificaciones",!user?"Entra con tu cuenta (en Perfil) para recibirlas.":perm==="denied"?"Están bloqueadas. Ábrelas en los ajustes del navegador para este sitio.":perm==="no"?"Este navegador no las permite.":on?"Activas en este celular.":"Desactivadas.",
       swBtn(on,"Notificaciones",async v=>{if(v){if(perm!=="granted"){await enableNotifs()}savePrefs({notifOn:true})}else savePrefs({notifOn:false});if(settingsRefresh)settingsRefresh()}),
@@ -1063,6 +1155,15 @@ function renderSettings(main){
   }
   if(tab==="look"){
     const sw_=(k,label)=>swBtn(look[k],label,v=>{look[k]=v;lsSet(LOOK_K,look);applyLook();if(k==="sfx"&&v)sfx("toggle")});
+    const sw2=el("div",{class:"swatches"});
+    ["",...ACCENTS].forEach(c=>sw2.append(el("button",{type:"button",class:"sw"+(c?"":" def"),style:c?"--c:"+c:null,"aria-label":c?"Color "+c:"Color original","aria-pressed":String((look.accent||"")===c),
+      onclick:()=>{look.accent=c;lsSet(LOOK_K,look);applyLook();if(settingsRefresh)settingsRefresh()}})));
+    const free=el("input",{type:"color",value:look.accent||"#1f6f5c","aria-label":"Otro color"});free.addEventListener("change",()=>{look.accent=free.value;lsSet(LOOK_K,look);applyLook();if(settingsRefresh)settingsRefresh()});sw2.append(free);
+    sec.append(card("palette","Color de la app","Botones, pestañas, brillos y casillas. El primero es el original."),sw2);
+    const gl=el("div",{class:"glyphs"}),ci=iconOf();
+    ICON_GLYPHS.forEach(g=>gl.append(el("button",{type:"button","aria-label":"Ícono "+g,"aria-pressed":String(g===ci.g),style:"--gc:"+ICON_COLORS[ci.c],onclick:()=>setIcon(g,ci.c)},ic(g))));
+    const gc=el("div",{class:"swatches"});ICON_COLORS.forEach((c,i)=>gc.append(el("button",{type:"button",class:"sw",style:"--c:"+c,"aria-label":"Color de ícono "+(i+1),"aria-pressed":String(i===ci.c),onclick:()=>setIcon(ci.g,i)})));
+    sec.append(card(ci.g,"Ícono de la app",NATIVE?"El mismo en el botón de Inicio y en el ícono de tu celular.":"El del botón de Inicio (en la app de Android también cambia el ícono del celular)."),gl,gc);
     sec.append(card("moon","Tema","Claro, oscuro o el mismo que tu celular.",segPick([["auto","Auto"],["light","Claro"],["dark","Oscuro"]],look.theme||"auto",v=>{look.theme=v;lsSet(LOOK_K,look);applyLook()})));
     sec.append(card("bolt","Neones y sombras","Brillo neón y sombras suaves en botones y tarjetas.",sw_("fx","Neones y sombras")));
     sec.append(card("repeat","Animaciones","Transiciones suaves al cambiar de sección y abrir ventanas.",sw_("anim","Animaciones")));
@@ -1146,7 +1247,7 @@ async function mediaUpload(id){
     db.doc("media/"+id).set({type:rec.type,mime:rec.blob.type,dur:rec.dur||0,data,createdAt:Date.now()}).catch(e=>console.warn("media",e));return true}
   catch(e){return false}
 }
-async function flushMedia(){const q=mediaQueue();if(!q.length||!db)return;const left=[];for(const id of q){if(!(await mediaUpload(id)))left.push(id)}lsSet(LS.mq,left)}
+async function flushMedia(){const q=mediaQueue();if(!q.length||!db||netOff)return;const left=[];for(const id of q){if(!(await mediaUpload(id)))left.push(id)}lsSet(LS.mq,left)}
 async function mediaSave(blob,type,dur){
   const id="m-"+uid();await idbPut(id,{blob,type,dur:dur||0});
   if(!(db&&await mediaUpload(id))){const q=mediaQueue();q.push(id);lsSet(LS.mq,q)}
@@ -1526,9 +1627,8 @@ async function downloadMedia(list,label){
     txt+=(x.coll==="journal"?"Diario "+x.doc.id+(x.doc.score?" ("+x.doc.score+"/10)":""):x.coll==="projects"?"Paso en curso de "+(x.doc.name||""):x.coll==="steps"?"Paso del "+key(new Date(x.doc.at||x.at)):"Idea del "+key(new Date(x.doc.createdAt||x.at)))+"\n"+((x.coll==="projects"?x.doc.next:x.doc.text)||"")+"\n\n"}
   files.push({name:"textos.txt",blob:new Blob([txt],{type:"text/plain"}),at:Date.now()});
   if(files.length<=1){toast("No se pudieron leer los archivos. Conéctate a internet e intenta otra vez.");return}
-  const z=await makeZip(files),url=URL.createObjectURL(z),a=el("a",{href:url,download:"mi-tablero-"+label+"-"+key(today())+".zip"});
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
-  toast("Descargado"+(miss?" ("+miss+" no se encontraron)":""));
+  const z=await makeZip(files);if(!(await saveBlob(z,"mi-tablero-"+label+"-"+key(today())+".zip"))){toast("No se pudo guardar");return}
+  toast((NATIVE?"Guardado en Descargas":"Descargado")+(miss?" ("+miss+" no se encontraron)":""));
 }
 function expiryBanner(){
   const xs=expiringSoon();if(!xs.length)return null;
@@ -1597,7 +1697,7 @@ $("backBtn").append(ic("back"));$("backBtn").addEventListener("click",()=>{if(ui
 /* switch Ideas / Frases en el título */
 (()=>{const w=$("ideaSwitch");[["ideas","Ideas","bulb"],["frases","Frases","quote"]].forEach(([v,l,i])=>{const b=el("button",{type:"button","data-v":v},ic(i),l);
   b.addEventListener("click",()=>{if(ui.ideasTab===v)return;ui.ideasTab=v;saveUi();forceRender();window.scrollTo(0,0);animIn()});w.append(b)})})();
-[["tabTasks","tasks","Tareas"],["tabDash","brain","Inicio"],["tabHome","folder","Proyectos"],["tabHabits","repeat","Hábitos"],["tabIdeas","bulb","Ideas"],["tabJournal","book","Diario"],["tabMoney","cash","Dinero"]].forEach(([id,i,t])=>{const b=$(id);b.append(ic(i),el("span",{text:t}));b.addEventListener("click",()=>go(b.dataset.tab))});
+[["tabTasks","tasks","Tareas"],["tabDash",iconOf().g,"Inicio"],["tabHome","folder","Proyectos"],["tabHabits","repeat","Hábitos"],["tabIdeas","bulb","Ideas"],["tabJournal","book","Diario"],["tabMoney","cash","Dinero"]].forEach(([id,i,t])=>{const b=$(id);b.append(ic(i),el("span",{text:t}));b.addEventListener("click",()=>go(b.dataset.tab))});
 
 /* ---------- modal ---------- */
 function modal(build){
@@ -1848,6 +1948,7 @@ function renderDash(main){
     el("span",{class:"note",text:DOWL[t.getDay()]+" "+t.getDate()+" de "+MESL[t.getMonth()]})));
 
   if(eb)main.append(eb);
+  const nb=nativeBanner();if(nb)main.append(nb);
   /* siguientes pasos: carrusel con todos los proyectos que tienen paso en curso */
   const focus=list.filter(p=>p.next).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   if(focus.length)main.append(stepCarousel(focus));
@@ -2606,7 +2707,52 @@ function openHash(){const h=location.hash.replace("#","");if(!h)return;
   if(h==="areas"||h==="today"){if(ui.view!=="dash"){ui.view="dash";saveUi()}setTimeout(()=>{forceRender();const x=$(h==="areas"?"sec-areas":"sec-today");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},150)}
   history.replaceState(null,"",location.pathname+location.search)}
 window.addEventListener("hashchange",openHash);
-doRender();updateSync();connect();openHash();
+/* ---------- APK: atrás, abrir desde widgets/notificaciones, avisos ---------- */
+function closeTopModal(){const ds=[...document.querySelectorAll("dialog.modal")];if(!ds.length)return false;const d=ds[ds.length-1],x=d.querySelector(".mx");if(x)x.click();else{try{d.close()}catch(e){}d.remove()}return true}
+window.TB_back=()=>{if(closeTopModal())return"1";
+  if((ui.view==="habits"&&ui.hMgr)||ui.view.startsWith("p:")){$("backBtn").click();return"1"}
+  if(ui.view!=="dash"){go("dash");return"1"}return""};
+window.TB_nav=t=>{t=String(t||"");document.querySelectorAll("dialog.modal").forEach(d=>{try{d.close()}catch(e){}d.remove()});let m;
+  if((m=t.match(/^cal:(week|month):(\d{4}-\d{2}-\d{2})$/))){const mode=m[1],k=m[2],d=parse(k),T=today();
+    ui.calMode=mode;ui.calOff=mode==="week"?Math.round(diffDays(monday(d),monday(T))/7):(d.getFullYear()-T.getFullYear())*12+d.getMonth()-T.getMonth();
+    ui.calSel=k;ui.view="dash";saveUi();forceRender();setTimeout(()=>{const x=document.querySelector(".calsec");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},140);return}
+  if(t==="areas"||t==="today"){if(ui.view!=="dash"){ui.view="dash";saveUi()}forceRender();setTimeout(()=>{const x=$(t==="areas"?"sec-areas":"sec-today");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},140);return}
+  if(t.startsWith("task:")){const it=state.items[t.slice(5)];go(it&&it.project&&state.projects[it.project]?"p:"+it.project:"tasks");if(it)setTimeout(()=>openTaskModal(it.project||"",it),160);return}
+  if(t==="settings:notif"){ui.setTab="notif";saveUi();openSettings();return}
+  if(/^(dash|home|tasks|habits|ideas|journal|money|quotes)$/.test(t))go(t)};
+window.TB_resume=()=>{if(settingsRefresh)settingsRefresh();if(ui.view==="dash")render();updateSync();nativeSoon()};
+function nativeBanner(){if(!NATIVE)return null;const H=nJson("health"),up=nJson("update"),box=el("div",{class:"nbanners"});
+  if(up&&up.version)box.append(el("div",{class:"banner"},ic("download"),el("span",{text:"Hay una versión nueva de la app ("+up.version+")."}),el("button",{class:"btn",type:"button",onclick:()=>nCall("openUrl",up.url)},"Descargar")));
+  const bad=H&&H.items?H.items.filter(x=>!x.ok&&x.need):[];
+  if(bad.length)box.append(el("div",{class:"banner warn"},ic("alert"),el("span",{text:"A tu celular le falta"+(bad.length>1?"n "+bad.length+" ajustes":" 1 ajuste")+" para que avisos y widgets lleguen a tiempo."}),el("button",{class:"btn",type:"button",onclick:()=>{ui.setTab="notif";saveUi();openSettings()}},"Arreglar")));
+  return box.children.length?box:null}
+function healthBlock(H){const w=el("div",null,el("div",{class:"sec-h"},el("h3",{text:"Ajustes del celular"})),
+    el("p",{class:"note",text:"Para que las notificaciones lleguen a su hora y los widgets estén al día aunque la app esté cerrada. Toca Arreglar y activa lo que se abra."}));
+  const l=el("div",{class:"hlist"});
+  for(const x of (H.items||[]))l.append(el("div",{class:"hrow "+(x.ok?"ok":"no")},ic(x.ok?"check":"alert"),el("span",{class:"stxt"},el("b",{text:x.title}),el("small",{text:x.desc})),
+    x.ok&&!x.always?null:el("button",{class:"btn"+(x.ok?" ghost":""),type:"button",onclick:()=>nCall("fix",x.id)},x.ok?"Abrir":"Arreglar")));
+  w.append(l);return w}
+const fmtBytes=b=>{b=Number(b)||0;if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(b<10240?1:0)+" KB";return (b/1048576).toFixed(b<104857600?1:0)+" MB"};
+function openNetModal(){
+  modal((d,close)=>{const body=el("div",{class:"mbody netm"});d.append(body);
+    const paint=()=>{const U=nJson("dataUsage");body.replaceChildren(el("h3",{text:"Conexión y datos"}),el("p",{class:"note",text:$("syncTxt").textContent}));
+      if(U&&Array.isArray(U.hours)){const hrs=U.hours,mx=Math.max(1,...hrs.map(h=>h.t||0)),nowH=new Date().getHours();
+        body.append(el("div",{class:"netsum"},el("b",{text:fmtBytes(U.total)}),el("span",{class:"note",text:"de internet usados hoy por la app"+(U.mobile!=null?" · datos móviles "+fmtBytes(U.mobile)+" · wifi "+fmtBytes(U.wifi):"")})));
+        const info=el("p",{class:"note",text:"Toca una barra para ver cuánto se usó en esa hora."}),g=el("div",{class:"netbars",role:"group","aria-label":"Datos por hora"});
+        hrs.forEach((h,i)=>{const b=el("button",{type:"button",class:"nb"+(i===nowH?" now":""),style:"--h:"+Math.round((h.t||0)/mx*100)+"%","aria-label":pad(i)+":00 · "+fmtBytes(h.t||0)},el("i"));
+          b.addEventListener("click",()=>{info.textContent=pad(i)+":00 a "+pad(i)+":59 · "+fmtBytes(h.t||0)+(h.m!=null?" (móviles "+fmtBytes(h.m)+", wifi "+fmtBytes(h.w||0)+")":"");g.querySelectorAll(".nb").forEach(x=>x.classList.toggle("sel",x===b))});g.append(b)});
+        body.append(g,el("div",{class:"netax"},...["0","6","12","18","23"].map(x=>el("span",{text:x+" h"}))),info);
+        if(U.note)body.append(el("p",{class:"note",text:U.note}))}
+      else body.append(el("p",{class:"note",text:"La cuenta de datos por hora está en la app de Android."}));
+      body.append(el("button",{class:"btn bigbtn"+(netOff?"":" ghost"),type:"button",onclick:()=>{setNetOff(!netOff);paint()}},ic(netOff?"bolt":"x"),netOff?"Reanudar conexión":"Cortar conexión"),
+        el("p",{class:"note",text:netOff?"La app no usa internet. Todo lo que hagas se guarda en el celular y se sube solo al reanudar.":"Córtala si quieres ahorrar datos: sigues usando la app igual y nada se pierde; se sube todo al reanudar."}))};
+    paint();
+  });
+}
+(()=>{const s=$("sync");s.setAttribute("role","button");s.setAttribute("tabindex","0");s.setAttribute("aria-label","Conexión y datos");
+  s.addEventListener("click",openNetModal);s.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openNetModal()}})})();
+if(NATIVE)document.documentElement.classList.add("native");
+doRender();updateSync();connect();openHash();paintCenter();if(NATIVE){nCall("ready");nativeSoon()}
 })();
 </script>
 </body>

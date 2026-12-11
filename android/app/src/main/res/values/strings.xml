@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mi Tablero</string>
+    <string name="w_month">Calendario del mes</string>
+    <string name="w_week">Calendario de la semana</string>
+    <string name="w_areas">Tus áreas</string>
+    <string name="w_tasks">Todas tus tareas</string>
+    <string name="w_month_desc">Tu calendario del mes: tareas, pasos y hábitos de cada día.</string>
+    <string name="w_week_desc">Tu semana con todo lo pendiente de cada día.</string>
+    <string name="w_areas_desc">Hábitos, tareas, proyectos, ideas, diario, finanzas y lo de hoy.</string>
+    <string name="w_tasks_desc">La lista de todas tus tareas pendientes.</string>
+</resources>

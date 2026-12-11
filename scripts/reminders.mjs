@@ -27,7 +27,7 @@ function weekDone(h, todayKey, wd) {
   return n;
 }
 function needsToday(h, now) {
-  if (h.archived || !scheduled(h, now) || (h.days && h.days[now.key])) return false;
+  if (h.archived || !scheduled(h, now) || (h.days && h.days[now.key]) || (h.skip && h.skip[now.key])) return false;
   if (Array.isArray(h.dow) && h.dow.length) return true;
   const target = Math.min(7, Math.max(1, Number(h.target) || 7));
   return weekDone(h, now.key, now.wd) < target;

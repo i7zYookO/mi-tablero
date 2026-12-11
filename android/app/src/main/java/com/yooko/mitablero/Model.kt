@@ -178,10 +178,10 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
         val per = open.filter { isPersonal(it) && str(it, "due").let { d -> d.isNotEmpty() && d <= tk } }.sortedBy { str(it, "due") }
         val pro = open.filter { val p = proj(str(it, "project")); p != null && !p.optBoolean("archived") && str(it, "due").let { d -> d.isNotEmpty() && d <= tk } }.sortedBy { str(it, "due") }
         val nexts = projList.map { it.second }.filter { !it.optBoolean("archived") && str(it, "next").isNotEmpty() }.sortedByDescending { it.optLong("updatedAt") }
-        for (e in evs) lines.add("📅 " + str(e, "text") + (str(e, "remindAt").substringAfter("T", "").let { if (it.isNotEmpty()) " · $it" else "" }))
+        for (e in evs) lines.add("• 📅 " + str(e, "text") + (str(e, "remindAt").substringAfter("T", "").let { if (it.isNotEmpty()) " · $it" else "" }))
         for (t in per) lines.add("• " + str(t, "text") + (if (str(t, "due") < tk) " (vencida)" else ""))
         for (t in pro) lines.add("• " + str(t, "text") + " · " + str(proj(str(t, "project"))!!, "name") + (if (str(t, "due") < tk) " (vencida)" else ""))
-        for (p in nexts) lines.add("➜ " + str(p, "next") + " · " + str(p, "name") + str(p, "nextDue").let { if (it.isEmpty()) "" else if (it < tk) " (vencido)" else if (it == tk) " (hoy)" else "" })
+        for (p in nexts) lines.add("• ➜ " + str(p, "next") + " · " + str(p, "name") + str(p, "nextDue").let { if (it.isEmpty()) "" else if (it < tk) " (vencido)" else if (it == tk) " (hoy)" else "" })
         val nT = per.size + pro.size + evs.size
         val parts = ArrayList<String>()
         parts.add(if (nT > 0) "$nT pendiente${if (nT > 1) "s" else ""} para hoy" else "Nada vence hoy")
@@ -194,19 +194,19 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
     fun evening(): Summary {
         val lines = ArrayList<String>(); var pend = 0
         val hs = habitList.filter { needsToday(it) && !startOf(it).isAfter(today) }
-        if (hs.isNotEmpty()) { pend += hs.size; lines.add("Hábitos sin hacer: " + hs.joinToString(", ") { str(it, "name") }) }
+        if (hs.isNotEmpty()) { pend += hs.size; for (h in hs) lines.add("• " + str(h, "name") + " (hábito)") }
         val dueT = itemList.map { it.second }.filter { str(it, "kind") == "task" && !it.optBoolean("done") && str(it, "due") == tk &&
             (isPersonal(it) || proj(str(it, "project"))?.optBoolean("archived") == false) }
         for (t in dueT) { pend++; lines.add("• " + str(t, "text") + (proj(str(t, "project"))?.let { " · " + str(it, "name") } ?: "") + " (vence hoy)") }
-        for ((_, p) in projList) if (!p.optBoolean("archived") && str(p, "next").isNotEmpty() && str(p, "nextDue") == tk) { pend++; lines.add("➜ " + str(p, "next") + " · " + str(p, "name") + " (vence hoy)") }
+        for ((_, p) in projList) if (!p.optBoolean("archived") && str(p, "next").isNotEmpty() && str(p, "nextDue") == tk) { pend++; lines.add("• ➜ " + str(p, "next") + " · " + str(p, "name") + " (vence hoy)") }
         val sun = today.dayOfWeek == DayOfWeek.SUNDAY; val j = journal.optJSONObject(tk)
         val jOk = if (sun) (j?.optInt("w", 0) ?: 0) == 1 else j != null
-        if (!jOk) { pend++; lines.add(if (sun) "📓 Te falta la review de la semana" else "📓 Te falta la nota del diario de hoy") }
+        if (!jOk) { pend++; lines.add(if (sun) "• 📓 Te falta la review de la semana" else "• 📓 Te falta la nota del diario de hoy") }
         val mv = moneyList().filter { it.third == tk }
-        if (mv.isEmpty()) lines.add("💵 No registraste movimientos de dinero hoy")
+        if (mv.isEmpty()) lines.add("• 💵 No registraste movimientos de dinero hoy")
         else {
             val out = mv.filter { it.first == "out" }.sumOf { it.second }; val inn = mv.filter { it.first == "in" }.sumOf { it.second }
-            lines.add("💵 Hoy: gastaste ${money(out)}" + (if (inn > 0) " e ingresaste ${money(inn)}" else ""))
+            lines.add("• 💵 Hoy: gastaste ${money(out)}" + (if (inn > 0) " e ingresaste ${money(inn)}" else ""))
         }
         val txt = if (pend == 0) "¡Día completo! Todo al corriente." else "Te queda${if (pend > 1) "n" else ""} $pend pendiente${if (pend > 1) "s" else ""} de hoy"
         return Summary("Cierre del día 🌙", txt, lines)

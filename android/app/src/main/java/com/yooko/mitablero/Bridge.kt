@@ -57,6 +57,9 @@ class Bridge(private val a: MainActivity) {
     }
     @JavascriptInterface fun dataUsage(): String = DataUsage.today(ctx).toString()
     @JavascriptInterface fun setNetPaused(v: Boolean) { Store.setPaused(ctx, v) }
+    @JavascriptInterface fun wbSync(json: String) { try { Wb.sync(ctx, json) } catch (e: Exception) { } }
+    @JavascriptInterface fun wbStopAlarm() { Wb.stopAlarm(ctx) }
+    @JavascriptInterface fun wbRinging(): Boolean = Wb.ringing(ctx)
     @JavascriptInterface fun update(): String = Updater.json(ctx)
     @JavascriptInterface fun openUrl(url: String) {
         if (!url.startsWith("https://")) return

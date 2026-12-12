@@ -136,7 +136,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val res = goAsync()
         App.scope.launch {
-            try { Alarms.scheduleAll(ctx.applicationContext); Widgets.updateAll(ctx.applicationContext); Sync.schedulePeriodic(ctx.applicationContext) }
+            try { Alarms.scheduleAll(ctx.applicationContext); Wb.reschedule(ctx.applicationContext); Widgets.updateAll(ctx.applicationContext); Sync.schedulePeriodic(ctx.applicationContext) }
             catch (e: Exception) { } finally { res.finish() }
         }
     }

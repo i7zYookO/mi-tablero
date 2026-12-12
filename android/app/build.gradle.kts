@@ -10,9 +10,17 @@ val buildNumber = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
 // para que abra al instante y sin internet. Así hay un solo código para la web y para Android.
 val copyWeb by tasks.registering(Sync::class) {
     from(rootProject.projectDir.parentFile) {
-        include("index.html", "firebase-config.js", "manifest.webmanifest", "vendor/**", "icons/**", "fonts/**")
+        include("index.html", "firebase-config.js", "manifest.webmanifest", "vendor/**", "icons/**", "fonts/**", "sounds/**")
     }
     into(layout.buildDirectory.dir("generated/webassets/web"))
+}
+
+// Los sonidos de alarma de los workflows (sounds/alarm-NN.wav) también van como recursos de Android,
+// porque el sistema solo puede sonar en una notificación algo que sea un recurso o un archivo del celular.
+val copyAlarmSounds by tasks.registering(Sync::class) {
+    from(File(rootProject.projectDir.parentFile, "sounds")) { include("alarm-*.wav") }
+    rename("alarm-(\\d+)\\.wav", "alarm_$1.wav")
+    into(layout.buildDirectory.dir("generated/alarmres/raw"))
 }
 
 android {
@@ -49,6 +57,7 @@ android {
     }
 
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/webassets"))
+    sourceSets["main"].res.srcDir(layout.buildDirectory.dir("generated/alarmres"))
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -60,7 +69,7 @@ android {
     lint { abortOnError = false; checkReleaseBuilds = false }
 }
 
-tasks.named("preBuild") { dependsOn(copyWeb) }
+tasks.named("preBuild") { dependsOn(copyWeb, copyAlarmSounds) }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")

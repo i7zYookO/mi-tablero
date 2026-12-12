@@ -26,7 +26,7 @@ object Wb {
 
     private fun state(ctx: Context): JSONObject? = Store.prefs(ctx).getString("wb", null)?.let { try { JSONObject(it) } catch (e: Exception) { null } }
 
-    /** La página manda el estado del hilo cada vez que cambia. */
+    /** La página manda el estado del workflow cada vez que cambia. */
     fun sync(ctx: Context, json: String) {
         Store.prefs(ctx).edit().putString("wb", json).apply()
         apply(ctx, JSONObject(json))
@@ -77,7 +77,7 @@ object Wb {
         if (!Alarms.canNotify(ctx)) return
         val n = Notification.Builder(ctx, App.CH_WB_ALARM).setSmallIcon(R.drawable.w_bell)
             .setContentTitle("⏰ Terminó $name")
-            .setContentText(if (next.isNotEmpty()) "Siguiente: $next. Entra para iniciarla." else "¡Terminaste todo el hilo!")
+            .setContentText(if (next.isNotEmpty()) "Siguiente: $next. Entra para iniciarla." else "¡Terminaste todo el workflow!")
             .setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true)
             .setContentIntent(Alarms.openIntent(ctx, "wb", 3102)).setDeleteIntent(stopPi(ctx))
             .addAction(Notification.Action.Builder(null, "Detener alarma", stopPi(ctx)).build())

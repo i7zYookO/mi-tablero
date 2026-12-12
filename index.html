@@ -754,6 +754,17 @@ html:not(.nofx) .wbs.cur .wbn{box-shadow:0 0 18px var(--glow)}
 .wbdone .row{display:flex;gap:16px}
 .wbdone .cbtn{width:72px;height:72px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--accent);color:var(--accent-fg)}
 .wbdone .cbtn.alt{background:var(--surface-2);color:var(--fg)}.wbdone .cbtn svg.i{width:32px;height:32px}
+/* selector de tiempo */
+.tpick{display:flex;align-items:flex-start;justify-content:center;gap:4px;padding:10px 8px 8px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line)}
+.tp-col{display:grid;justify-items:center;gap:4px}.tp-col small{color:var(--muted);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+.tpick .tp-in{width:74px;height:66px;text-align:center;font:700 2.2rem/1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:.02em;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--fg);padding:0;caret-color:var(--accent);transition:border-color .15s,box-shadow .15s}
+.tpick .tp-in:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);color:var(--accent)}
+.tpick .tp-in.bump{animation:tpbump .18s ease}@keyframes tpbump{50%{transform:scale(1.07)}}
+.tp-sep{font:700 2.2rem/1 var(--font-display);color:var(--muted);margin-top:52px;animation:tpblink 1.2s steps(1) infinite}@keyframes tpblink{50%{opacity:.35}}
+.tp-ar{width:74px;height:32px;border-radius:12px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tp-ar:hover{color:var(--fg)}.tp-ar:active{background:var(--accent-soft);color:var(--accent)}.tp-ar.up svg.i{transform:rotate(180deg)}
+.wbend{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.92rem;color:var(--muted);text-align:center}.wbend b{color:var(--fg);font-size:1.02rem}.wbend svg.i{color:var(--accent);flex:none}
+@media (prefers-reduced-motion:reduce){.tp-sep,.tp-in.bump{animation:none}}
 .wbempty{display:grid;gap:10px;padding:18px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
 
 /* ===== conexión y datos, ajustes de la app nativa, color e ícono ===== */
@@ -2101,23 +2112,29 @@ function renderTasks(main){
   main.append(sec);
 }
 
-/* ---------- WORKBLOCKS: un hilo de estaciones con cronómetro, una tras otra ----------
-   wb = {name, createdAt, defAt, st:[{id,name,min}], run:{i, s, end, left}}
+/* ---------- WORKBLOCKS: un workflow de estaciones con cronómetro, una tras otra ----------
+   wb = {name, createdAt, defAt, st:[{id,name,sec,min}]  (sec = duración en segundos; las viejas solo traen min), run:{i, s, end, left}}
    s: "idle" (antes de empezar: se puede editar) · "run" · "pause" · "ready" (terminó una, espera que inicies la siguiente) · "done"
-   El hilo (nombre y estaciones) se guarda también en tu cuenta; el cronómetro va solo en este aparato. */
+   El workflow (nombre y estaciones) se guarda también en tu cuenta; el cronómetro va solo en este aparato. */
 const WB_K="tablero.wb";
 let wb=lsGet(WB_K,null);if(wb&&(!wb.run||!Array.isArray(wb.st)))wb=Object.assign({st:[]},wb,{run:{i:0,s:"idle"}});
 let wbJust=-1,wbLoopT=0,wbRingT=0,wbRinging=false;
-function wbTitle(){if(!wb)return"";const d=new Date(wb.createdAt||Date.now());return (wb.name||"Hilo")+" - "+d.getDate()+" "+MES[d.getMonth()]+(d.getFullYear()!==today().getFullYear()?" "+d.getFullYear():"")}
+function wbTitle(){if(!wb)return"";const d=new Date(wb.createdAt||Date.now());return (wb.name||"Workflow")+" - "+d.getDate()+" "+MES[d.getMonth()]+(d.getFullYear()!==today().getFullYear()?" "+d.getFullYear():"")}
 function wbSave(def){if(wb){if(def)wb.defAt=Date.now();lsSet(WB_K,wb)}else lsSet(WB_K,null);
   if(def&&fs&&user)savePrefs({wb:wb?{name:wb.name,createdAt:wb.createdAt,defAt:wb.defAt,st:wb.st}:null});wbNative()}
-/* si editaste el hilo en otro aparato, se trae (solo si aquí no está corriendo) */
+/* si editaste el workflow en otro aparato, se trae (solo si aquí no está corriendo) */
 function wbAdopt(p){const r=p&&p.wb;if(r===undefined)return;
   if(r===null){if(wb&&wb.run.s==="idle"&&(p.wbDel||0)>(wb.defAt||0)){wb=null;lsSet(WB_K,null);wbNative()}return}
   if(!r||!Array.isArray(r.st))return;
   if(!wb||((r.defAt||0)>(wb.defAt||0)&&wb.run.s==="idle")){wb=Object.assign({},r,{run:wb&&wb.createdAt===r.createdAt?wb.run:{i:0,s:"idle"}});lsSet(WB_K,wb);wbNative()}}
 const wbCur=()=>wb&&wb.st[wb.run.i];
-function wbLeft(){if(!wb)return 0;const r=wb.run,c=wbCur();if(r.s==="run")return Math.max(0,r.end-Date.now());if(r.s==="pause")return r.left;return c?c.min*60000:0}
+/* duración de una estación: "sec" (nuevo, con segundos) o "min" (las que ya existían) */
+const wbMs=x=>x?(Number(x.sec)>0?Number(x.sec):Math.max(1,Number(x.min)||0)*60)*1000:0;
+function fmtSpan(ms){const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=s%60;
+  return [h?h+" h":"",m?m+" min":"",z?z+" s":""].filter(Boolean).join(" ")||"0 s"}
+/* hora a la que terminaría todo si inicias ahora (solo cuenta lo que falta) */
+function wbEndAt(){if(!wb)return null;const r=wb.run,from=r.s==="idle"?0:r.i;let ms=0;for(let k=from;k<wb.st.length;k++)ms+=wbMs(wb.st[k]);return ms?new Date(Date.now()+ms):null}
+function wbLeft(){if(!wb)return 0;const r=wb.run,c=wbCur();if(r.s==="run")return Math.max(0,r.end-Date.now());if(r.s==="pause")return r.left;return c?wbMs(c):0}
 function fmtClock(ms){const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":"+pad(m):m)+":"+pad(s%60)}
 function wbNative(){if(!NATIVE)return;const r=wb&&wb.run,c=wbCur(),n=wb&&wb.st[(r?r.i:0)+1];
   nCall("wbSync",JSON.stringify(wb?{title:wbTitle(),s:r.s,i:r.i,total:wb.st.length,name:c?c.name:"",next:n?n.name:"",end:r.end||0,left:r.s==="pause"?r.left:0}:{s:"none"}))}
@@ -2134,54 +2151,92 @@ function wbStopLoop(){clearInterval(wbLoopT);wbLoopT=0}
 /* revisión cada segundo mientras haya algo corriendo (aunque estés en otra sección) */
 setInterval(()=>{if(wbTick()&&ui.view==="tasks"&&ui.tasksTab==="wb")forceRender()},1000);
 function wbDo(act){if(!wb)return;const r=wb.run,c=wbCur();
-  if(act==="start"){if(!c)return;if(r.s==="idle")r.i=0;const cc=wbCur();r.s="run";r.end=Date.now()+cc.min*60000;delete r.left;sfx("toggle")}
+  if(act==="start"){if(!c)return;if(r.s==="idle")r.i=0;const cc=wbCur();r.s="run";r.end=Date.now()+wbMs(cc);delete r.left;sfx("toggle")}
   else if(act==="pause"&&r.s==="run"){r.left=Math.max(0,r.end-Date.now());r.s="pause";r.end=0}
   else if(act==="resume"&&r.s==="pause"){r.end=Date.now()+r.left;r.s="run";delete r.left}
   else if(act==="stop"||act==="repeat"){wb.run={i:0,s:"idle"};wbRinging=false;nCall("wbStopAlarm")}
   wbJust=-1;wbSave(false);forceRender()}
-function wbDelete(){confirmBox("¿Borrar el hilo?","Se borra "+wbTitle()+" con sus estaciones. Después puedes crear uno nuevo.","Borrar",()=>{
-  wb=null;wbRinging=false;nCall("wbStopAlarm");if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("trash");forceRender();toast("Hilo borrado")},true)}
-function wbFinish(){wb=null;wbRinging=false;nCall("wbStopAlarm");if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("check");forceRender();toast("¡Hilo terminado! Buen trabajo")}
+function wbDelete(){confirmBox("¿Borrar el workflow?","Se borra "+wbTitle()+" con sus estaciones. Después puedes crear uno nuevo.","Borrar",()=>{
+  wb=null;wbRinging=false;nCall("wbStopAlarm");if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("trash");forceRender();toast("Workflow borrado")},true)}
+function wbFinish(){wb=null;wbRinging=false;nCall("wbStopAlarm");if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("check");forceRender();toast("¡Workflow terminado! Buen trabajo")}
+/* selector de tiempo digital: horas, minutos y segundos.
+   Se escribe en cada casilla (con 2 dígitos salta sola a la siguiente) o con las flechitas (dejarlas presionadas va más rápido) */
+function timePicker(sec0){
+  const U=[["horas",99,3600],["min",59,60],["seg",59,1]],boxes=[];
+  const get=()=>boxes.reduce((a,b,i)=>a+(parseInt(b.value,10)||0)*U[i][2],0);
+  const set=v=>{v=Math.max(0,Math.round(v||0));const p=[Math.min(99,Math.floor(v/3600)),Math.floor(v%3600/60),v%60];boxes.forEach((b,i)=>{b.value=pad(p[i])})};
+  const w=el("div",{class:"tpick",role:"group","aria-label":"Tiempo del cronómetro"});
+  U.forEach(([lbl,max],i)=>{
+    const inp=el("input",{type:"text",inputmode:"numeric",autocomplete:"off",enterkeyhint:i<2?"next":"done","aria-label":lbl,class:"tp-in"});
+    const step=d=>{let x=(parseInt(inp.value,10)||0)+d;if(x>max)x=0;if(x<0)x=max;inp.value=pad(x);inp.classList.remove("bump");void inp.offsetWidth;inp.classList.add("bump")};
+    const arrow=d=>{let t=0,r=0;const b=el("button",{type:"button",class:"tp-ar"+(d>0?" up":""),"aria-label":(d>0?"Subir ":"Bajar ")+lbl},ic("down"));
+      const stop=()=>{clearTimeout(t);clearInterval(r)};
+      b.addEventListener("pointerdown",e=>{e.preventDefault();step(d);t=setTimeout(()=>{r=setInterval(()=>step(d),80)},450)});
+      ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop));
+      b.addEventListener("click",e=>{if(e.detail===0)step(d)});/* teclado (Enter/espacio) */
+      return b};
+    /* al entrar a la casilla empiezas de cero: lo que escribas reemplaza lo que había */
+    let buf="",fresh=true;
+    inp.addEventListener("focus",()=>{fresh=true;buf="";setTimeout(()=>{if(fresh)try{inp.select()}catch(e){}},0)});
+    inp.addEventListener("input",e=>{const typed=String(e.data||"").replace(/\D/g,""),all=inp.value.replace(/\D/g,"");
+      if(/^delete/.test(e.inputType||"")){buf=all.slice(0,2);fresh=false}
+      else{const add=typed||all.slice(-1);buf=((fresh?"":buf)+add).slice(-2);fresh=false}
+      if(parseInt(buf,10)>max)buf=String(max);
+      inp.value=buf;if(buf.length===2&&boxes[i+1])boxes[i+1].focus()});
+    inp.addEventListener("blur",()=>{inp.value=pad(Math.min(max,parseInt(inp.value,10)||0))});
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="ArrowUp"){e.preventDefault();step(1)}else if(e.key==="ArrowDown"){e.preventDefault();step(-1)}
+      else if(e.key==="Backspace"&&inp.selectionStart===0&&inp.selectionEnd===0&&boxes[i-1]){e.preventDefault();boxes[i-1].focus()}
+      else if(e.key==="Enter"&&boxes[i+1]){e.preventDefault();boxes[i+1].focus()}});
+    boxes.push(inp);
+    w.append(el("div",{class:"tp-col"},arrow(1),inp,arrow(-1),el("small",{text:lbl})));
+    if(i<2)w.append(el("span",{class:"tp-sep",text:":"}));
+  });
+  set(sec0);
+  return{el:w,get,set,first:boxes[0],last:boxes[2]};
+}
 function openStationModal(st){
   modal((d,close)=>{const nm=el("input",{type:"text",maxlength:"60",placeholder:"Nombre (ej. Leer, Programar, Descanso)",value:st?st.name:""});
-    const mn=el("input",{type:"number",min:"1",max:"600",step:"1",inputmode:"numeric",value:String(st?st.min:25),"aria-label":"Minutos",style:"max-width:110px"});
-    const quick=el("div",{class:"chips"});[5,15,25,45,60,90].forEach(v=>quick.append(el("button",{class:"chip",type:"button",onclick:()=>{mn.value=String(v)}},v+" min")));
-    const save=()=>{const n=nm.value.trim(),m=Math.round(Number(mn.value));if(!n){nm.focus();toast("Ponle nombre a la estación");return}if(!(m>=1&&m<=600)){mn.focus();toast("Pon de 1 a 600 minutos");return}
-      if(st){st.name=n;st.min=m}else wb.st.push({id:"s-"+uid(),name:n,min:m});wbSave(true);close();forceRender()};
-    nm.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();mn.focus()}});
+    const tp=timePicker(st?wbMs(st)/1000:25*60);
+    const quick=el("div",{class:"chips"});[5,15,25,45,60,90].forEach(v=>quick.append(el("button",{class:"chip",type:"button",onclick:()=>tp.set(v*60)},v+" min")));
+    const save=()=>{const n=nm.value.trim(),sec=tp.get();if(!n){nm.focus();toast("Ponle nombre a la estación");return}if(!(sec>=1)){tp.first.focus();toast("Pon un tiempo mayor a cero");return}
+      const min=Math.max(1,Math.round(sec/60));
+      if(st){st.name=n;st.sec=sec;st.min=min}else wb.st.push({id:"s-"+uid(),name:n,sec,min});wbSave(true);close();forceRender()};
+    nm.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tp.first.focus()}});
+    tp.last.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tp.last.blur();save()}});
     d.append(el("div",{class:"mbody"},el("h3",{text:st?"Editar estación":"Nueva estación"}),el("label",{class:"lbl",text:"Nombre"}),nm,
-      el("label",{class:"lbl",text:"Tiempo del cronómetro (minutos)"}),quick,mn,
+      el("label",{class:"lbl",text:"Tiempo del cronómetro"}),tp.el,quick,
       el("div",{class:"mfoot"},st?el("button",{class:"btn danger",type:"button",onclick:()=>{close();confirmBox("¿Quitar "+st.name+"?","","Quitar",()=>{wb.st=wb.st.filter(x=>x!==st);wbSave(true);forceRender()},true)}},"Quitar"):null,
         el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:save},st?"Guardar":"Agregar"))));
   });
 }
 function renderWorkblocks(main){
   wbTick();
-  if(!wb){const inp=el("input",{type:"text",maxlength:"40",placeholder:"Nombre del hilo (ej. Mañana de foco)"});
-    const mk=()=>{const n=inp.value.trim();if(!n){inp.focus();toast("Ponle nombre al hilo");return}wb={name:n,createdAt:Date.now(),st:[],run:{i:0,s:"idle"}};wbSave(true);forceRender();openStationModal()};
+  if(!wb){const inp=el("input",{type:"text",maxlength:"40",placeholder:"Nombre del workflow (ej. Mañana de foco)"});
+    const mk=()=>{const n=inp.value.trim();if(!n){inp.focus();toast("Ponle nombre al workflow");return}wb={name:n,createdAt:Date.now(),st:[],run:{i:0,s:"idle"}};wbSave(true);forceRender();openStationModal()};
     inp.addEventListener("keydown",e=>{if(e.key==="Enter")mk()});
-    main.append(el("section",{class:"wbempty"},el("h2",{text:"Tu hilo de workblocks"}),
-      el("p",{class:"note",text:"Un hilo son bloques de foco uno tras otro: cada estación tiene su nombre y su cronómetro. Al terminar una suena una alarma y tú decides cuándo empezar la siguiente. Solo hay un hilo a la vez."}),
-      inp,el("button",{class:"btn big",type:"button",onclick:mk},ic("plus"),"Crear hilo")));return}
-  const r=wb.run,total=wb.st.reduce((a,x)=>a+x.min,0),edit=r.s==="idle";
+    main.append(el("section",{class:"wbempty"},el("h2",{text:"Tu workflow de workblocks"}),
+      el("p",{class:"note",text:"Un workflow son bloques de foco uno tras otro: cada estación tiene su nombre y su cronómetro. Al terminar una suena una alarma y tú decides cuándo empezar la siguiente. Solo hay un workflow a la vez."}),
+      inp,el("button",{class:"btn big",type:"button",onclick:mk},ic("plus"),"Crear workflow")));return}
+  const r=wb.run,total=wb.st.reduce((a,x)=>a+wbMs(x),0),edit=r.s==="idle";
   const nmBtn=edit?el("button",{class:"ibtn",type:"button","aria-label":"Cambiar nombre",onclick:()=>{
     modal((d,close)=>{const i=el("input",{type:"text",maxlength:"40",value:wb.name});const ok=()=>{const v=i.value.trim();if(!v)return;wb.name=v;wbSave(true);close();forceRender()};i.addEventListener("keydown",e=>{if(e.key==="Enter")ok()});
-      d.append(el("div",{class:"mbody"},el("h3",{text:"Nombre del hilo"}),i,el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:ok},"Guardar"))))})}},ic("pencil")):null;
-  const st={idle:"Listo para empezar",run:"En curso",pause:"En pausa",ready:"Esperando la siguiente estación",done:"Hilo completo"}[r.s];
-  main.append(el("div",{class:"wbhead"},el("h2",null,el("span",{text:wbTitle()}),nmBtn),el("span",{class:"note"},el("span",{text:wb.st.length+" estacion"+(wb.st.length===1?"":"es")+" · "+fmtMin(total)}),el("b",{text:st}))));
+      d.append(el("div",{class:"mbody"},el("h3",{text:"Nombre del workflow"}),i,el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:ok},"Guardar"))))})}},ic("pencil")):null;
+  const st={idle:"Listo para empezar",run:"En curso",pause:"En pausa",ready:"Esperando la siguiente estación",done:"Workflow completo"}[r.s];
+  main.append(el("div",{class:"wbhead"},el("h2",null,el("span",{text:wbTitle()}),nmBtn),el("span",{class:"note"},el("span",{text:wb.st.length+" estacion"+(wb.st.length===1?"":"es")+" · "+fmtSpan(total)}),el("b",{text:st}))));
   if(wbIsRinging()){const fin=wb.st[wbJust>=0?wbJust:Math.max(0,r.s==="done"?wb.st.length-1:r.i-1)];
     main.append(el("div",{class:"wbring"},ic("bell"),el("b",{text:"⏰ Terminó "+(fin?fin.name:"la estación")}),el("button",{class:"btn",type:"button",onclick:wbStopAlarm},"Detener alarma")))}
-  // el hilo, grande, de arriba hacia abajo
+  // el workflow, grande, de arriba hacia abajo
   const T=el("section",{class:"wbt"});
   wb.st.forEach((x,k)=>{const done=r.s==="done"||k<r.i,cur=!done&&k===r.i&&r.s!=="idle";
     const row=el("div",{class:"wbs"+(done?" done":"")+(cur?" cur":"")+(cur&&r.s==="pause"?" paused":"")+(k===wbJust?" just":"")+(cur&&wbJust===k-1?" pop":"")});
     row.append(el("span",{class:"ln"},el("i")),el("span",{class:"wbn"},done?ic("check"):el("span",{text:String(k+1)})),
-      el("span",{class:"nm"},el("b",{text:x.name}),el("small",{text:fmtMin(x.min)+(cur&&r.s==="ready"?" · lista para iniciar":"")})));
+      el("span",{class:"nm"},el("b",{text:x.name}),el("small",{text:fmtSpan(wbMs(x))+(cur&&r.s==="ready"?" · lista para iniciar":"")})));
     if(cur)row.append(el("span",{class:"wbtime",id:"wbTime",text:fmtClock(wbLeft())}));
     else if(edit)row.append(el("span",{class:"ed"},el("button",{class:"ibtn",type:"button","aria-label":"Editar "+x.name,onclick:()=>openStationModal(x)},ic("pencil")),
       el("button",{class:"ibtn",type:"button","aria-label":"Quitar "+x.name,onclick:()=>confirmBox("¿Quitar "+x.name+"?","","Quitar",()=>{wb.st=wb.st.filter(y=>y!==x);wbSave(true);forceRender()},true)},ic("x"))));
     else row.append(el("span",{class:"note",text:done?"hecha":""}));
-    if(cur){const pr=()=>{const c=wbCur();return c?Math.round((1-wbLeft()/(c.min*60000))*1000)/10:0};row.style.setProperty("--pr",pr())}
+    if(cur){const pr=()=>{const c=wbCur();return c?Math.round((1-wbLeft()/(wbMs(c)))*1000)/10:0};row.style.setProperty("--pr",pr())}
     T.append(row)});
   if(!wb.st.length)T.append(el("p",{class:"note",text:"Agrega tu primera estación con el botón de abajo."}));
   main.append(T);
@@ -2189,21 +2244,23 @@ function renderWorkblocks(main){
   // controles
   const bar=el("div",{class:"wbbar"}),c=wbCur();
   if(r.s==="done")bar.append(el("div",{class:"wbdone"},el("b",{text:"¡Terminaste todas las estaciones!"}),el("div",{class:"row"},
-    el("button",{class:"cbtn",type:"button","aria-label":"Finalizar hilo",onclick:wbFinish},ic("check")),
+    el("button",{class:"cbtn",type:"button","aria-label":"Finalizar workflow",onclick:wbFinish},ic("check")),
     el("button",{class:"cbtn alt",type:"button","aria-label":"Repetir desde el principio",onclick:()=>wbDo("repeat")},ic("repeat"))),
-    el("span",{class:"note",text:"Palomita para finalizar el hilo · ruedita para repetirlo desde el inicio"})));
+    el("span",{class:"note",text:"Palomita para finalizar el workflow · ruedita para repetirlo desde el inicio"})));
   else{
+    if((r.s==="idle"||r.s==="ready")&&c){const e=wbEndAt();bar.append(el("div",{class:"wbend"},ic("timer"),el("span",null,(r.s==="idle"?"Si lo inicias ahora, terminas todo a las ":"Si sigues ahora, terminas todo a las "),el("b",{id:"wbEnd",text:e?hm(e):"—"}))))}
     if(r.s==="idle"||r.s==="ready")bar.append(el("button",{class:"btn big",type:"button",disabled:!c,onclick:()=>wbDo("start")},ic("play"),c?"Iniciar "+(r.s==="idle"?wb.st[0].name:c.name):"Agrega una estación"));
     else if(r.s==="run")bar.append(el("button",{class:"btn big",type:"button",onclick:()=>wbDo("pause")},ic("pause"),"Pausar "+c.name));
     else if(r.s==="pause")bar.append(el("button",{class:"btn big",type:"button",onclick:()=>wbDo("resume")},ic("play"),"Reanudar "+c.name));
     const row=el("div",{class:"row"});
-    if(r.s!=="idle")row.append(el("button",{class:"btn ghost",type:"button",onclick:()=>confirmBox("¿Detener el hilo?","Regresa al inicio del hilo, sin borrar tus estaciones.","Detener",()=>wbDo("stop"))},ic("stop"),"Stop"));
-    row.append(el("button",{class:"btn ghost",type:"button",onclick:wbDelete},ic("x"),"Borrar hilo"));
+    if(r.s!=="idle")row.append(el("button",{class:"btn ghost",type:"button",onclick:()=>confirmBox("¿Detener el workflow?","Regresa al inicio del workflow, sin borrar tus estaciones.","Detener",()=>wbDo("stop"))},ic("stop"),"Stop"));
+    row.append(el("button",{class:"btn ghost",type:"button",onclick:wbDelete},ic("x"),"Borrar workflow"));
     bar.append(row)}
   main.append(bar);
   if(r.s!=="idle"&&!NATIVE)main.append(el("p",{class:"note",text:"En el navegador la alarma solo suena con la página abierta. En la app de Android suena aunque la cierres."}));
   // reloj en vivo (sin repintar todo)
-  wbStopLoop();if(r.s==="run")wbLoopT=setInterval(()=>{const t=$("wbTime");if(!t){wbStopLoop();return}t.textContent=fmtClock(wbLeft());const row=t.closest(".wbs"),c2=wbCur();if(row&&c2)row.style.setProperty("--pr",Math.round((1-wbLeft()/(c2.min*60000))*1000)/10)},500);
+  wbStopLoop();if(r.s==="idle"||r.s==="ready")wbLoopT=setInterval(()=>{const t=$("wbEnd");if(!t){wbStopLoop();return}const e=wbEndAt();t.textContent=e?hm(e):"—"},15000);
+  if(r.s==="run")wbLoopT=setInterval(()=>{const t=$("wbTime");if(!t){wbStopLoop();return}t.textContent=fmtClock(wbLeft());const row=t.closest(".wbs"),c2=wbCur();if(row&&c2)row.style.setProperty("--pr",Math.round((1-wbLeft()/(wbMs(c2)))*1000)/10)},500);
   if(wbJust>=0)setTimeout(()=>{wbJust=-1},1500);
 }
 /* nombre para el saludo: el que pongas en Ajustes, o el primero de tu cuenta de Google */

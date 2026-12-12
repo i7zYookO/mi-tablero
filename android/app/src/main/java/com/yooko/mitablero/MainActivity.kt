@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -63,6 +64,26 @@ class MainActivity : ComponentActivity() {
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
         Store.prefs(this).edit().putBoolean("askedNotif", true).apply()
         js("window.TB_resume&&TB_resume()")
+    }
+
+    /** Elegir un sonido del celular para la alarma de los workflows (el selector de tonos de Android). */
+    private val pickSound = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        @Suppress("DEPRECATION")
+        val uri = r.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        if (r.resultCode == RESULT_OK && uri != null) {
+            AlarmSound.set(applicationContext, "uri:$uri", AlarmSound.titleOf(this, uri))
+            js("window.TB_alarmSound&&TB_alarmSound()")
+        }
+    }
+    fun pickAlarmSound() {
+        val cur = AlarmSound.id(this).let { if (it.startsWith("uri:")) Uri.parse(it.substring(4)) else null }
+        val i = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+            .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM or RingtoneManager.TYPE_RINGTONE or RingtoneManager.TYPE_NOTIFICATION)
+            .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Sonido de la alarma")
+            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+        if (cur != null) i.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, cur)
+        try { pickSound.launch(i) } catch (e: Exception) { }
     }
 
     private val sampler = object : Runnable {

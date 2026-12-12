@@ -60,6 +60,11 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun wbSync(json: String) { try { Wb.sync(ctx, json) } catch (e: Exception) { } }
     @JavascriptInterface fun wbStopAlarm() { Wb.stopAlarm(ctx) }
     @JavascriptInterface fun wbRinging(): Boolean = Wb.ringing(ctx)
+    @JavascriptInterface fun alarmSound(): String = AlarmSound.json(ctx)
+    @JavascriptInterface fun setAlarmSound(id: String) { if (!id.startsWith("uri:")) AlarmSound.set(ctx, id) }
+    @JavascriptInterface fun pickAlarmSound() { a.runOnUiThread { a.pickAlarmSound() } }
+    @JavascriptInterface fun previewAlarm(id: String) { a.runOnUiThread { AlarmSound.preview(ctx, if (id == "cur") AlarmSound.id(ctx) else id) } }
+    @JavascriptInterface fun stopAlarmPreview() { a.runOnUiThread { AlarmSound.stopPreview() } }
     @JavascriptInterface fun update(): String = Updater.json(ctx)
     @JavascriptInterface fun openUrl(url: String) {
         if (!url.startsWith("https://")) return

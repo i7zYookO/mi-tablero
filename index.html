@@ -754,6 +754,16 @@ html:not(.nofx) .wbs.cur .wbn{box-shadow:0 0 18px var(--glow)}
 .wbdone .row{display:flex;gap:16px}
 .wbdone .cbtn{width:72px;height:72px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--accent);color:var(--accent-fg)}
 .wbdone .cbtn.alt{background:var(--surface-2);color:var(--fg)}.wbdone .cbtn svg.i{width:32px;height:32px}
+/* sonidos */
+.sndlist{display:grid;gap:6px;margin:-4px 0 6px}
+.sndrow{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:500 .92rem var(--font-body);cursor:pointer;text-align:left}
+.sndrow .l{flex:1;display:flex;align-items:center;gap:8px;color:var(--muted)}.sndrow b{color:var(--accent);font-weight:700}.sndrow>svg.i{transform:rotate(-90deg);width:16px;height:16px;color:var(--muted)}
+.soptlist{display:grid;gap:6px;max-height:52vh;overflow:auto;padding:2px}
+.sopt{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font:600 .95rem var(--font-body);cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.sopt .n{flex:1}.sopt .num{color:var(--muted);font-size:.78rem;min-width:20px;text-align:center}.sopt svg.i{width:16px;height:16px;color:var(--muted)}
+.sopt.on{border-color:var(--accent);background:var(--accent-soft)}.sopt.on svg.i,.sopt.on .num{color:var(--accent)}
+.wbsnd{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:var(--muted);font:500 .9rem var(--font-body);cursor:pointer}
+.wbsnd b{color:var(--fg)}.wbsnd .chg{margin-left:auto;color:var(--accent);font-weight:700}.wbsnd svg.i{color:var(--accent)}
 /* selector de tiempo */
 .tpick{display:flex;align-items:flex-start;justify-content:center;gap:4px;padding:10px 8px 8px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line)}
 .tp-col{display:grid;justify-items:center;gap:4px}.tp-col small{color:var(--muted);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
@@ -922,9 +932,92 @@ const ICON_COLORS=["#1f6f5c","#0f9f75","#0b8db3","#2f6fd1","#6d4fd6","#c2338f","
 function iconOf(){const i=look.icon||{};return{g:ICON_GLYPHS.includes(i.g)?i.g:"brain",c:Number.isInteger(i.c)&&i.c>=0&&i.c<ICON_COLORS.length?i.c:0}}
 function paintCenter(){const b=document.getElementById("tabDash");if(!b)return;const s=b.querySelector("svg.i");if(s)s.replaceWith(ic(iconOf().g))}
 function setIcon(g,c){look.icon={g,c};lsSet(LOOK_K,look);applyLook();if(NATIVE){nCall("setIcon",g,c);toast("El ícono del celular cambia en unos segundos")}if(settingsRefresh)settingsRefresh();render()}
-/* efectos de sonido sintetizados (sin archivos): moneda, clic, papel a la basura, lápiz, interruptor */
+/* efectos de sonido sintetizados (sin archivos). Cada efecto tiene varias opciones; el primero de cada lista es el original.
+   T(frecuencia, inicio, duración, onda, volumen, frecuencia final)  ·  N(inicio, duración, volumen, frecuencia, Q, forma) */
+const SFX_NAMES={coin:"Al agregar",check:"Al completar",trash:"Al borrar",pencil:"Al editar",toggle:"Interruptores y botones"};
+const SFX={
+  coin:[
+    ["Moneda",(T,N,t)=>{T(988,t,.09,"square",.12);T(1319,t+.08,.32,"square",.12)}],
+    ["Burbuja",(T,N,t)=>{T(320,t,.12,"sine",.35,900)}],
+    ["Campanita",(T,N,t)=>{T(1568,t,.5,"triangle",.22);T(3136,t,.25,"sine",.06)}],
+    ["Gota",(T,N,t)=>{T(1300,t,.14,"sine",.3,420)}],
+    ["Arcade",(T,N,t)=>{[784,988,1319].forEach((f,i)=>T(f,t+i*.06,.08,"square",.1))}],
+    ["Marimba",(T,N,t)=>{T(880,t,.28,"sine",.32);T(3520,t,.06,"sine",.08)}],
+    ["Láser",(T,N,t)=>{T(1800,t,.18,"sawtooth",.08,300)}],
+    ["Ding",(T,N,t)=>{T(1320,t,.7,"sine",.25);T(2640,t,.3,"sine",.05)}],
+    ["Kalimba",(T,N,t)=>{T(1047,t,.35,"triangle",.25);T(2093,t+.005,.12,"sine",.08)}],
+    ["Pop",(T,N,t)=>{N(t,.02,.5,1200,1.5);T(600,t,.07,"sine",.3,300)}],
+    ["Acorde",(T,N,t)=>{[523,659,784].forEach(f=>T(f,t,.45,"sine",.12))}],
+    ["Silbido",(T,N,t)=>{T(900,t,.2,"sine",.2,1800)}],
+    ["Cristal",(T,N,t)=>{T(2637,t,.45,"sine",.14);T(3520,t+.06,.4,"sine",.1)}],
+  ],
+  check:[
+    ["Clic",(T,N,t)=>{N(t,.018,.5,3500,.8);T(1700,t,.05,"triangle",.18,900)}],
+    ["Ping",(T,N,t)=>{T(1760,t,.3,"sine",.22)}],
+    ["Tic doble",(T,N,t)=>{N(t,.012,.45,4000,1);N(t+.07,.012,.45,4600,1)}],
+    ["Éxito",(T,N,t)=>{T(1047,t,.12,"triangle",.2);T(1568,t+.09,.3,"triangle",.2)}],
+    ["Madera",(T,N,t)=>{T(900,t,.05,"triangle",.4,700);N(t,.01,.3,2500,2)}],
+    ["Burbuja",(T,N,t)=>{T(500,t,.09,"sine",.35,1400)}],
+    ["Power-up",(T,N,t)=>{T(400,t,.18,"square",.08,1600)}],
+    ["Campana",(T,N,t)=>{T(1318,t,.5,"triangle",.2);T(3637,t,.2,"sine",.05)}],
+    ["Clic suave",(T,N,t)=>{T(1000,t,.035,"sine",.25)}],
+    ["Ta-da",(T,N,t)=>{[784,988,1175].forEach((f,i)=>T(f,t+i*.07,.2,"triangle",.15))}],
+    ["Gota",(T,N,t)=>{T(1500,t,.1,"sine",.28,500)}],
+    ["Xilófono",(T,N,t)=>{T(1397,t,.15,"sine",.28);T(2093,t+.08,.22,"sine",.25)}],
+    ["Palomita",(T,N,t)=>{N(t,.08,.25,3000,1.2,k=>Math.sin(Math.PI*k));T(1980,t+.06,.18,"sine",.18)}],
+  ],
+  trash:[
+    ["Papel",(T,N,t)=>{for(let i=0;i<7;i++)N(t+i*.045+Math.random()*.02,.05,.35+Math.random()*.3,1500+Math.random()*2500,.7);T(140,t+.4,.18,"sine",.35,60);N(t+.4,.08,.25,400,.8)}],
+    ["Whoosh",(T,N,t)=>{N(t,.3,.45,1800,.6,k=>Math.sin(Math.PI*k))}],
+    ["Pop",(T,N,t)=>{T(400,t,.08,"sine",.4,120);N(t,.02,.4,900,1)}],
+    ["Caída",(T,N,t)=>{T(700,t,.35,"sine",.3,80)}],
+    ["Arcade",(T,N,t)=>{[784,622,494,392].forEach((f,i)=>T(f,t+i*.06,.07,"square",.1))}],
+    ["Crujido",(T,N,t)=>{for(let i=0;i<10;i++)N(t+i*.025,.03,.4,600+Math.random()*900,.9)}],
+    ["Puf",(T,N,t)=>{N(t,.18,.5,500,.7)}],
+    ["Golpe",(T,N,t)=>{T(130,t,.2,"sine",.5,45);N(t,.03,.3,300,1)}],
+    ["Bajada",(T,N,t)=>{[880,698,523].forEach((f,i)=>T(f,t+i*.08,.12,"triangle",.18))}],
+    ["Zap",(T,N,t)=>{T(1200,t,.2,"sawtooth",.08,100)}],
+    ["Borrador",(T,N,t)=>{for(let i=0;i<5;i++)N(t+i*.06,.05,.3,4500,2,k=>Math.sin(Math.PI*k))}],
+    ["Glitch",(T,N,t)=>{for(let i=0;i<6;i++)T(200+Math.random()*1500,t+i*.035,.03,"square",.08)}],
+    ["Burbuja abajo",(T,N,t)=>{T(900,t,.16,"sine",.3,250)}],
+  ],
+  pencil:[
+    ["Lápiz",(T,N,t)=>{for(let i=0;i<4;i++)N(t+i*.11,.1,.22,5200+i*300,2.5,k=>Math.sin(Math.PI*k))}],
+    ["Tecla",(T,N,t)=>{N(t,.015,.5,2600,1.5);T(180,t,.03,"square",.08)}],
+    ["Tecleo",(T,N,t)=>{for(let i=0;i<4;i++)N(t+i*.07+Math.random()*.02,.015,.4,2200+Math.random()*1200,1.5)}],
+    ["Pluma",(T,N,t)=>{N(t,.32,.22,6000,3,k=>Math.sin(Math.PI*k))}],
+    ["Marcador",(T,N,t)=>{T(2600,t,.12,"sine",.08,3100);T(3100,t+.13,.1,"sine",.07,2700)}],
+    ["Tiza",(T,N,t)=>{for(let i=0;i<3;i++)N(t+i*.09,.07,.3,3000,1.2)}],
+    ["Clic",(T,N,t)=>{N(t,.01,.4,3800,1)}],
+    ["Blip",(T,N,t)=>{T(1500,t,.06,"sine",.22)}],
+    ["Burbuja",(T,N,t)=>{T(700,t,.07,"sine",.3,1300)}],
+    ["Arcade",(T,N,t)=>{T(1319,t,.05,"square",.08);T(1760,t+.06,.05,"square",.08)}],
+    ["Swish",(T,N,t)=>{N(t,.15,.3,4000,.8,k=>k)}],
+    ["Toque",(T,N,t)=>{T(700,t,.12,"triangle",.3)}],
+    ["Gotitas",(T,N,t)=>{T(1400,t,.07,"sine",.22,700);T(1700,t+.09,.07,"sine",.2,800)}],
+  ],
+  toggle:[
+    ["Interruptor",(T,N,t)=>{N(t,.012,.45,4200,1);T(2200,t,.025,"sine",.12)}],
+    ["Clic suave",(T,N,t)=>{T(1200,t,.02,"sine",.2)}],
+    ["Tic",(T,N,t)=>{N(t,.008,.5,5000,1.2)}],
+    ["Blip",(T,N,t)=>{T(1800,t,.04,"sine",.16)}],
+    ["Madera",(T,N,t)=>{T(1100,t,.035,"triangle",.3,900)}],
+    ["Burbuja",(T,N,t)=>{T(600,t,.05,"sine",.25,1100)}],
+    ["Grave",(T,N,t)=>{N(t,.015,.4,900,1);T(300,t,.04,"sine",.25)}],
+    ["Arcade",(T,N,t)=>{T(1568,t,.04,"square",.07)}],
+    ["Gota",(T,N,t)=>{T(1600,t,.05,"sine",.2,800)}],
+    ["Tac doble",(T,N,t)=>{N(t,.01,.4,3000,1);N(t+.045,.01,.35,3600,1)}],
+    ["Cristal",(T,N,t)=>{T(3136,t,.08,"sine",.1)}],
+    ["Pop",(T,N,t)=>{T(500,t,.03,"sine",.3,250)}],
+    ["Teclado",(T,N,t)=>{N(t,.012,.45,2400,1.5);T(150,t,.02,"square",.06)}],
+  ],
+};
+/* alarmas de los workflows: archivos sounds/alarm-NN.wav (scripts/gen-alarms.py los genera) */
+const ALARMS=["Clásica","Digital","Campanas","Suave","Marimba","Sirena","Arcade","Despertador","Pulso","Gotas","Ascenso","Cristal"];
+const alarmFile=id=>"sounds/alarm-"+String(id).slice(1)+".wav";
+const sfxPick=name=>{const L=SFX[name]||[],v=(look.sfxv||{})[name];return Number.isInteger(v)&&v>=0&&v<L.length?v:0};
 let actx=null;const sfxLast={};let sfxAny=0;
-function sfx(name,force){
+function sfx(name,force,variant){
   if(!look.sfx&&!force)return;const now=Date.now();if(!force&&(now-(sfxLast[name]||0)<160||now-sfxAny<90))return;sfxLast[name]=now;sfxAny=now;
   try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;actx=new A()}if(actx.state==="suspended")actx.resume();
     const c=actx,t0=c.currentTime+.01,out=c.createGain();out.gain.value=.5;out.connect(c.destination);
@@ -934,11 +1027,7 @@ function sfx(name,force){
       for(let i=0;i<n;i++){const k=i/n;x[i]=(Math.random()*2-1)*(shape?shape(k):1-k)}
       const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=fq||2000;f.Q.value=q||1;const g=c.createGain();g.gain.value=v||.4;
       s.connect(f);f.connect(g);g.connect(out);s.start(t)};
-    if(name==="coin"){tone(988,t0,.09,"square",.12);tone(1319,t0+.08,.32,"square",.12)}
-    else if(name==="check"){noise(t0,.018,.5,3500,.8);tone(1700,t0,.05,"triangle",.18,900)}
-    else if(name==="toggle"){noise(t0,.012,.45,4200,1);tone(2200,t0,.025,"sine",.12)}
-    else if(name==="trash"){for(let i=0;i<7;i++)noise(t0+i*.045+Math.random()*.02,.05,.35+Math.random()*.3,1500+Math.random()*2500,.7);tone(140,t0+.4,.18,"sine",.35,60);noise(t0+.4,.08,.25,400,.8)}
-    else if(name==="pencil"){for(let i=0;i<4;i++)noise(t0+i*.11,.1,.22,5200+i*300,2.5,k=>Math.sin(Math.PI*k))}
+    const L=SFX[name];if(!L)return;const it=L[Number.isInteger(variant)?variant:sfxPick(name)]||L[0];it[1](tone,noise,t0);
   }catch(e){}
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".switch,.seg button,.chip");if(b)sfx("toggle")},true);
@@ -1223,8 +1312,12 @@ function renderSettings(main){
     sec.append(card("moon","Tema","Claro, oscuro o el mismo que tu celular.",segPick([["auto","Auto"],["light","Claro"],["dark","Oscuro"]],look.theme||"auto",v=>{look.theme=v;lsSet(LOOK_K,look);applyLook()})));
     sec.append(card("bolt","Neones y sombras","Brillo neón y sombras suaves en botones y tarjetas.",sw_("fx","Neones y sombras")));
     sec.append(card("repeat","Animaciones","Transiciones suaves al cambiar de sección y abrir ventanas.",sw_("anim","Animaciones")));
-    sec.append(card("mic","Efectos de sonido","Moneda al agregar, clic al completar, papel a la basura al borrar, lápiz al editar y clic de interruptor.",sw_("sfx","Efectos de sonido"),
-      el("button",{class:"btn ghost",type:"button",onclick:()=>{const xs=["coin","check","trash","pencil","toggle"];xs.forEach((x,i)=>setTimeout(()=>sfx(x,true),i*650))}},"Oír")));
+    sec.append(card("mic","Efectos de sonido","Elige cómo suena cada cosa: hay "+SFX.coin.length+" opciones para cada una.",sw_("sfx","Efectos de sonido"),
+      el("button",{class:"btn ghost",type:"button",onclick:()=>{Object.keys(SFX).forEach((x,i)=>setTimeout(()=>sfx(x,true),i*650))}},"Oír")));
+    const sl=el("div",{class:"sndlist"});
+    Object.keys(SFX).forEach(k=>sl.append(el("button",{class:"sndrow",type:"button",onclick:()=>openSoundPicker(k)},el("span",{class:"l",text:SFX_NAMES[k]}),el("b",{text:SFX[k][sfxPick(k)][0]}),ic("down"))));
+    sl.append(el("button",{class:"sndrow",type:"button",onclick:()=>openSoundPicker("alarm")},el("span",{class:"l"},ic("bell"),"Alarma de los workflows"),el("b",{text:alarmLabel()}),ic("down")));
+    sec.append(sl);
   }
   if(tab==="profile")renderProfile(sec,card);
   main.append(sec);
@@ -2112,6 +2205,34 @@ function renderTasks(main){
   main.append(sec);
 }
 
+/* sonido de la alarma de los workflows: en la app de Android lo guarda el celular (puede ser uno del propio celular); en el navegador, este aparato */
+function alarmCur(){if(NATIVE){const a=nJson("alarmSound");if(a&&a.id)return a}const id=/^t(0[1-9]|1[0-2])$/.test(look.alarm||"")?look.alarm:"t01";return{id,title:""}}
+function alarmLabel(a){a=a||alarmCur();if(a.id==="sys")return"Alarma del celular";if(a.id.startsWith("uri:"))return a.title||"Sonido del celular";return ALARMS[parseInt(a.id.slice(1),10)-1]||ALARMS[0]}
+let prevAudio=null,prevT=0;
+function stopSoundPreview(){clearTimeout(prevT);if(prevAudio){try{prevAudio.pause()}catch(e){}prevAudio=null}nCall("stopAlarmPreview")}
+function previewAlarm(id){stopSoundPreview();if(/^t\d\d$/.test(id)){try{prevAudio=new Audio(alarmFile(id));prevAudio.play().catch(()=>{})}catch(e){}prevT=setTimeout(stopSoundPreview,4500)}else nCall("previewAlarm",id.startsWith("uri:")?"cur":id)}
+function setAlarm(id){if(NATIVE)nCall("setAlarmSound",id);look.alarm=/^t\d\d$/.test(id)?id:look.alarm;lsSet(LOOK_K,look)}
+/* ventana para elegir un sonido: kind = efecto (coin, check…) o "alarm" */
+function openSoundPicker(kind){
+  modal((d,close)=>{const isA=kind==="alarm",list=el("div",{class:"soptlist",role:"listbox"});
+    d.addEventListener("close",stopSoundPreview);
+    let opts,cur;
+    if(isA){const a=alarmCur();cur=a.id;opts=ALARMS.map((n,i)=>["t"+pad(i+1),n]);
+      if(NATIVE){opts.unshift(["sys","Alarma del celular (la de siempre)"]);if(a.id.startsWith("uri:"))opts.unshift([a.id,a.title||"Sonido del celular"])}}
+    else{cur=sfxPick(kind);opts=SFX[kind].map((x,i)=>[i,x[0]])}
+    const paint=()=>list.querySelectorAll(".sopt").forEach(b=>{const on=String(b.dataset.v)===String(cur);b.setAttribute("aria-selected",String(on));b.classList.toggle("on",on)});
+    opts.forEach(([v,n],k)=>list.append(el("button",{class:"sopt",type:"button",role:"option","data-v":String(v),onclick:()=>{
+      cur=v;if(isA){setAlarm(v);previewAlarm(v)}else{look.sfxv=Object.assign({},look.sfxv,{[kind]:v});lsSet(LOOK_K,look);sfx(kind,true,v)}paint()}},
+      el("span",{class:"num",text:String(k+1)}),el("span",{class:"n",text:n}),ic("play"))));
+    paint();
+    const more=isA&&NATIVE?el("button",{class:"btn ghost",type:"button",style:"width:100%",onclick:()=>{close();nCall("pickAlarmSound")}},ic("music"),"Elegir otro sonido de mi celular…"):null;
+    d.append(el("div",{class:"mbody"},el("h3",{text:isA?"Sonido de la alarma":SFX_NAMES[kind]}),
+      el("p",{class:"note",text:isA?"Suena al terminar cada estación de tu workflow, hasta que la detengas. Toca uno para oírlo.":"Toca una opción para oírla; se queda la que elijas."}),list,more,
+      el("div",{class:"mfoot"},el("button",{class:"btn",type:"button",onclick:()=>{close();if(settingsRefresh)settingsRefresh();if(ui.view==="tasks"&&ui.tasksTab==="wb")forceRender()}},"Listo"))));
+    const sel=list.querySelector(".sopt.on");if(sel)setTimeout(()=>sel.scrollIntoView({block:"nearest"}),50);
+  });
+}
+window.TB_alarmSound=()=>{if(settingsRefresh)settingsRefresh();if(ui.view==="tasks"&&ui.tasksTab==="wb")forceRender();toast("Alarma: "+alarmLabel())};
 /* ---------- WORKBLOCKS: un workflow de estaciones con cronómetro, una tras otra ----------
    wb = {name, createdAt, defAt, st:[{id,name,sec,min}]  (sec = duración en segundos; las viejas solo traen min), run:{i, s, end, left}}
    s: "idle" (antes de empezar: se puede editar) · "run" · "pause" · "ready" (terminó una, espera que inicies la siguiente) · "done"
@@ -2144,8 +2265,11 @@ function wbTick(){if(!wb||wb.run.s!=="run"||Date.now()<wb.run.end)return false;
   if(r.i+1<wb.st.length){r.i++;r.s="ready"}else r.s="done";
   wbSave(false);wbAlarm();return true}
 /* alarma: en la app de Android suena la del celular (hasta que la detengas); en el navegador, aquí mismo */
-function wbAlarm(){wbRinging=true;if(NATIVE)return;clearInterval(wbRingT);const beep=()=>{if(!wbRinging){clearInterval(wbRingT);return}sfx("coin",true);setTimeout(()=>sfx("coin",true),300)};beep();wbRingT=setInterval(beep,1300)}
-function wbStopAlarm(){wbRinging=false;clearInterval(wbRingT);nCall("wbStopAlarm");if(ui.view==="tasks"&&ui.tasksTab==="wb")forceRender()}
+let wbAudio=null;
+function wbAlarm(){wbRinging=true;if(NATIVE)return;stopSoundPreview();try{if(wbAudio)wbAudio.pause();wbAudio=new Audio(alarmFile(alarmCur().id));wbAudio.loop=true;wbAudio.play().catch(()=>{
+  /* si el navegador no deja reproducir el archivo, suena el bip de siempre */
+  clearInterval(wbRingT);const beep=()=>{if(!wbRinging){clearInterval(wbRingT);return}sfx("coin",true,0);setTimeout(()=>sfx("coin",true,0),300)};beep();wbRingT=setInterval(beep,1300)})}catch(e){}}
+function wbStopAlarm(){wbRinging=false;clearInterval(wbRingT);if(wbAudio){try{wbAudio.pause()}catch(e){}wbAudio=null}nCall("wbStopAlarm");if(ui.view==="tasks"&&ui.tasksTab==="wb")forceRender()}
 const wbIsRinging=()=>NATIVE?!!nCall("wbRinging"):wbRinging;
 function wbStopLoop(){clearInterval(wbLoopT);wbLoopT=0}
 /* revisión cada segundo mientras haya algo corriendo (aunque estés en otra sección) */
@@ -2154,11 +2278,11 @@ function wbDo(act){if(!wb)return;const r=wb.run,c=wbCur();
   if(act==="start"){if(!c)return;if(r.s==="idle")r.i=0;const cc=wbCur();r.s="run";r.end=Date.now()+wbMs(cc);delete r.left;sfx("toggle")}
   else if(act==="pause"&&r.s==="run"){r.left=Math.max(0,r.end-Date.now());r.s="pause";r.end=0}
   else if(act==="resume"&&r.s==="pause"){r.end=Date.now()+r.left;r.s="run";delete r.left}
-  else if(act==="stop"||act==="repeat"){wb.run={i:0,s:"idle"};wbRinging=false;nCall("wbStopAlarm")}
+  else if(act==="stop"||act==="repeat"){wb.run={i:0,s:"idle"};wbStopAlarm()}
   wbJust=-1;wbSave(false);forceRender()}
 function wbDelete(){confirmBox("¿Borrar el workflow?","Se borra "+wbTitle()+" con sus estaciones. Después puedes crear uno nuevo.","Borrar",()=>{
-  wb=null;wbRinging=false;nCall("wbStopAlarm");if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("trash");forceRender();toast("Workflow borrado")},true)}
-function wbFinish(){wb=null;wbRinging=false;nCall("wbStopAlarm");if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("check");forceRender();toast("¡Workflow terminado! Buen trabajo")}
+  wb=null;wbStopAlarm();if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("trash");forceRender();toast("Workflow borrado")},true)}
+function wbFinish(){wb=null;wbStopAlarm();if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("check");forceRender();toast("¡Workflow terminado! Buen trabajo")}
 /* selector de tiempo digital: horas, minutos y segundos.
    Se escribe en cada casilla (con 2 dígitos salta sola a la siguiente) o con las flechitas (dejarlas presionadas va más rápido) */
 function timePicker(sec0){
@@ -2257,6 +2381,7 @@ function renderWorkblocks(main){
     row.append(el("button",{class:"btn ghost",type:"button",onclick:wbDelete},ic("x"),"Borrar workflow"));
     bar.append(row)}
   main.append(bar);
+  main.append(el("button",{class:"wbsnd",type:"button",onclick:()=>openSoundPicker("alarm")},ic("bell"),el("span",null,"Alarma: ",el("b",{text:alarmLabel()})),el("span",{class:"chg",text:"Cambiar"})));
   if(r.s!=="idle"&&!NATIVE)main.append(el("p",{class:"note",text:"En el navegador la alarma solo suena con la página abierta. En la app de Android suena aunque la cierres."}));
   // reloj en vivo (sin repintar todo)
   wbStopLoop();if(r.s==="idle"||r.s==="ready")wbLoopT=setInterval(()=>{const t=$("wbEnd");if(!t){wbStopLoop();return}const e=wbEndAt();t.textContent=e?hm(e):"—"},15000);

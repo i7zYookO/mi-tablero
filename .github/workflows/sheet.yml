@@ -1,0 +1,28 @@
+name: Copia a Google Sheets
+# Copia tus datos del tablero a una hoja de Google para que Claude los lea.
+# Solo LEE Firestore; nunca escribe ni borra nada de la app.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/sheet-export.mjs", ".github/workflows/sheet.yml"]
+concurrency: { group: sheet-export, cancel-in-progress: false }
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+        working-directory: scripts
+      - run: node sheet-export.mjs
+        working-directory: scripts
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          # ID de la hoja (lo que va entre /d/ y /edit en su link). No es secreto: solo la cuenta de servicio y tú tienen acceso.
+          SHEET_ID: ${{ vars.TABLERO_SHEET_ID || '' }}

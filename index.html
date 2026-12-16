@@ -64,7 +64,7 @@ h2{font-family:var(--font-display);font-size:1.02rem;margin:0}
 .pcard .ln .k{color:var(--muted)}
 .empty{color:var(--muted);font-style:italic}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:10px}
-textarea,input[type=text],input[type=date],select{font:inherit;color:var(--fg);background:var(--surface-2);border:1px solid transparent;border-radius:10px;padding:10px 12px}
+textarea,input[type=text],input[type=date],input[type=email],input[type=password],select{font:inherit;color:var(--fg);background:var(--surface-2);border:1px solid transparent;border-radius:10px;padding:10px 12px}
 textarea,input[type=text]{width:100%}
 textarea{resize:vertical}
 textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);background:var(--surface)}
@@ -263,7 +263,7 @@ body.gated{overflow:hidden}
 .gbox{max-width:380px;width:100%;display:grid;gap:14px;justify-items:center;text-align:center}
 .glogo{width:84px;height:84px;border-radius:22px;background:var(--ic,var(--accent));color:#fff;display:grid;place-items:center}
 .glogo .i{width:50px;height:50px;stroke-width:1.6}
-.gbox .btn{width:100%}.btn.big{padding:14px 16px;font-size:1rem}
+.gbox .btn{width:100%}.pwwrap{width:100%;display:grid;gap:10px}.pwform{display:grid;gap:10px}.pwform[hidden]{display:none}.pwform input,.mbody input[type=password]{width:100%}.btn.big{padding:14px 16px;font-size:1rem}
 .note.err{color:var(--danger)}
 .settings{margin-top:8px}
 .setrow{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
@@ -1426,6 +1426,7 @@ function showGate(on){
     g=el("div",{class:"gate",id:"gate"},el("div",{class:"gbox"},el("span",{class:"glogo"},ic("brain")),el("h2",{text:"Mi Tablero"}),
       el("p",{class:"note",text:"Entra con tu cuenta de Google para que tus cosas se guarden en la nube y estén igual en tu celular y tu PC. Solo la primera vez necesitas internet."}),
       btn,el("p",{class:"note err",id:"gateErr",hidden:true}),
+      NATIVE?"":pwForm(),
       el("button",{class:"btn ghost",type:"button",onclick:()=>{lsSet(GUEST_K,true);showGate(false);updateSync()}},"Usar sin cuenta por ahora")));
     document.body.append(g);
   }
@@ -1437,6 +1438,36 @@ function gateError(e){if(!e||e.code==="auth/popup-closed-by-user"||e.code==="aut
 /* en la APK: se abre Chrome para elegir la cuenta y regresa aquí con el permiso */
 window.TB_signIn=idToken=>{if(!auth)return;auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idToken)).then(()=>toast("¡Listo! Ya entraste · trayendo tus datos…")).catch(gateError)};
 window.TB_signInError=m=>{const p=$("gateErr");if(p){p.textContent=m;p.hidden=false}else toast(m)};
+/* entrada con correo y contraseña: para abrir tu tablero en otro navegador (por ejemplo el de Duet).
+   La contraseña se crea en Ajustes › Perfil › Asistentes y queda unida a tu misma cuenta de Google (mismos datos). */
+function pwForm(){
+  const em=el("input",{type:"email",name:"email",autocomplete:"username",placeholder:"Tu correo de Google","aria-label":"Correo"}),
+    pw=el("input",{type:"password",name:"password",autocomplete:"current-password",placeholder:"Contraseña","aria-label":"Contraseña"}),
+    go=el("button",{class:"btn",type:"submit"},"Entrar con contraseña"),
+    f=el("form",{class:"pwform",hidden:true},em,pw,go),
+    tg=el("button",{class:"btn ghost",type:"button",onclick:()=>{f.hidden=!f.hidden;tg.hidden=true;em.focus()}},"Entrar con correo y contraseña");
+  f.addEventListener("submit",e=>{e.preventDefault();if(!auth)return;const p=$("gateErr");if(p)p.hidden=true;go.disabled=true;
+    auth.signInWithEmailAndPassword(em.value.trim(),pw.value).then(()=>toast("¡Listo! Ya entraste · trayendo tus datos…")).catch(pwError).finally(()=>{go.disabled=false})});
+  return el("div",{class:"pwwrap"},tg,f)}
+function pwError(e){const c=(e&&e.code)||"",p=$("gateErr");
+  const m=/wrong-password|invalid-credential|invalid-login|user-not-found|invalid-email/.test(c)?"Correo o contraseña incorrectos. La contraseña se crea en Ajustes › Perfil › Asistentes.":
+    c==="auth/operation-not-allowed"?"Falta prender \"Correo/contraseña\" en Firebase (Authentication › Método de acceso).":
+    c==="auth/too-many-requests"?"Demasiados intentos. Espera unos minutos.":c==="auth/network-request-failed"?"No hay internet.":"No se pudo entrar ("+(c||"error")+").";
+  if(p){p.textContent=m;p.hidden=false}else toast(m)}
+function hasPw(){return!!(user&&user.providerData&&user.providerData.some(x=>x&&x.providerId==="password"))}
+function openPwModal(){if(!user||!user.email){toast("Entra con tu cuenta de Google primero");return}
+  modal((d,close)=>{const a=el("input",{type:"password",autocomplete:"new-password",placeholder:"Nueva contraseña (mínimo 8)","aria-label":"Contraseña"}),
+    b=el("input",{type:"password",autocomplete:"new-password",placeholder:"Repítela","aria-label":"Repetir contraseña"}),
+    err=el("p",{class:"note err",hidden:true}),ok=el("button",{class:"btn",type:"button"},hasPw()?"Cambiar contraseña":"Crear contraseña");
+    const fail=m=>{err.textContent=m;err.hidden=false;ok.disabled=false};
+    ok.onclick=async()=>{err.hidden=true;if(a.value.length<8)return fail("Usa al menos 8 caracteres.");if(a.value!==b.value)return fail("No coinciden.");ok.disabled=true;
+      try{if(hasPw())await user.updatePassword(a.value);else await user.linkWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,a.value));
+        close();if(settingsRefresh)settingsRefresh();toast("Contraseña lista")}
+      catch(e){const c=(e&&e.code)||"";fail(c==="auth/requires-recent-login"?"Por seguridad, sal y vuelve a entrar con Google, y repite esto.":c==="auth/operation-not-allowed"?"Falta prender \"Correo/contraseña\" en Firebase (Authentication › Método de acceso).":c==="auth/weak-password"?"Es muy débil, usa una más larga.":"No se pudo ("+(c||"error")+").")}};
+    d.append(el("div",{class:"mbody"},el("h3",{text:hasPw()?"Cambiar contraseña":"Contraseña para entrar desde otro navegador"}),
+      el("p",{class:"note",text:"Sirve para abrir tu tablero donde no puedes usar Google, por ejemplo en el navegador de Duet: ahí eliges \"Entrar con correo y contraseña\" y escribes tu correo ("+user.email+") y esta contraseña. Tus datos son los mismos."}),
+      a,b,err,el("p",{class:"note warn",text:"Escríbela tú mismo en el navegador del asistente; no se la pases en el chat. Si un día quieres sacarlo, cambia la contraseña aquí: se cierran las sesiones que entraron con ella."}),
+      el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Cerrar"),ok)))})}
 function signIn(){
   if(NATIVE){nCall("googleSignIn");return}
   const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
@@ -1600,7 +1631,7 @@ function renderProfile(sec,card){
   const bd=el("input",{type:"date","aria-label":"Cumpleaños",value:myBday()});bd.addEventListener("change",()=>{lsSet(BDAY_K,bd.value);savePrefs({birthday:bd.value});prefs.birthday=bd.value;render()});
   sec.append(card("star","Cumpleaños","Ese día te felicito en Inicio.",bd));
   // cuenta
-  if(HAS_FB)sec.append(user?card("user","Cuenta de Google",user.email||user.displayName||"Conectada",el("button",{class:"btn ghost",type:"button",onclick:signOut},"Salir"))
+  if(HAS_FB)sec.append(user?card("user","Cuenta de Google",(user.email||user.displayName||"Conectada")+(hasPw()?" · con contraseña":""),el("button",{class:"btn ghost",type:"button",onclick:openPwModal},hasPw()?"Cambiar contraseña":"Crear contraseña"),el("button",{class:"btn ghost",type:"button",onclick:signOut},"Salir"))
     :card("user","Sin cuenta","Lo que hagas se guarda en este aparato. Al entrar se sube a la nube sin borrar nada.",el("button",{class:"btn",type:"button",onclick:()=>{lsSet(GUEST_K,false);signIn()}},"Entrar con Google")));
   // asistentes: Claude y Duet pueden leer y agregar/editar en tu tablero, en tiempo real
   if(HAS_FB)sec.append(agentCard(card));
@@ -1627,7 +1658,8 @@ function agentCard(card){const w=el("div",{class:"agentbox"}),on=prefs.agentsOn=
   if(!user){w.append(card("bolt","Asistentes (Claude y Duet)","Entra con tu cuenta de Google para darles acceso."));return w}
   w.append(card("bolt","Asistentes (Claude y Duet)",on?"Pueden ver, agregar y editar tus cosas al momento. Nunca borran.":"Apagado: no pueden escribir en tu tablero.",
     swBtn(on,"Permitir a los asistentes",v=>{savePrefs({agentsOn:v});prefs.agentsOn=v;if(settingsRefresh)settingsRefresh();toast(v?"Asistentes con acceso":"Acceso de asistentes apagado")}),
-    el("button",{class:"btn ghost",type:"button",onclick:openAgentKey},"Llave")));
+    el("button",{class:"btn ghost",type:"button",onclick:openAgentKey},"Llave"),
+    el("button",{class:"btn ghost",type:"button",onclick:openPwModal},hasPw()?"Contraseña ✓":"Contraseña")));
   const log=agentLog().slice(-5).reverse();
   if(log.length)w.append(el("ul",{class:"agentlog"},...log.map(x=>el("li",null,el("b",{text:(AGENT_N[x.who]||x.who||"Asistente")+": "}),el("span",{text:x.what||""}),el("small",{text:" · "+ago(x.at)})))));
   return w}

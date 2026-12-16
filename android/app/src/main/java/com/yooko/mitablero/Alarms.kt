@@ -50,6 +50,8 @@ object Alarms {
         return at
     }
 
+    private fun plus30(hhmm: String): String = try { LocalTime.parse(hhmm.padStart(5, '0')).plusMinutes(30).toString() } catch (e: Exception) { "06:30" }
+
     /** Vuelve a programar todo con los datos de ahora. Se llama al cambiar algo, al prender el teléfono y cada medianoche. */
     @Synchronized fun scheduleAll(ctx: Context) {
         val prefs = Store.prefs(ctx); val am = ctx.getSystemService(AlarmManager::class.java)
@@ -66,6 +68,8 @@ object Alarms {
             if (p.optBoolean("notifOn", true)) {
                 if (p.optBoolean("morningOn", true)) add("morning", "m", nextAt(m.str(p, "morning"), "06:00"))
                 if (p.optBoolean("eveningOn", true)) add("evening", "e", nextAt(m.str(p, "evening"), "20:45"))
+                // tareas vencidas: se revisa cada día 30 min después del resumen de la mañana; avisa si pasaron 2 días desde la última vez
+                if (p.optBoolean("overdueOn", true)) add("overdue", "o", nextAt(plus30(m.str(p, "morning")), "06:30"))
                 for (r in m.reminders(LocalDateTime.now(), 8).take(60)) add("remind", r.key, r.at) { it.putExtra("title", r.title).putExtra("body", r.body).putExtra("nav", r.nav) }
             }
         }
@@ -121,6 +125,22 @@ class AlarmReceiver : BroadcastReceiver() {
                 val s = if (type == "morning") m.morning() else m.evening()
                 Alarms.notify(ctx, if (type == "morning") 1001 else 1002, App.CH_SUMMARY, s.title, s.text, s.lines, if (type == "morning") "dash" else "areas")
                 Widgets.updateAll(ctx)
+            }
+            "overdue" -> {
+                withTimeoutOrNull(8000) { Sync.refresh(ctx) }
+                val m = Model.load(ctx) ?: return
+                if (!m.prefs.optBoolean("notifOn", true) || !m.prefs.optBoolean("overdueOn", true)) return
+                val xs = m.overdue(); if (xs.isEmpty()) return
+                val sp = Store.prefs(ctx)
+                val last = maxOf(m.prefs.optLong("overdueAt", 0L), sp.getLong("overdueLast", 0L))
+                if (last > 0) {
+                    val lastDay = java.time.Instant.ofEpochMilli(last).atZone(ZoneId.systemDefault()).toLocalDate()
+                    if (java.time.temporal.ChronoUnit.DAYS.between(lastDay, LocalDate.now()) < 2) return
+                }
+                sp.edit().putLong("overdueLast", System.currentTimeMillis()).apply()
+                val n = xs.size
+                Alarms.notify(ctx, 1003, App.CH_OVERDUE, "⚠️ Tienes $n tarea${if (n > 1) "s" else ""} vencida${if (n > 1) "s" else ""}",
+                    "Complétala${if (n > 1) "s" else ""} o reagéndala${if (n > 1) "s" else ""}. Te lo recuerdo cada 2 días.", xs.take(12), "overdue")
             }
             "remind" -> {
                 val m = Model.load(ctx)

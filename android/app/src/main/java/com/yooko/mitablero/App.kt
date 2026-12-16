@@ -26,6 +26,9 @@ class App : Application() {
         nm.createNotificationChannel(NotificationChannel(CH_REMIND, "Recordatorios", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Los recordatorios con día y hora que pones en tareas, eventos y hábitos"
         })
+        nm.createNotificationChannel(NotificationChannel(CH_OVERDUE, "Tareas vencidas", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Cada 2 días, lo que se te pasó: para completarlo o reagendarlo"
+        })
         nm.createNotificationChannel(NotificationChannel(CH_WB_RUN, "Workblocks en curso", NotificationManager.IMPORTANCE_LOW).apply {
             description = "La estación en curso y el tiempo que le queda"; setShowBadge(false)
         })
@@ -43,6 +46,7 @@ class App : Application() {
     companion object {
         const val CH_SUMMARY = "resumen"
         const val CH_REMIND = "recordatorios"
+        const val CH_OVERDUE = "vencidas"
         const val CH_SYSTEM = "sistema"
         const val CH_WB_RUN = "wb_curso"
         const val CH_WB_ALARM = "wb_alarma"

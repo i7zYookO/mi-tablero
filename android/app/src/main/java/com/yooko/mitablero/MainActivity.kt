@@ -107,7 +107,9 @@ class MainActivity : ComponentActivity() {
             v.setPadding(b.left, b.top, b.right, b.bottom); WindowInsetsCompat.CONSUMED
         }
 
-        val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        // la página: la que se bajó sola de GitHub (si hay una más nueva) o la que trae la APK
+        val assets = WebViewAssetLoader.AssetsPathHandler(this)
+        val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/") { p -> Updater.serve(applicationContext, p) ?: assets.handle(p) }.build()
         web.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
             allowFileAccess = false; allowContentAccess = false
@@ -214,6 +216,8 @@ class MainActivity : ComponentActivity() {
         for (x in xs) web.evaluateJavascript(x, null)
     }
 
+    fun reloadWeb() { runOnUiThread { Updater.webApplied(applicationContext); web.reload() } }
+    fun jsPublic(code: String) = js(code)
     private fun js(code: String) {
         runOnUiThread { if (ready) web.evaluateJavascript(code, null) else pendingJs.add(code) }
     }
@@ -222,6 +226,7 @@ class MainActivity : ComponentActivity() {
         super.onResume(); visible = true
         main.post(sampler)
         if (ready) js("window.TB_resume&&TB_resume()")
+        App.scope.launch { Updater.check(applicationContext); js("window.TB_resume&&TB_resume()") }
     }
     override fun onPause() {
         super.onPause(); visible = false

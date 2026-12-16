@@ -1394,6 +1394,7 @@ function renderSettings(main){
     el("span",{class:"stxt"},el("b",{text:title}),sub?el("small",{text:sub}):null),el("span",{class:"sact"},...right));
   sec.append(el("div",{class:"seg settabs",role:"tablist"},...[["notif","Notificaciones","bell"],["look","Estética","palette"],["profile","Perfil","user"]].map(([v,l,i])=>
     el("button",{type:"button",role:"tab","aria-pressed":String(v===tab),onclick:()=>{ui.setTab=v;saveUi();if(settingsRefresh)settingsRefresh()}},ic(i),l))));
+  {const uc=updateCard(card);if(uc)sec.append(uc)}
   if(tab==="notif"&&NATIVE){
     const H=nJson("health")||{items:[]},has_=H.notif!==false,on=has_&&prefs.notifOn!==false;
     sec.append(card("bell","Notificaciones",!user?"Entra con tu cuenta (en Perfil) para guardar tus horarios en la nube.":!has_?"Falta darle permiso a la app.":on?"Activas en este celular. Llegan aunque no tengas internet.":"Desactivadas.",
@@ -3534,12 +3535,30 @@ window.TB_nav=t=>{t=String(t||"");document.querySelectorAll("dialog.modal").forE
   if(t==="overdue"){go("tasks");setTimeout(()=>openOverdueModal(true),200);return}
   if(t==="settings:notif"){ui.setTab="notif";saveUi();openSettings();return}
   if(/^(dash|home|tasks|habits|ideas|journal|money|quotes)$/.test(t))go(t)};
-window.TB_resume=()=>{wbTick();if(ui.view==="wb")forceRender();if(settingsRefresh)settingsRefresh();if(ui.view==="dash")render();updateSync();nativeSoon()};
+window.TB_resume=()=>{if(ui.view==="dash")renderSoon();wbTick();if(ui.view==="wb")forceRender();if(settingsRefresh)settingsRefresh();if(ui.view==="dash")render();updateSync();nativeSoon()};
 function nativeBanner(){if(!NATIVE)return null;const H=nJson("health"),up=nJson("update"),box=el("div",{class:"nbanners"});
-  if(up&&up.version)box.append(el("div",{class:"banner"},ic("download"),el("span",{text:"Hay una versión nueva de la app ("+up.version+")."}),el("button",{class:"btn",type:"button",onclick:()=>nCall("openUrl",up.url)},"Descargar")));
+  if(up&&up.version)box.append(el("div",{class:"banner"},ic("download"),el("span",{text:"Hay una versión nueva de la app ("+up.version+")."}),el("button",{class:"btn",type:"button",onclick:()=>startUpdate(up)},"Actualizar")));
+  else if(up&&up.web)box.append(el("div",{class:"banner"},ic("download"),el("span",{text:"Hay mejoras nuevas listas."}),el("button",{class:"btn",type:"button",onclick:()=>nCall("reloadWeb")},"Aplicar")));
   const bad=H&&H.items?H.items.filter(x=>!x.ok&&x.need):[];
   if(bad.length)box.append(el("div",{class:"banner warn"},ic("alert"),el("span",{text:"A tu celular le falta"+(bad.length>1?"n "+bad.length+" ajustes":" 1 ajuste")+" para que avisos y widgets lleguen a tiempo."}),el("button",{class:"btn",type:"button",onclick:()=>{ui.setTab="notif";saveUi();openSettings()}},"Arreglar")));
   return box.children.length?box:null}
+/* ---------- actualizar la app de Android ---------- */
+let updState=null;
+function startUpdate(up){up=up||nJson("update");if(!up||!up.version){toast("Ya tienes la versión más nueva");return}
+  if(typeof NATIVE.installUpdate!=="function"){nCall("openUrl",up.url);return}
+  updState={p:0};nCall("installUpdate");if(settingsRefresh)settingsRefresh();toast("Descargando la versión "+up.version+"…")}
+window.TB_updProgress=p=>{p=Number(p);
+  if(p===-2){updState=null;toast("Permite \"Instalar apps desconocidas\" para Mi Tablero y vuelve a tocar Actualizar");}
+  else if(p===-1){updState=null;toast("No se pudo descargar. Revisa tu internet e inténtalo otra vez")}
+  else if(p>=100){updState=null;toast("Abriendo el instalador: toca Actualizar")}
+  else updState={p};
+  if(settingsRefresh)settingsRefresh()};
+function updateCard(card){if(!NATIVE)return null;const up=nJson("update")||{},ver=nCall("version")||"";
+  if(updState)return card("download","Actualizando…","Descargando la versión nueva: "+updState.p+"%",el("span",{class:"bar",style:"width:90px"},el("i",{style:"width:"+updState.p+"%"})));
+  if(up.version)return card("download","Hay una versión nueva: "+up.version,"Tienes la "+ver+". Se instala encima, sin borrar nada.",el("button",{class:"btn",type:"button",onclick:()=>startUpdate(up)},"Actualizar"));
+  if(up.web)return card("download","Mejoras nuevas listas","Ya se bajaron. Toca para aplicarlas ahora.",el("button",{class:"btn",type:"button",onclick:()=>nCall("reloadWeb")},"Aplicar"));
+  const b=el("button",{class:"btn ghost",type:"button",onclick:()=>{b.disabled=true;b.textContent="Buscando…";nCall("checkUpdate");setTimeout(()=>{if(settingsRefresh)settingsRefresh();const u=nJson("update");if(!u||(!u.version&&!u.web))toast("Ya tienes lo más nuevo")},6000)}},"Buscar");
+  return card("download","Versión "+(ver||"—"),"Al día. La app revisa sola cada vez que la abres.",b)}
 function healthBlock(H){const w=el("div",null,el("div",{class:"sec-h"},el("h3",{text:"Ajustes del celular"})),
     el("p",{class:"note",text:"Para que las notificaciones lleguen a su hora y los widgets estén al día aunque la app esté cerrada. Toca Arreglar y activa lo que se abra."}));
   const l=el("div",{class:"hlist"});

@@ -212,6 +212,24 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
         return Summary("Cierre del día 🌙", txt, lines)
     }
 
+    /** Tareas (personales y de proyecto) y siguientes pasos con fecha límite que ya pasó y no se completaron. */
+    fun overdue(): List<String> {
+        val r = ArrayList<Pair<String, String>>()
+        for ((_, it) in itemList) {
+            if (str(it, "kind") != "task" || it.optBoolean("done")) continue
+            val due = str(it, "due"); if (due.isEmpty() || due >= tk) continue
+            val p = proj(str(it, "project"))
+            if (str(it, "project").isNotEmpty() && (p == null || p.optBoolean("archived"))) continue
+            r.add(due to "• " + str(it, "text") + (p?.let { " · " + str(it, "name") } ?: "") + " (" + (dueTxt(due) ?: due) + ")")
+        }
+        for ((_, p) in projList) {
+            val d = str(p, "nextDue")
+            if (!p.optBoolean("archived") && str(p, "next").isNotEmpty() && d.isNotEmpty() && d < tk)
+                r.add(d to "• ➜ " + str(p, "next") + " · " + str(p, "name") + " (" + (dueTxt(d) ?: d) + ")")
+        }
+        return r.sortedBy { it.first }.map { it.second }
+    }
+
     /** Solo lo que tiene día y hora puesto a mano: tareas, eventos y hábitos con hora de recordatorio. */
     fun reminders(from: LocalDateTime, days: Long): List<Reminder> {
         val r = ArrayList<Reminder>(); val until = from.plusDays(days)

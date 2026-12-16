@@ -913,6 +913,116 @@ html:not(.nofx) .badge.on{box-shadow:0 0 14px color-mix(in srgb,#f59e0b 35%,tran
 .xppop.crit{background:linear-gradient(135deg,#f59e0b,#ff2bd6);color:#fff}
 @keyframes xpup{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
 dialog.lvlup{overflow:hidden}dialog.lvlup .mbody{text-align:center;justify-items:center}
+/* ---------- Mee 2: cofres, ruleta, colección, marcos ---------- */
+/* cofres por abrir: el numerito de nivel se pone dorado y late */
+#avatarBtn.lv.haschest::after{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#2b1700}
+html.anim #avatarBtn.lv.haschest::after{animation:chbadge 1s ease-in-out infinite alternate}
+@keyframes chbadge{to{transform:scale(1.22);box-shadow:0 0 10px #f59e0b}}
+.avatar .emo,#avatarBtn.lv>.emo,.avatar.big.lv>.emo{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;line-height:1;font-size:1.25rem;
+  background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--g) 45%,#fff),var(--g) 62%,color-mix(in srgb,var(--g) 55%,#000))}
+.avatar.big .emo{font-size:2.3rem}
+.avwrap{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;flex:none}
+.meebtns{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}.meebtns .btn{flex:1;justify-content:center}
+.chesti{--rc:#9aa3b2;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;flex:none;color:#fff;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--rc) 70%,#fff),var(--rc) 55%,color-mix(in srgb,var(--rc) 60%,#000));box-shadow:0 0 0 1px color-mix(in srgb,var(--rc) 60%,#000) inset}
+.chesti svg.i{width:60%;height:60%}
+.chesti.r4,.chesti.r5{box-shadow:0 0 12px var(--rc),0 0 0 1px #fff6 inset}
+.chesti.big{width:96px;height:96px;border-radius:26px}.chesti.big svg.i{width:56%;height:56%}
+html.anim .chesti.big{animation:chestwig 1.6s ease-in-out infinite}
+html.anim .chesti.big.r3,html.anim .chesti.big.r4,html.anim .chesti.big.r5{animation:chestwig 1.6s ease-in-out infinite,chglow 1.2s ease-in-out infinite alternate}
+@keyframes chglow{to{box-shadow:0 0 34px var(--rc),0 0 70px color-mix(in srgb,var(--rc) 50%,transparent)}}
+.chests{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.cbox{flex:none;width:104px;display:grid;justify-items:center;gap:4px;padding:12px 6px;border-radius:16px;border:1px solid color-mix(in srgb,var(--rc) 55%,var(--line));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,var(--surface)),var(--surface));color:var(--fg);cursor:pointer;scroll-snap-align:start;font:inherit;text-align:center}
+.cbox .chesti{width:48px;height:48px;border-radius:14px}.cbox b{font-size:.86rem;color:var(--rc)}.cbox small{font-size:.68rem;color:var(--muted);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.anim .cbox .chesti{animation:chestwig 1.6s ease-in-out infinite}
+.cbox.live{border-style:dashed}
+.mm-c{display:flex;align-items:center;gap:3px;flex:none}.mm-c .chesti{width:26px;height:26px;border-radius:8px}.mm-c b{font-size:.9rem}
+.meetoday{flex-wrap:wrap}.meetoday .mt-ring{background:conic-gradient(var(--rc) calc(var(--p)*1%),var(--line) 0)}
+.meetoday.g0 .mt-ring{background:conic-gradient(var(--muted) calc(var(--p)*1%),var(--line) 0)}
+.meetoday .mt-i{flex:1;min-width:170px}.gname{font:800 1.25rem var(--font-display);color:var(--rc)}.meetoday.g0 .gname{color:var(--fg)}
+.meetoday.g5,.meetoday.g6{border-color:var(--rc);box-shadow:0 0 22px color-mix(in srgb,var(--rc) 40%,transparent)}
+.ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
+.lad{display:grid;gap:3px;justify-items:center;text-align:center}.lad i{display:block;width:100%;height:6px;border-radius:3px;background:var(--line)}
+.lad.on i{background:var(--rc)}.lad small{font-size:.62rem;color:var(--muted);line-height:1.1}.lad.cur small{color:var(--rc);font-weight:800}
+html:not(.nofx) .lad.cur i{box-shadow:0 0 8px var(--rc)}
+.areas{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.area{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:.74rem;border:1px dashed var(--line);color:var(--muted)}
+.area svg.i{width:13px;height:13px}.area.on{border-style:solid;border-color:var(--accent);color:var(--fg);background:var(--accent-soft)}
+.quest{border-left:3px solid var(--rc,var(--line))}.quest .qr{display:grid;justify-items:center;gap:2px;flex:none}.quest .qr .chesti{width:28px;height:28px;border-radius:8px}
+.quest.done .qr .chesti{filter:grayscale(.2) brightness(1.1)}
+.xpfeed li.bonus b{color:#f59e0b}
+.meeheat .hl{background:linear-gradient(135deg,#fde68a,#f59e0b)}
+/* ventana del cofre */
+dialog.chestm{overflow:hidden}dialog.chestm .mbody{text-align:center;justify-items:center}
+.chesthero{padding:14px 0 4px}.crar{font-weight:800;letter-spacing:.12em;font-size:.74rem}
+.odds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.odds span{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;padding:3px 8px;border-radius:999px;background:var(--surface-2)}
+.odds i{width:9px;height:9px;border-radius:3px;background:var(--rc)}
+.cwarn{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:.82rem;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#f59e0b 14%,var(--surface));margin:0}
+.cwarn svg.i{flex:none;width:18px;height:18px;color:#f59e0b}
+.lview{position:relative;width:100%;overflow:hidden;padding:10px 0;border-radius:14px;background:var(--surface-2);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.lstrip{display:flex;gap:8px;will-change:transform;padding-left:0}
+.lmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#f59e0b;box-shadow:0 0 10px #f59e0b;border-radius:2px;z-index:2}
+.lmark::before,.lmark::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:7px solid transparent}
+.lmark::before{top:0;border-top-color:#f59e0b}.lmark::after{bottom:0;border-bottom-color:#f59e0b}
+.ltile{--rc:#9aa3b2;flex:none;width:96px;height:112px;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:2px;padding:8px 4px 0;border-radius:12px;overflow:hidden;
+  background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--rc) 22%,var(--surface)));border-bottom:5px solid var(--rc);text-align:center}
+.ltile small{font-size:.66rem;line-height:1.15;padding:0 2px 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lt-f{display:grid;place-items:center;width:56px;height:56px}
+.lt-f>.emo{width:52px;height:52px;border-radius:50%;font-size:1.8rem;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--g) 45%,#fff),var(--g) 62%,color-mix(in srgb,var(--g) 55%,#000))}
+.lt-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--rc) 25%,transparent);color:var(--rc);font-size:1.5rem}.lt-ic svg.i{width:24px;height:24px}
+.lt-ti{font:800 .72rem/1.15 var(--font-display);color:var(--rc);padding:0 2px}
+.frdemo{width:40px;height:40px;cursor:default}
+.ltile.won{animation:ltwon .9s ease-out both;box-shadow:0 0 0 2px var(--rc),0 0 24px var(--rc)}
+@keyframes ltwon{30%{transform:scale(1.1)}100%{transform:scale(1.04)}}
+.lres{display:grid;gap:8px;justify-items:center;padding:12px;width:100%;border-radius:14px;border:1px solid color-mix(in srgb,var(--rc) 50%,transparent);background:color-mix(in srgb,var(--rc) 10%,var(--surface))}
+.lres>b{font:800 1.3rem var(--font-display)}
+/* colección */
+.colhead{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.colhead span{display:grid;justify-items:center;padding:8px 4px;border-radius:12px;background:var(--surface-2)}.colhead b{font:800 1.05rem var(--font-display)}.colhead small{font-size:.66rem;color:var(--muted);text-align:center}
+dialog.collm .seg{overflow-x:auto;max-width:100%}
+.colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;width:100%}
+.coltile{--rc:#9aa3b2;position:relative;display:grid;justify-items:center;gap:3px;padding:10px 4px;border-radius:14px;border:1px solid color-mix(in srgb,var(--rc) 45%,var(--line));
+  background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--rc) 14%,var(--surface)));color:var(--fg);font:inherit;cursor:pointer;text-align:center}
+.coltile b{font-size:.74rem;line-height:1.15}.coltile small{font-size:.64rem;color:var(--muted)}
+.coltile.on{box-shadow:0 0 0 2px var(--accent)}.coltile.on small{color:var(--accent);font-weight:800}
+.coltile.locked .lt-f{filter:grayscale(1) brightness(.6);opacity:.55}.coltile.locked b{color:var(--muted)}
+.coltile .lk{position:absolute;top:6px;right:6px;color:var(--muted)}.coltile .lk svg.i{width:14px;height:14px}
+.coltile.shop .chesti{width:52px;height:52px;border-radius:14px}
+.srar{font-size:.66rem;font-weight:800;margin-left:auto;margin-right:6px}
+/* marcos de perfil (salen en los cofres) */
+.avatar[data-fr]{position:relative;overflow:visible;isolation:isolate}
+.avatar[data-fr]>*{border-radius:50%;overflow:hidden}
+.avatar[data-fr]::before{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:1;background:var(--frb,#ccc);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+.avatar.big[data-fr]::before{inset:-8px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px))}
+[data-fr=plata]{--frb:linear-gradient(135deg,#f3f4f6,#9ca3af,#e5e7eb,#6b7280)}
+[data-fr=menta]{--frb:#3df5b0}
+[data-fr=madera]{--frb:repeating-linear-gradient(45deg,#8b5a2b 0 3px,#b07a45 3px 6px)}
+[data-fr=oceano]{--frb:linear-gradient(135deg,#00e5ff,#2f7fd1,#1e3a8a)}
+[data-fr=atardecer]{--frb:linear-gradient(135deg,#f97316,#ff2bd6,#8b5cf6)}
+[data-fr=neon]{--frb:#3df5b0}.avatar[data-fr=neon]{box-shadow:0 0 12px #3df5b0,0 0 26px #3df5b066}
+[data-fr=circuito]{--frb:repeating-conic-gradient(#00e5ff 0 10deg,#0b2530 10deg 20deg)}
+[data-fr=doble]{--frb:#8b5cf6}.avatar[data-fr=doble]{box-shadow:0 0 0 8px var(--bg),0 0 0 10px #ec4899}
+[data-fr=uva]{--frb:conic-gradient(#8b5cf6,#d946ef,#6366f1,#8b5cf6)}.avatar[data-fr=uva]{box-shadow:0 0 14px #8b5cf688}
+[data-fr=fuego]{--frb:conic-gradient(#ef4444,#f97316,#facc15,#f97316,#ef4444,#facc15,#ef4444)}.avatar[data-fr=fuego]{box-shadow:0 0 14px #f97316aa}
+[data-fr=hielo]{--frb:conic-gradient(#e0f2fe,#7dd3fc,#ffffff,#38bdf8,#e0f2fe)}.avatar[data-fr=hielo]{box-shadow:0 0 14px #7dd3fcaa}
+[data-fr=rayo]{--frb:repeating-conic-gradient(#facc15 0 15deg,#1e293b 15deg 30deg)}.avatar[data-fr=rayo]{box-shadow:0 0 12px #facc1588}
+[data-fr=oro]{--frb:conic-gradient(#fde68a,#f59e0b,#fff7cc,#b45309,#fde68a,#f59e0b,#fde68a)}.avatar[data-fr=oro]{box-shadow:0 0 16px #f59e0baa}
+[data-fr=arcoiris]{--frb:conic-gradient(#ef4444,#f97316,#facc15,#84cc16,#00e5ff,#6366f1,#d946ef,#ef4444)}.avatar[data-fr=arcoiris]{box-shadow:0 0 14px #d946ef77}
+[data-fr=cosmos]{--frb:conic-gradient(#0f172a,#6366f1,#ec4899,#0f172a,#00e5ff,#a855f7,#0f172a)}.avatar[data-fr=cosmos]{--frg:#a855f7;box-shadow:0 0 16px #a855f7aa}
+[data-fr=aura]{--frb:conic-gradient(#fff,#fde68a,#fff,#f59e0b,#fff,#fde68a,#fff)}.avatar[data-fr=aura]{--frg:#fbbf24;box-shadow:0 0 18px #fbbf24cc}
+@keyframes frspin{to{transform:rotate(1turn)}}
+@keyframes frglow{50%{box-shadow:0 0 26px var(--frg),0 0 46px var(--frg)}}
+html.anim .avatar[data-fr=fuego]::before{animation:frspin 2.2s linear infinite}
+html.anim .avatar[data-fr=hielo]::before,html.anim .avatar[data-fr=oro]::before{animation:frspin 6s linear infinite}
+html.anim .avatar[data-fr=rayo]::before{animation:frspin 1.2s steps(6) infinite}
+html.anim .avatar[data-fr=circuito]::before{animation:frspin 8s linear infinite}
+html.anim .avatar[data-fr=arcoiris]::before{animation:frspin 3s linear infinite}
+html.anim .avatar[data-fr=cosmos]::before{animation:frspin 4s linear infinite}html.anim .avatar[data-fr=cosmos],html.anim .avatar[data-fr=aura]{animation:frglow 2s ease-in-out infinite}
+html.anim .avatar[data-fr=aura]::before{animation:frspin 5s linear infinite reverse}
 .lvbig{width:120px;height:120px;border-radius:50%;display:grid;place-content:center;background:linear-gradient(135deg,var(--accent),#ff2bd6);color:#fff;margin:6px auto;box-shadow:0 0 40px var(--glow)}
 .lvbig small{font-weight:800;letter-spacing:.2em;font-size:.7rem}.lvbig b{font:900 3.2rem/1 var(--font-display)}
 html.anim .lvbig{animation:wbpop .7s cubic-bezier(.34,1.56,.64,1) both}
@@ -1051,7 +1161,7 @@ function paintCenter(){const b=document.getElementById("tabDash");if(!b)return;c
 function setIcon(g,c){look.icon={g,c};lsSet(LOOK_K,look);applyLook();if(NATIVE){nCall("setIcon",g,c);toast("El ícono del celular cambia en unos segundos")}if(settingsRefresh)settingsRefresh();render()}
 /* efectos de sonido sintetizados (sin archivos). Cada efecto tiene varias opciones; el primero de cada lista es el original.
    T(frecuencia, inicio, duración, onda, volumen, frecuencia final)  ·  N(inicio, duración, volumen, frecuencia, Q, forma) */
-const SFX_NAMES={coin:"Al agregar",check:"Al completar",trash:"Al borrar",pencil:"Al editar",toggle:"Interruptores y botones"};
+const SFX_NAMES={coin:"Al agregar",check:"Al completar",trash:"Al borrar",pencil:"Al editar",toggle:"Interruptores y botones",win:"Cofres y subir de nivel"};
 const SFX={
   coin:[
     ["Moneda",(T,N,t)=>{T(988,t,.09,"square",.12);T(1319,t+.08,.32,"square",.12)}],
@@ -1067,6 +1177,10 @@ const SFX={
     ["Acorde",(T,N,t)=>{[523,659,784].forEach(f=>T(f,t,.45,"sine",.12))}],
     ["Silbido",(T,N,t)=>{T(900,t,.2,"sine",.2,1800)}],
     ["Cristal",(T,N,t)=>{T(2637,t,.45,"sine",.14);T(3520,t+.06,.4,"sine",.1)}],
+    /* desbloqueables (salen en los cofres de Mee): 3er dato = id del objeto, 4º = rareza */
+    ["Moneda de oro",(T,N,t)=>{T(1319,t,.07,"square",.1);T(1760,t+.06,.07,"square",.1);T(2637,t+.12,.4,"square",.09)},"sd:coin-oro",1],
+    ["Tesoro",(T,N,t)=>{[1047,1319,1568,2093,2637].forEach((f,i)=>T(f,t+i*.045,.35,"triangle",.12));T(4186,t+.25,.5,"sine",.05)},"sd:coin-tesoro",3],
+    ["Lluvia de monedas",(T,N,t)=>{for(let i=0;i<8;i++){const f=1800+((i*397)%900);T(f,t+i*.055,.12,"square",.06);T(f*1.5,t+i*.055+.03,.1,"square",.04)}},"sd:coin-lluvia",4],
   ],
   check:[
     ["Clic",(T,N,t)=>{N(t,.018,.5,3500,.8);T(1700,t,.05,"triangle",.18,900)}],
@@ -1082,6 +1196,9 @@ const SFX={
     ["Gota",(T,N,t)=>{T(1500,t,.1,"sine",.28,500)}],
     ["Xilófono",(T,N,t)=>{T(1397,t,.15,"sine",.28);T(2093,t+.08,.22,"sine",.25)}],
     ["Palomita",(T,N,t)=>{N(t,.08,.25,3000,1.2,k=>Math.sin(Math.PI*k));T(1980,t+.06,.18,"sine",.18)}],
+    ["Golpe crítico",(T,N,t)=>{N(t,.03,.5,1800,1);T(220,t,.15,"sawtooth",.12,880);T(1760,t+.08,.3,"triangle",.15)},"sd:check-crit",2],
+    ["Victoria 8-bit",(T,N,t)=>{[523,659,784,1047].forEach((f,i)=>T(f,t+i*.07,.09,"square",.09));T(1047,t+.28,.35,"square",.09)},"sd:check-8bit",3],
+    ["Coro celestial",(T,N,t)=>{[523,659,784,1047].forEach(f=>{T(f,t,.9,"sine",.08);T(f*1.003,t,.9,"sine",.06)})},"sd:check-coro",4],
   ],
   trash:[
     ["Papel",(T,N,t)=>{for(let i=0;i<7;i++)N(t+i*.045+Math.random()*.02,.05,.35+Math.random()*.3,1500+Math.random()*2500,.7);T(140,t+.4,.18,"sine",.35,60);N(t+.4,.08,.25,400,.8)}],
@@ -1097,6 +1214,8 @@ const SFX={
     ["Borrador",(T,N,t)=>{for(let i=0;i<5;i++)N(t+i*.06,.05,.3,4500,2,k=>Math.sin(Math.PI*k))}],
     ["Glitch",(T,N,t)=>{for(let i=0;i<6;i++)T(200+Math.random()*1500,t+i*.035,.03,"square",.08)}],
     ["Burbuja abajo",(T,N,t)=>{T(900,t,.16,"sine",.3,250)}],
+    ["Explosión",(T,N,t)=>{N(t,.5,.6,300,.5);T(120,t,.4,"sine",.5,35)},"sd:trash-boom",2],
+    ["Portal",(T,N,t)=>{T(200,t,.45,"sine",.25,1600);T(300,t,.45,"triangle",.1,2400);N(t+.1,.3,.2,3000,2,k=>Math.sin(Math.PI*k))},"sd:trash-portal",3],
   ],
   pencil:[
     ["Lápiz",(T,N,t)=>{for(let i=0;i<4;i++)N(t+i*.11,.1,.22,5200+i*300,2.5,k=>Math.sin(Math.PI*k))}],
@@ -1112,6 +1231,8 @@ const SFX={
     ["Swish",(T,N,t)=>{N(t,.15,.3,4000,.8,k=>k)}],
     ["Toque",(T,N,t)=>{T(700,t,.12,"triangle",.3)}],
     ["Gotitas",(T,N,t)=>{T(1400,t,.07,"sine",.22,700);T(1700,t+.09,.07,"sine",.2,800)}],
+    ["Magia",(T,N,t)=>{[2093,2637,3136,4186].forEach((f,i)=>T(f,t+i*.04,.25,"sine",.08))},"sd:pencil-magia",1],
+    ["Hechizo",(T,N,t)=>{T(600,t,.3,"triangle",.15,2400);for(let i=0;i<4;i++)T(3000+i*400,t+.1+i*.05,.15,"sine",.05)},"sd:pencil-hechizo",2],
   ],
   toggle:[
     ["Interruptor",(T,N,t)=>{N(t,.012,.45,4200,1);T(2200,t,.025,"sine",.12)}],
@@ -1127,12 +1248,24 @@ const SFX={
     ["Cristal",(T,N,t)=>{T(3136,t,.08,"sine",.1)}],
     ["Pop",(T,N,t)=>{T(500,t,.03,"sine",.3,250)}],
     ["Teclado",(T,N,t)=>{N(t,.012,.45,2400,1.5);T(150,t,.02,"square",.06)}],
+    ["Sci-fi",(T,N,t)=>{T(2400,t,.05,"square",.06,1200)},"sd:toggle-scifi",1],
+    ["Holograma",(T,N,t)=>{T(1800,t,.06,"sine",.15,2600);T(3600,t+.02,.05,"sine",.05)},"sd:toggle-holo",2],
+  ],
+  /* al abrir un cofre o subir de nivel en Mee */
+  win:[
+    ["Fanfarria",(T,N,t)=>{[523,659,784].forEach((f,i)=>T(f,t+i*.1,.14,"square",.08));T(1047,t+.3,.5,"square",.09);T(784,t+.3,.5,"triangle",.08)}],
+    ["Campanas",(T,N,t)=>{[1568,1319,1047,1568].forEach((f,i)=>T(f,t+i*.12,.5,"triangle",.14))}],
+    ["Orquesta",(T,N,t)=>{[262,330,392,523].forEach(f=>T(f,t,.25,"sawtooth",.04));[392,494,587,784].forEach(f=>T(f,t+.25,.9,"sawtooth",.04));T(1568,t+.25,.9,"sine",.06)},"sd:win-orquesta",3],
+    ["Jackpot",(T,N,t)=>{for(let i=0;i<12;i++)T(988+(i%4)*330,t+i*.05,.08,"square",.07);T(2093,t+.62,.6,"square",.08)},"sd:win-jackpot",4],
+    ["Celestial",(T,N,t)=>{[523,784,1047,1319,1568,2093].forEach((f,i)=>{T(f,t+i*.08,1.2,"sine",.07);T(f*2,t+i*.08,.6,"sine",.02)})},"sd:win-celestial",5],
   ],
 };
 /* alarmas de los workflows: archivos sounds/alarm-NN.wav (scripts/gen-alarms.py los genera) */
 const ALARMS=["Clásica","Digital","Campanas","Suave","Marimba","Sirena","Arcade","Despertador","Pulso","Gotas","Ascenso","Cristal"];
 const alarmFile=id=>"sounds/alarm-"+String(id).slice(1)+".wav";
-const sfxPick=name=>{const L=SFX[name]||[],v=(look.sfxv||{})[name];return Number.isInteger(v)&&v>=0&&v<L.length?v:0};
+/* los sonidos con id (3er dato) se desbloquean en los cofres de Mee: si no lo tienes, suena el primero */
+const sfxLocked=(name,i)=>{const x=(SFX[name]||[])[i];return!!(x&&x[2])&&!meeOwns(x[2])};
+const sfxPick=name=>{const L=SFX[name]||[],v=(look.sfxv||{})[name];return Number.isInteger(v)&&v>=0&&v<L.length&&!sfxLocked(name,v)?v:0};
 let actx=null;const sfxLast={};let sfxAny=0;
 function sfx(name,force,variant){
   if(!look.sfx&&!force)return;const now=Date.now();if(!force&&(now-(sfxLast[name]||0)<160||now-sfxAny<90))return;sfxLast[name]=now;sfxAny=now;
@@ -1278,7 +1411,7 @@ function connect(){
         if(ln&&!prefs.name)up.name=ln;if(lp&&!prefs.photo)up.photo=lp;if(lb&&!prefs.birthday)up.birthday=lb;if(Object.keys(up).length)savePrefs(up)}
       if(prefs.photo)lsSet(PHOTO_K,prefs.photo);if(prefs.birthday)lsSet(BDAY_K,prefs.birthday);
       if(NATIVE&&!s.metadata.fromCache&&prefs.nativeNotif!==true)savePrefs({nativeNotif:true});
-      wbAdopt(prefs);agentNotice();nativeSoon();paintAvatarAll();if(ui.view==="dash"||ui.view==="tasks")renderSoon();if(settingsRefresh)settingsRefresh()},()=>{}));
+      wbAdopt(prefs);agentNotice();invSync();nativeSoon();paintAvatarAll();if(ui.view==="dash"||ui.view==="tasks")renderSoon();if(settingsRefresh)settingsRefresh()},()=>{}));
     flush();flushMedia();registerToken();
   });
 }
@@ -1435,7 +1568,7 @@ function renderSettings(main){
     sec.append(card("moon","Tema","Claro, oscuro o el mismo que tu celular.",segPick([["auto","Auto"],["light","Claro"],["dark","Oscuro"]],look.theme||"auto",v=>{look.theme=v;lsSet(LOOK_K,look);applyLook()})));
     sec.append(card("bolt","Neones y sombras","Brillo neón y sombras suaves en botones y tarjetas.",sw_("fx","Neones y sombras")));
     sec.append(card("repeat","Animaciones","Transiciones suaves al cambiar de sección y abrir ventanas.",sw_("anim","Animaciones")));
-    sec.append(card("mic","Efectos de sonido","Elige cómo suena cada cosa: hay "+SFX.coin.length+" opciones para cada una.",sw_("sfx","Efectos de sonido"),
+    sec.append(card("mic","Efectos de sonido","Elige cómo suena cada cosa: hay 13 opciones para cada una y más se desbloquean en los cofres de Mee.",sw_("sfx","Efectos de sonido"),
       el("button",{class:"btn ghost",type:"button",onclick:()=>{Object.keys(SFX).forEach((x,i)=>setTimeout(()=>sfx(x,true),i*650))}},"Oír")));
     const sl=el("div",{class:"sndlist"});
     Object.keys(SFX).forEach(k=>sl.append(el("button",{class:"sndrow",type:"button",onclick:()=>openSoundPicker(k)},el("span",{class:"l",text:SFX_NAMES[k]}),el("b",{text:SFX[k][sfxPick(k)][0]}),ic("down"))));
@@ -1558,8 +1691,11 @@ async function squareThumb(file,size){const url=URL.createObjectURL(file);
     const c=document.createElement("canvas");c.width=c.height=size;const s0=Math.min(img.naturalWidth,img.naturalHeight);
     c.getContext("2d").drawImage(img,(img.naturalWidth-s0)/2,(img.naturalHeight-s0)/2,s0,s0,0,0,size,size);return c.toDataURL("image/jpeg",.82)}
   finally{URL.revokeObjectURL(url)}}
-function paintAvatar(n){const ph=myPhoto(),nm=userName()||(user&&user.displayName)||"";n.replaceChildren(ph?el("img",{src:ph,alt:""}):el("span",{text:(nm.trim()[0]||"·").toUpperCase()}))}
-function paintAvatarAll(){document.querySelectorAll(".avatar").forEach(paintAvatar)}
+function paintAvatar(n){const ph=myPhoto(),nm=userName()||(user&&user.displayName)||"";let E=null;try{E=meeEquip()}catch(e){}
+  const a=E&&E.av&&MEE_IT[E.av];/* avatar y marco de la colección de Mee */
+  n.replaceChildren(a?el("span",{class:"emo",style:"--g:"+rarC(a.r),text:a.v}):ph?el("img",{src:ph,alt:""}):el("span",{text:(nm.trim()[0]||"·").toUpperCase()}));
+  if(E&&E.fr&&!n.classList.contains("frdemo"))n.dataset.fr=E.fr.slice(3);else if(!n.classList.contains("frdemo"))delete n.dataset.fr}
+function paintAvatarAll(){document.querySelectorAll(".avatar:not(.nopaint)").forEach(paintAvatar)}
 /* borrar todo: pide escribir BORRAR */
 function wipeAll(){
   modal((d,close)=>{const inp=el("input",{type:"text",placeholder:"Escribe BORRAR","aria-label":"Confirmación",autocomplete:"off"});
@@ -2421,8 +2557,9 @@ function openSoundPicker(kind){
     else{cur=sfxPick(kind);opts=SFX[kind].map((x,i)=>[i,x[0]])}
     const paint=()=>list.querySelectorAll(".sopt").forEach(b=>{const on=String(b.dataset.v)===String(cur);b.setAttribute("aria-selected",String(on));b.classList.toggle("on",on)});
     opts.forEach(([v,n],k)=>list.append(el("button",{class:"sopt",type:"button",role:"option","data-v":String(v),onclick:()=>{
+      if(!isA&&sfxLocked(kind,v)){sfx(kind,true,v);const x=SFX[kind][v];toast("Así suena. Se desbloquea en los cofres de Mee ("+rarN(x[3]||1)+")");return}
       cur=v;if(isA){setAlarm(v);previewAlarm(v)}else{look.sfxv=Object.assign({},look.sfxv,{[kind]:v});lsSet(LOOK_K,look);sfx(kind,true,v)}paint()}},
-      el("span",{class:"num",text:String(k+1)}),el("span",{class:"n",text:n}),ic("play"))));
+      el("span",{class:"num",text:String(k+1)}),el("span",{class:"n",text:n}),!isA&&SFX[kind][v][2]?el("small",{class:"srar",style:"color:"+rarC(SFX[kind][v][3]||1),text:rarN(SFX[kind][v][3]||1)}):null,ic(!isA&&sfxLocked(kind,v)?"lock":"play"))));
     paint();
     const more=isA&&NATIVE?el("button",{class:"btn ghost",type:"button",style:"width:100%",onclick:()=>{close();nCall("pickAlarmSound")}},ic("music"),"Elegir otro sonido de mi celular…"):null;
     d.append(el("div",{class:"mbody"},el("h3",{text:isA?"Sonido de la alarma":SFX_NAMES[kind]}),
@@ -3364,11 +3501,31 @@ function meeLogWb(stn){const k=key(today()),all=wbLogAll();all[k]=(all[k]||0)+1;
   const keep={};Object.keys(all).sort().slice(-90).forEach(x=>keep[x]=all[x]);lsSet(WBLOG_K,keep);if(fs&&user)savePrefs({wbLog:keep});meeCache=null;meeSoon()}
 var meeCache=null,meeT=0;
 function meeSoon(){clearTimeout(meeT);meeT=setTimeout(meeCheck,450)}
+/* ---------- MEE 2: esfuerzo, calificación del día, misiones por rareza, cofres con ruleta y colección ----------
+   Mecánicas de juegos que enganchan, puestas a trabajar para ti:
+   · "Esfuerzo" = solo lo que hiciste (sin bonos, críticos ni multiplicador) y pide variedad de áreas.
+     La calificación del día sale del esfuerzo: 2 tareas y 3 hábitos ya NO son un día legendario.
+   · Cofres por rareza (como las cajas de CS): recompensa variable con ruleta, "casi me sale" y garantía legendaria.
+   · Cofre del día que sube de rareza mientras más haces: si lo abres temprano se queda como está (tú decides).
+   · Colección incompleta y tienda con fragmentos: siempre hay algo que te falta y algo por qué ahorrar.
+   Lo que sale de los cofres se guarda en prefs.meeInv (y en este aparato). Solo se agregan cosas, nunca se borra nada. */
+var MEE_V2="2026-12-16",MEE_MIN2=50,INV_K="tablero.meeinv",invC=null;
+var RAR=[["Normal","#9aa3b2"],["Raro","#3b82f6"],["Especial","#8b5cf6"],["Épico","#ec4899"],["Legendario","#f59e0b"],["Mítico","#ef4444"]];
+const rarN=r=>RAR[r][0],rarC=r=>RAR[r][1];
+/* calificación del día: [nombre, esfuerzo mínimo, áreas distintas mínimas] */
+const GRADES=[["Día flojo",0,0],["Racha asegurada",50,1],["Buen día",120,2],["Gran día",200,3],["Día épico",300,3],["Día legendario",420,4],["Día mítico",600,5]];
+function meeGrade(ef,nc){let g=0;for(let i=1;i<GRADES.length;i++)if(ef>=GRADES[i][1]&&nc>=GRADES[i][2])g=i;return g}
+const MEE_AREAS=[["tasks","Tareas","check"],["steps","Proyectos","rocket"],["habits","Hábitos","repeat"],["journal","Diario","book"],["money","Dinero","cash"],["wb","Foco","timer"]];
+const areaOn=(S,a)=>a==="journal"||a==="money"?!!S[a]:(S[a]||0)>0;
+const meeCats=S=>MEE_AREAS.filter(a=>areaOn(S,a[0])).length;
+const okDay=(k,d)=>!!d&&(k<MEE_V2?d.xp>=MEE_MIN:d.ef>=MEE_MIN2);
 /* ---------- el motor ---------- */
 function meeCompute(){if(meeCache)return meeCache;
   const D={},tk=key(today());
-  const day=k=>D[k]||(D[k]={k,ev:[],xp:0,S:{tasks:0,onTime:0,bosses:0,steps:0,habits:0,blocks:0,perfect:false,journal:false,week:false,money:false,income:false,ideas:0,wb:0,early:false,late:false}});
-  const add=(k,xp,why,icon,id,crit)=>{if(!k||k>tk)return;const d=day(k);const c=crit!==false&&id&&mhash(id+"·crit")<.12;const v=c?xp*2:xp;d.ev.push({xp:v,why,icon,crit:c});d.xp+=v};
+  const day=k=>D[k]||(D[k]={k,ev:[],xp:0,ef:0,S:{tasks:0,onTime:0,bosses:0,steps:0,habits:0,blocks:0,perfect:false,journal:false,week:false,money:false,income:false,ideas:0,wb:0,early:false,late:false}});
+  /* xp = lo que ganas (con críticos) · ef = esfuerzo real (sin críticos ni bonos) */
+  const add=(k,xp,why,icon,id,crit)=>{if(!k||k>tk)return;const d=day(k);const c=crit!==false&&id&&mhash(id+"·crit")<.12;const v=c?xp*2:xp;d.ev.push({xp:v,why,icon,crit:c});d.xp+=v;d.ef+=xp};
+  const bonus=(d,xp,why,icon,crit)=>{d.xp+=xp;d.ev.push({xp,why,icon,crit:!!crit,bonus:true})};
   for(const it of Object.values(state.items)){
     if(it.kind==="task"&&it.done&&it.doneAt){const k=meeDay(it.doneAt),d=day(k),S=d.S;S.tasks++;let xp=10,why="Tarea: "+it.text;
       if(prioOf(it)===1)xp+=5;
@@ -3389,102 +3546,302 @@ function meeCompute(){if(meeCache)return meeCache;
   for(const k in md){const S=day(k).S;S.money=true;add(k,5,"Registraste tu dinero","cash",null,false);
     const inc=md[k].filter(m=>m.type==="in"&&m.cat!=="Ajuste").reduce((a,m)=>a+m.amount,0);if(inc>0){S.income=true;add(k,15,"Ganaste dinero: "+money(inc),"money",k+"inc")}}
   const wl=wbLogAll();for(const k in wl){const n=Number(wl[k])||0;if(!n)continue;day(k).S.wb=n;add(k,10*n,n+" estaci"+(n>1?"ones":"ón")+" de foco","timer",null,false)}
-  // misiones del día y cofre (desde que existe Mee)
-  for(const k in D){if(k<MEE_START)continue;const d=D[k],q=meeQuests(k,d);d.quests=q;const ok=q.filter(x=>x.done).length;
-    q.forEach(x=>{if(x.done){d.xp+=30;d.ev.push({xp:30,why:"Misión: "+x.t,icon:"target"})}});
-    if(ok===q.length&&q.length){d.chest=20+Math.round(mhash(k+"·cofre")*60);d.xp+=d.chest;d.ev.push({xp:d.chest,why:"Cofre del día","icon":"gift",crit:d.chest>=65})}}
-  if(!D[tk])day(tk);if(!D[tk].quests)D[tk].quests=meeQuests(tk,D[tk]);
+  if(!D[tk])day(tk);
+  // calificación de cada día (esfuerzo + áreas)
+  for(const k in D){const d=D[k];d.nc=meeCats(d.S);d.g=meeGrade(d.ef,d.nc)}
+  // misiones del día (desde Mee 2): fácil → cofre Normal, media → Raro, difícil → Especial (a veces Épico)
+  for(const k in D){if(k<MEE_V2)continue;const d=D[k],q=meeQuests(k,d);d.quests=q;let ok=0;
+    q.forEach(x=>{if(x.done){ok++;bonus(d,x.xp,"Misión "+rarN(x.r).toLowerCase()+": "+x.t,"target")}});
+    if(ok===q.length&&q.length){d.allQ=true;bonus(d,40,"Combo: las 3 misiones","gift",true)}}
+  // misiones de la semana
+  const wq=[];
+  for(let mon=monday(parse(MEE_V2));key(mon)<=tk;mon=addDays(mon,7)){const mk=key(mon),Q=meeWeekQuests(mk),acc={tasks:0,steps:0,wb:0,jd:0,md:0,pf:0,ef:0,okd:0,gd:0,ld:0};
+    for(let i=0;i<7;i++){const k=key(addDays(mon,i));if(k>tk)break;const d=D[k];if(!d)continue;const S=d.S;
+      acc.tasks+=S.tasks;acc.steps+=S.steps;acc.wb+=S.wb;if(S.journal)acc.jd++;if(S.money)acc.md++;if(S.perfect)acc.pf++;acc.ef+=d.ef;if(okDay(k,d))acc.okd++;if(d.g>=3)acc.gd++;if(d.g>=5)acc.ld++;
+      for(const x of Q)if(!x.done&&acc[x.s]>=x.of){x.done=true;x.on=k;bonus(d,x.xp,"Misión semanal: "+x.t,"trophy",true)}}
+    Q.forEach(x=>{x.n=Math.min(acc[x.s],x.of);x.mon=mk});wq.push(...Q)}
   // racha con escudos y multiplicador
-  const keys=Object.keys(D).sort(),first=keys[0]||tk;let st=0,best=0,shields=0,total=0,run7=0,bossN=0,stepsN=0,tasksN=0,jN=0,mN=0,wbN=0,perfectQ=0,big=0,early=false,late=false;
+  const keys=Object.keys(D).sort(),first=keys[0]||tk;let st=0,best=0,shields=0,total=0,run7=0,bossN=0,stepsN=0,tasksN=0,jN=0,mN=0,wbN=0,perfectQ=0,big=0,early=false,late=false,gradeMax=0,legN=0;
   for(let d0=parse(first);key(d0)<=tk;d0=addDays(d0,1)){const k=key(d0),d=D[k],base=d?d.xp:0,mult=1+Math.min(st,25)*.02;
-    if(d){d.mult=mult;d.total=Math.round(base*mult);total+=d.total;const S=d.S;bossN+=S.bosses;stepsN+=S.steps;tasksN+=S.tasks;if(S.journal)jN++;if(S.money)mN++;wbN+=S.wb;if(d.chest)perfectQ++;if(base>=300)big++;if(S.early)early=true;if(S.late)late=true}
-    if(base>=MEE_MIN){st++;run7++;if(run7>=7){run7=0;shields=Math.min(2,shields+1)}}
+    if(d){d.mult=mult;d.total=Math.round(base*mult);total+=d.total;const S=d.S;bossN+=S.bosses;stepsN+=S.steps;tasksN+=S.tasks;if(S.journal)jN++;if(S.money)mN++;wbN+=S.wb;if(d.allQ)perfectQ++;if(base>=300)big++;if(S.early)early=true;if(S.late)late=true;
+      if(k>=MEE_V2){gradeMax=Math.max(gradeMax,d.g);if(d.g>=5)legN++}}
+    if(okDay(k,d)){st++;run7++;if(run7>=7){run7=0;shields=Math.min(2,shields+1)}}
     else if(k!==tk){if(st>0&&shields>0){shields--;if(d)d.shield=true}else{st=0;run7=0}}
     best=Math.max(best,st)}
+  const I=meeInv(),own=meeOwned(I);total+=meeInvXp(I);
   const T=D[tk],lv=meeLevel(total);
-  const atRisk=T.xp<MEE_MIN,streakShown=st;
+  const atRisk=!okDay(tk,T),streakShown=st;
   // semana actual vs la anterior (hasta el mismo día)
   const mon=monday(today()),wd=diffDays(today(),mon);let wNow=0,wPrev=0;
   for(let i=0;i<=wd;i++){const a=D[key(addDays(mon,i))],b=D[key(addDays(mon,i-7))];wNow+=a?a.total:0;wPrev+=b?b.total:0}
+  const opened=Object.keys(I.o).length;
   const badges=[["Primera sangre","Tu primera tarea completada","check",tasksN>=1],["Productivo","50 tareas completadas","check",tasksN>=50],["Imparable","250 tareas completadas","bolt",tasksN>=250],["Leyenda de tareas","1000 tareas","crown",tasksN>=1000],
     ["Encendido","Racha de 3 días","flame",best>=3],["Semana de fuego","Racha de 7 días","flame",best>=7],["Mes en llamas","Racha de 30 días","flame",best>=30],["Centenario","Racha de 100 días","crown",best>=100],
     ["Nivel 5","Llega a nivel 5","star",lv.l>=5],["Nivel 10","Llega a nivel 10","star",lv.l>=10],["Nivel 25","Llega a nivel 25","trophy",lv.l>=25],["Nivel 50","Llega a nivel 50","crown",lv.l>=50],
     ["Cazajefes","Derrota 10 tareas vencidas","bolt",bossN>=10],["Constructor","25 pasos de proyecto","rocket",stepsN>=25],["Escritor","30 notas de diario","book",jN>=30],["Contador","30 días con dinero registrado","cash",mN>=30],
-    ["Enfocado","25 estaciones de foco","timer",wbN>=25],["Madrugador","Una tarea antes de las 7 am","sun",early],["Búho","Una tarea después de las 11 pm","moon",late],["Día perfecto","Las 3 misiones de un día","gift",perfectQ>=1],["Centurión","300 XP en un solo día","trophy",big>=1]];
-  meeCache={D,T,tk,total,lv,streak:streakShown,best,shields,mult:1+Math.min(st-(T.xp>=MEE_MIN?1:0),25)*.02,atRisk,wNow,wPrev,badges,bossN};
+    ["Enfocado","25 estaciones de foco","timer",wbN>=25],["Madrugador","Una tarea antes de las 7 am","sun",early],["Búho","Una tarea después de las 11 pm","moon",late],["Día perfecto","Las 3 misiones de un día","gift",perfectQ>=1],["Centurión","300 XP en un solo día","trophy",big>=1],
+    ["Gran día","Tu primer Gran día","star",gradeMax>=3],["Épico","Tu primer Día épico","trophy",gradeMax>=4],["Legendario","Tu primer Día legendario","crown",gradeMax>=5],["Mítico","Un Día mítico","crown",gradeMax>=6],["Cinco leyendas","5 días legendarios","crown",legN>=5],
+    ["Abrecofres","Abre 25 cofres","gift",opened>=25],["Coleccionista","Junta 20 objetos","star",own.size>=20],["Completista","Junta toda la colección","crown",own.size>=MEE_ITEMS.length]];
+  meeCache={D,T,tk,total,lv,streak:streakShown,best,shields,mult:1+Math.min(st-(okDay(tk,T)?1:0),25)*.02,atRisk,wNow,wPrev,badges,bossN,wq,inv:I,own};
+  meeCache.chests=meeChests(meeCache);
   return meeCache}
-/* misiones: 3 al día, elegidas con la fecha como semilla, solo de cosas que sí usas */
-function meeQuests(k,d){const S=d.S,hs=habitList(),dd=parse(k),hasTime=hs.some(isTime),hasSched=hs.some(h=>sched(h,dd));
-  const P=[["t3","Completa 3 tareas",S.tasks,3],["t5","Completa 5 tareas",S.tasks,5],["st","Avanza un siguiente paso",S.steps,1,projList().some(p=>p.next)||S.steps>0],
-    ["hb","Suma 4 bloques de 15 min en hábitos",S.blocks,4,hasTime],["hp","Cumple todos tus hábitos de hoy",S.perfect?1:0,1,hasSched],["hx","Marca 3 hábitos",S.habits,3,hs.length>=3],
-    ["jr","Escribe tu diario",S.journal?1:0,1],["mn","Registra tu dinero del día",S.money?1:0,1],["wb","Termina 2 estaciones de foco",S.wb,2],["id","Anota una idea",S.ideas,1],
-    ["bs","Derrota un jefe (tarea vencida)",S.bosses,1,S.bosses>0||overdueList().length>0],["ot","Completa 2 tareas a tiempo",S.onTime,2]].filter(x=>x[4]!==false);
-  const pick=P.map(x=>[mhash(k+"·q·"+x[0]),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const out=[];
-  for(const x of pick){if(out.length>=3)break;if(x[0]==="t5"&&out.some(y=>y.id==="t3"))continue;if(x[0]==="t3"&&out.some(y=>y.id==="t5"))continue;out.push({id:x[0],t:x[1],n:Math.min(x[2],x[3]),of:x[3],done:x[2]>=x[3]})}
-  return out}
+/* misiones: 3 al día (fácil, media y difícil), elegidas con la fecha como semilla, solo de cosas que sí usas */
+function meeQuests(k,d){const S=d.S,hs=habitList(),dd=parse(k),hasTime=hs.some(isTime),hasSched=hs.some(h=>sched(h,dd)),nc=meeCats(S),
+    hasNext=projList().some(p=>p.next)||S.steps>0,boss=S.bosses>0||overdueList().length>0,G=GRADES[3][1];
+  const P=[[["t2","Completa 2 tareas",S.tasks,2],["h2","Marca 2 hábitos",S.habits,2,hs.length>=2],["jr","Escribe tu diario",S.journal?1:0,1],["mn","Registra tu dinero del día",S.money?1:0,1],
+      ["w1","Termina 1 estación de foco",S.wb,1],["b2","Suma 30 min en hábitos de tiempo",S.blocks,2,hasTime],["id","Anota una idea",S.ideas,1]],
+    [["t4","Completa 4 tareas",S.tasks,4],["st","Avanza un siguiente paso",S.steps,1,hasNext],["b4","Suma 1 hora en hábitos de tiempo",S.blocks,4,hasTime],["w2","Termina 2 estaciones de foco",S.wb,2],
+      ["ot","Completa 2 tareas a tiempo",S.onTime,2],["bs","Derrota un jefe (tarea vencida)",S.bosses,1,boss],["a3","Suma en 3 áreas distintas",nc,3]],
+    [["t7","Completa 7 tareas",S.tasks,7],["s2","Avanza 2 pasos de proyecto",S.steps,2,hasNext],["hp","Cumple todos tus hábitos de hoy",S.perfect?1:0,1,hasSched],["b8","Suma 2 horas en hábitos de tiempo",S.blocks,8,hasTime],
+      ["w4","Termina 4 estaciones de foco",S.wb,4],["gd","Junta "+G+" de esfuerzo hoy",d.ef,G],["a5","Suma en 5 áreas distintas",nc,5]]];
+  return P.map((L,tier)=>{const x=L.filter(y=>y[4]!==false).map(y=>[mhash(k+"·q"+tier+"·"+y[0]),y]).sort((a,b)=>a[0]-b[0])[0][1];
+    const r=tier<2?tier:(mhash(k+"·dorada")<.12?3:2);
+    return{id:x[0],t:x[1],n:Math.min(x[2],x[3]),of:x[3],done:x[2]>=x[3],r,tier,xp:[20,35,60,90][r]}})}
+/* misiones de la semana: 3 (cofre Especial, Épico y Legendario), iguales toda la semana */
+function meeWeekQuests(mk){const hasP=projList().some(p=>p.next);
+  const P=[[["wt20","Completa 20 tareas","tasks",20],["wr5","5 días con racha asegurada","okd",5],["wj4","Escribe tu diario 4 días","jd",4],["ww6","Termina 6 estaciones de foco","wb",6],["wm5","Registra tu dinero 5 días","md",5],["ws3","Avanza 3 pasos de proyecto","steps",3,hasP]],
+    [["wt35","Completa 35 tareas","tasks",35],["wg3","Logra 3 Gran días (o mejores)","gd",3],["ws6","Avanza 6 pasos de proyecto","steps",6,hasP],["ww12","Termina 12 estaciones de foco","wb",12],["wp4","Hábitos perfectos 4 días","pf",4],["we1","Junta 1,200 de esfuerzo","ef",1200]],
+    [["wr7","Racha asegurada los 7 días","okd",7],["wl1","Logra un Día legendario","ld",1],["we2","Junta 2,000 de esfuerzo","ef",2000],["wg5","Logra 5 Gran días (o mejores)","gd",5]]];
+  return P.map((L,tier)=>{const x=L.filter(y=>y[4]!==false).map(y=>[mhash(mk+"·wq"+tier+"·"+y[0]),y]).sort((a,b)=>a[0]-b[0])[0][1];
+    return{id:x[0],t:x[1],s:x[2],of:x[3],n:0,done:false,r:tier+2,tier,xp:[100,200,350][tier]}})}
+/* todos los cofres que te has ganado (se calculan con tus datos; los abiertos quedan en meeInv.o) */
+function meeChests(M){const L=[],I=M.inv,add=(id,r,why,k,extra)=>L.push(Object.assign({id,r,why,k},extra||{}));
+  add("w:1",3,"Regalo de bienvenida al nuevo Mee",MEE_V2);
+  for(const k of Object.keys(M.D).sort()){if(k<MEE_V2)continue;const d=M.D[k];
+    (d.quests||[]).forEach(q=>{if(q.done)add("q:"+k+":"+q.tier,q.r,"Misión: "+q.t,k)});
+    if(d.g>=1){const o=I.o["d:"+k];add("d:"+k,o?o.c:d.g-1,(k===M.tk?"Cofre del día · ":"Cofre del "+parse(k).getDate()+" "+MES[parse(k).getMonth()]+" · ")+GRADES[d.g][0],k,{day:true,live:k===M.tk})}}
+  M.wq.forEach(q=>{if(q.done)add("wq:"+q.mon+":"+q.tier,q.r,"Misión semanal: "+q.t,q.on)});
+  for(let l=2;l<=M.lv.l;l++)add("lv:"+l,l%10===0?4:l%5===0?3:1,"Subiste a nivel "+l);
+  [[3,1],[7,2],[14,3],[30,4],[60,4],[100,5]].forEach(([n,r])=>{if(M.best>=n)add("rs:"+n,r,"Racha de "+n+" días")});
+  M.badges.forEach(b=>{if(b[3])add("bd:"+b[0],2,"Medalla: "+b[0])});
+  Object.keys(I.bc).sort().forEach(ts=>add("buy:"+ts,I.bc[ts].r,"Comprado en la tienda"));
+  return L}
+const meePending=M=>M.chests.filter(c=>!M.inv.o[c.id]);
+
+/* ---------- la colección: avatares, marcos, títulos y sonidos ---------- */
+var MEE_ITEMS=[
+  ["av:gato","av",0,"Gato","🐱"],["av:perro","av",0,"Perro","🐶"],["av:rana","av",0,"Rana","🐸"],["av:panda","av",0,"Panda","🐼"],["av:buho","av",0,"Búho","🦉"],["av:tortuga","av",0,"Tortuga","🐢"],
+  ["av:zorro","av",1,"Zorro","🦊"],["av:lobo","av",1,"Lobo","🐺"],["av:leon","av",1,"León","🦁"],["av:pulpo","av",1,"Pulpo","🐙"],["av:cafe","av",1,"Cafecito","☕"],
+  ["av:robot","av",2,"Robot","🤖"],["av:alien","av",2,"Invasor","👾"],["av:ninja","av",2,"Ninja","🥷"],["av:astro","av",2,"Astronauta","🧑‍🚀"],["av:tiburon","av",2,"Tiburón","🦈"],
+  ["av:mago","av",3,"Mago","🧙"],["av:aguila","av",3,"Águila","🦅"],["av:unicornio","av",3,"Unicornio","🦄"],["av:cohete","av",3,"Startup","🚀"],
+  ["av:dragon","av",4,"Dragón","🐉"],["av:rey","av",4,"Rey","👑"],["av:ceo","av",4,"CEO","💼"],
+  ["av:galaxia","av",5,"Galaxia","🌌"],["av:diamante","av",5,"Diamante","💎"],
+  ["fr:plata","fr",0,"Plata"],["fr:menta","fr",0,"Menta"],["fr:madera","fr",0,"Madera"],
+  ["fr:oceano","fr",1,"Océano"],["fr:atardecer","fr",1,"Atardecer"],["fr:neon","fr",1,"Neón"],
+  ["fr:circuito","fr",2,"Circuito"],["fr:doble","fr",2,"Doble anillo"],["fr:uva","fr",2,"Púrpura"],
+  ["fr:fuego","fr",3,"Fuego"],["fr:hielo","fr",3,"Hielo"],["fr:rayo","fr",3,"Rayo"],
+  ["fr:oro","fr",4,"Oro"],["fr:arcoiris","fr",4,"Arcoíris"],
+  ["fr:cosmos","fr",5,"Cosmos"],["fr:aura","fr",5,"Aura divina"],
+  ["ti:marcha","ti",0,"En marcha"],["ti:constante","ti",0,"Constante"],["ti:curioso","ti",0,"Curioso"],
+  ["ti:cazador","ti",1,"Cazador de tareas"],["ti:mente","ti",1,"Mente clara"],["ti:emprendedor","ti",1,"Emprendedor"],
+  ["ti:fundador","ti",2,"Fundador"],["ti:estratega","ti",2,"Estratega"],["ti:imparable","ti",2,"Imparable"],
+  ["ti:ceo","ti",3,"CEO en proceso"],["ti:foco","ti",3,"Maestro del foco"],["ti:bestia","ti",3,"Bestia productiva"],
+  ["ti:unicornio","ti",4,"Unicornio"],["ti:leyenda","ti",4,"Leyenda viva"],
+  ["ti:visionario","ti",5,"Visionario"],["ti:inmortal","ti",5,"Inmortal"]
+].map(x=>({id:x[0],t:x[1],r:x[2],n:x[3],v:x[4]}));
+/* los sonidos desbloqueables están en SFX (3er dato = id, 4º = rareza) */
+Object.keys(SFX).forEach(cat=>SFX[cat].forEach((x,i)=>{if(x[2])MEE_ITEMS.push({id:x[2],t:"sd",r:x[3]||1,n:x[0],cat,i})}));
+var MEE_IT={};MEE_ITEMS.forEach(x=>MEE_IT[x.id]=x);
+const MEE_TYPES={av:"Avatar",fr:"Marco",ti:"Título",sd:"Sonido"};
+const FRAG=[8,15,30,60,120,250],PRICE=[40,80,160,320,700,1500],XPR=[20,40,80,150,300,600],FGR=[10,20,40,80,160,320],PITY=30;
+/* probabilidad (%) de la rareza del premio según la rareza del cofre */
+const ODDS=[[60,28,9,2.4,.5,.1],[25,45,20,7.5,2,.5],[0,35,40,18,6,1],[0,0,38,44,15,3],[0,0,0,45,45,10],[0,0,0,0,65,35]];
+const RES_P=[.4,.3,.2,.15,.1,.05];
+/* inventario: o = cofres abiertos {id:{r:objeto|null, ir:rareza del premio, x:XP, f:fragmentos, c:rareza del cofre, at}},
+   b = compras {objeto:{p,at}}, bc = cofres comprados {ts:{r,p}}, eq = lo que traes puesto {av, fr, ti, at} */
+function invRaw(x){x=x&&typeof x==="object"?x:{};const m=v=>v&&typeof v==="object"?v:{};return{o:m(x.o),b:m(x.b),bc:m(x.bc),eq:m(x.eq)}}
+function meeInv(){if(invC)return invC;const a=invRaw(lsGet(INV_K,null)),b=invRaw(prefs&&prefs.meeInv);
+  invC={o:Object.assign({},b.o,a.o),b:Object.assign({},b.b,a.b),bc:Object.assign({},b.bc,a.bc),eq:(b.eq.at||0)>(a.eq.at||0)?b.eq:a.eq};return invC}
+function invSave(I){invC=null;meeCache=null;lsSet(INV_K,I);savePrefs({meeInv:I})}
+/* si este aparato tiene cofres abiertos que tu cuenta aún no, súbelos */
+function invSync(){invC=null;meeCache=null;if(!fs||!user)return;const a=invRaw(lsGet(INV_K,null)),b=invRaw(prefs.meeInv);
+  const miss=["o","b","bc"].some(s=>Object.keys(a[s]).some(k=>!b[s][k]))||(a.eq.at||0)>(b.eq.at||0);if(miss)invSave(meeInv())}
+function meeOwned(I){I=I||meeInv();const s=new Set();for(const k in I.o){const r=I.o[k].r;if(r&&MEE_IT[r])s.add(r)}for(const k in I.b)if(MEE_IT[k])s.add(k);return s}
+function meeOwns(id){try{return meeOwned().has(id)}catch(e){return false}}
+const meeInvXp=I=>Object.values(I.o).reduce((a,o)=>a+(Number(o.x)||0),0);
+function meeFrags(I){I=I||meeInv();let f=0;for(const k in I.o)f+=Number(I.o[k].f)||0;for(const k in I.b)f-=Number(I.b[k].p)||0;for(const k in I.bc)f-=Number(I.bc[k].p)||0;return Math.max(0,f)}
+function meePity(I){I=I||meeInv();const L=Object.values(I.o).sort((a,b)=>(a.at||0)-(b.at||0));let n=0;for(const o of L){if(o.r&&(o.ir||0)>=4)n=0;else n++}return Math.max(1,PITY-n)}
+function meeEquip(){const I=meeInv(),e=I.eq||{},own=meeOwned(I),ok=id=>id&&MEE_IT[id]&&own.has(id)?id:null;return{av:ok(e.av),fr:ok(e.fr),ti:ok(e.ti)}}
+function meeSetEquip(slot,id){const I=meeInv(),eq=Object.assign({},I.eq,{[slot]:id,at:Date.now()});invSave(Object.assign({},I,{eq}));paintAvatarAll();paintLvl();if(ui.view==="mee")forceRender()}
+/* la tirada: rareza por probabilidades (con garantía legendaria), luego objeto o recurso; repetido = fragmentos */
+function rollRar(r,rnd){const w=ODDS[r],sum=w.reduce((a,b)=>a+b,0);let x=rnd()*sum;for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1}
+function meeRoll(c){const I=meeInv(),own=meeOwned(I),pity=meePity(I)<=1;let ir=rollRar(c.r,Math.random);if(pity&&ir<4)ir=4;
+  const pool=MEE_ITEMS.filter(x=>x.r===ir);let res;
+  if(!pity&&(Math.random()<RES_P[c.r]||!pool.length))res=Math.random()<.5?{k:"xp",ir,x:XPR[ir]}:{k:"fg",ir,f:FGR[ir]};
+  else{const W=pool.map(x=>own.has(x.id)?1:3),sum=W.reduce((a,b)=>a+b,0);let z=Math.random()*sum,it=pool[0];for(let i=0;i<pool.length;i++){z-=W[i];if(z<0){it=pool[i];break}}
+    res={k:"it",ir,it,dup:own.has(it.id),f:own.has(it.id)?FRAG[ir]:0}}
+  const o={r:res.k==="it"?res.it.id:null,ir,x:res.x||0,f:res.f||0,c:c.r,at:Date.now()};if(res.dup)o.dup=1;
+  I.o=Object.assign({},I.o,{[c.id]:o});invSave(I);return res}
+function meeFake(r){const ir=rollRar(r,Math.random),pool=MEE_ITEMS.filter(x=>x.r===ir);
+  if(!pool.length||Math.random()<.25)return Math.random()<.5?{k:"xp",ir,x:XPR[ir]}:{k:"fg",ir,f:FGR[ir]};return{k:"it",ir,it:pool[Math.floor(Math.random()*pool.length)]}}
+/* ---------- piezas visuales ---------- */
+function meeFace(it,big){if(it.t==="av")return el("span",{class:"emo",style:"--g:"+rarC(it.r),text:it.v});
+  if(it.t==="fr")return el("span",{class:"avatar frdemo"+(big?" big":""),"data-fr":it.id.slice(3)},el("span",{class:"emo",style:"--g:var(--accent)",text:"🙂"}));
+  if(it.t==="ti")return el("span",{class:"lt-ti",text:"“"+it.n+"”"});
+  return el("span",{class:"lt-ic"},ic("music"))}
+function meeTile(rw,cls){const r=rw.ir,t=el("div",{class:"ltile "+(cls||""),style:"--rc:"+rarC(r)});
+  if(rw.k==="it")t.append(el("span",{class:"lt-f"},meeFace(rw.it)),el("small",{text:rw.it.n}));
+  else if(rw.k==="xp")t.append(el("span",{class:"lt-f"},el("span",{class:"lt-ic"},ic("bolt"))),el("small",{text:"+"+rw.x+" XP"}));
+  else t.append(el("span",{class:"lt-f"},el("span",{class:"lt-ic",text:"💠"})),el("small",{text:"+"+rw.f+" fragmentos"}));
+  return t}
+function chestIcon(r,cls){return el("span",{class:"chesti r"+r+(cls?" "+cls:""),style:"--rc:"+rarC(r)},ic("gift"))}
+let mctx=null;
+function tick(f,v){if(!look.sfx)return;try{if(!mctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;mctx=new A()}if(mctx.state==="suspended")mctx.resume();
+  const t=mctx.currentTime,o=mctx.createOscillator(),g=mctx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(mctx.destination);o.start(t);o.stop(t+.06)}catch(e){}}
+function confettiIn(d,n){const conf=el("div",{class:"confetti"});for(let i=0;i<(n||36);i++)conf.append(el("i",{style:"--x:"+Math.round(Math.random()*100)+"%;--d:"+(Math.random()*.8).toFixed(2)+"s;--c:"+ACCENTS[i%ACCENTS.length]}));d.append(conf);setTimeout(()=>conf.remove(),4000)}
+/* ---------- abrir un cofre: la ruleta ---------- */
+function meeOpenChest(c){
+  modal((d,close)=>{d.classList.add("chestm");const body=el("div",{class:"mbody"});d.append(body);let spinning=false;
+    d.addEventListener("close",()=>{if(ui.view==="mee"||ui.view==="dash")forceRender();meeSoon()});
+    const next=()=>{const M=meeCompute(),p=meePending(M);return p.find(x=>!x.live)||p[0]||null};
+    const intro=()=>{const M=meeCompute(),T=M.D[c.k];
+      const od=el("div",{class:"odds"},...ODDS[c.r].map((p,i)=>p?el("span",{style:"--rc:"+rarC(i)},el("i"),rarN(i)+" "+(p<1?p.toFixed(1):Math.round(p))+"%"):null));
+      let warn=null;
+      if(c.live&&T&&T.g<GRADES.length-1){const g2=T.g+1,G=GRADES[g2],fe=Math.max(0,G[1]-T.ef),fa=Math.max(0,G[2]-T.nc);
+        warn=el("p",{class:"cwarn"},ic("alert"),el("span",{text:"Si lo abres ahora se queda "+rarN(c.r)+". Si sigues, sube a "+rarN(Math.min(5,c.r+1))+" con "+G[0]+": te faltan "+(fe?fe+" de esfuerzo":"")+(fe&&fa?" y ":"")+(fa?fa+" área"+(fa>1?"s":"")+" más":"")+"."}))}
+      body.replaceChildren(el("div",{class:"chesthero"},chestIcon(c.r,"big")),el("small",{class:"crar",style:"color:"+rarC(c.r),text:"COFRE "+rarN(c.r).toUpperCase()}),el("h3",{text:c.why}),od,
+        el("p",{class:"note",text:"Legendario garantizado en "+meePity()+" cofre"+(meePity()>1?"s":"")+" · repetidos se vuelven fragmentos 💠"}),warn,
+        el("div",{class:"mfoot"},c.live?el("button",{class:"btn ghost",type:"button",onclick:close},"Esperar"):null,el("button",{class:"btn big",type:"button",onclick:spin},"Abrir cofre")))};
+    const spin=()=>{if(spinning)return;if(meeInv().o[c.id]){toast("Ese cofre ya se abrió");close();return}spinning=true;const fresh=meeCompute().chests.find(x=>x.id===c.id);if(fresh)c=fresh;const res=meeRoll(c);
+      const N=56,win=48,tiles=[];for(let i=0;i<N;i++)tiles.push(i===win?res:meeFake(c.r));
+      // "casi": a veces algo mejor queda justo al lado
+      if(Math.random()<.5){const up=Math.min(5,res.ir+1+(Math.random()<.3?1:0)),pool=MEE_ITEMS.filter(x=>x.r===up);if(pool.length)tiles[win+(Math.random()<.6?1:-1)]={k:"it",ir:up,it:pool[Math.floor(Math.random()*pool.length)]}}
+      const strip=el("div",{class:"lstrip"},...tiles.map((t,i)=>meeTile(t,i===win?"w":""))),view=el("div",{class:"lview"},strip,el("i",{class:"lmark"}));
+      body.replaceChildren(el("small",{class:"crar",style:"color:"+rarC(c.r),text:"COFRE "+rarN(c.r).toUpperCase()}),view,el("p",{class:"note lnote",text:"Girando…"}));
+      requestAnimationFrame(()=>{const tw=strip.children[1].offsetLeft-strip.children[0].offsetLeft||104,vw=view.clientWidth,tileW=strip.children[0].offsetWidth||96;
+        const target=win*tw+tileW/2-vw/2+(Math.random()-.5)*tileW*.7,dur=look.anim?6200:1600,t0=performance.now();let last=-1;
+        const ease=p=>1-Math.pow(1-p,4);
+        const step=now=>{const p=Math.min(1,(now-t0)/dur),x=target*ease(p);strip.style.transform="translateX("+(-x)+"px)";
+          const idx=Math.floor((x+vw/2)/tw);if(idx!==last){last=idx;tick(900+Math.random()*200,.06+.04*(1-p))}
+          if(p<1&&d.isConnected)requestAnimationFrame(step);else reveal(res,strip.children[win])};
+        requestAnimationFrame(step)})};
+    const reveal=(res,tile)=>{if(!d.isConnected)return;tile.classList.add("won");
+      if(res.ir>=2)sfx("win",true);else sfx("coin",true);if(res.ir>=3&&look.anim)confettiIn(d,res.ir>=4?60:36);
+      const box=el("div",{class:"lres",style:"--rc:"+rarC(res.ir)});
+      if(res.k==="it"){const it=res.it;box.append(el("small",{class:"crar",style:"color:"+rarC(it.r),text:(res.dup?"REPETIDO · ":"¡NUEVO! · ")+MEE_TYPES[it.t].toUpperCase()+" "+rarN(it.r).toUpperCase()}),el("b",{text:it.n}));
+        if(res.dup)box.append(el("p",{class:"note",text:"Ya lo tenías: se convirtió en +"+res.f+" fragmentos 💠 para la tienda."}));
+        else if(it.t==="av"||it.t==="fr"||it.t==="ti")box.append(el("button",{class:"btn",type:"button",onclick:e=>{meeSetEquip(it.t,it.id);e.currentTarget.disabled=true;e.currentTarget.textContent="¡Puesto!"}},"Ponérmelo"));
+        else if(it.t==="sd")box.append(el("div",{class:"row",style:"gap:8px;justify-content:center"},el("button",{class:"btn ghost",type:"button",onclick:()=>sfx(it.cat,true,it.i)},ic("play"),"Oír"),
+          el("button",{class:"btn",type:"button",onclick:e=>{look.sfxv=Object.assign({},look.sfxv,{[it.cat]:it.i});lsSet(LOOK_K,look);sfx(it.cat,true,it.i);e.currentTarget.disabled=true;e.currentTarget.textContent="¡Listo!"}},"Usarlo")),el("small",{class:"note",text:"Suena en: "+SFX_NAMES[it.cat].toLowerCase()}))}
+      else box.append(el("small",{class:"crar",style:"color:"+rarC(res.ir),text:rarN(res.ir).toUpperCase()}),el("b",{text:res.k==="xp"?"+"+res.x+" XP":"+"+res.f+" fragmentos 💠"}));
+      const nx=next();
+      box.append(el("div",{class:"mfoot"},el("button",{class:"btn ghost",type:"button",onclick:close},"Listo"),nx?el("button",{class:"btn big",type:"button",onclick:()=>{c=nx;spinning=false;intro()}},"Siguiente cofre ("+meePending(meeCompute()).length+")"):null));
+      body.querySelector(".lnote").replaceWith(box);paintLvl()};
+    intro()})}
+/* ---------- colección y tienda ---------- */
+function meeCollection(tab){
+  modal((d,close)=>{d.classList.add("collm");const body=el("div",{class:"mbody"});d.append(body);tab=tab||"av";
+    const paint=()=>{const I=meeInv(),own=meeOwned(I),eq=meeEquip(),fr=meeFrags(I);
+      const tabs=segPick([["av","Avatares"],["fr","Marcos"],["ti","Títulos"],["sd","Sonidos"],["shop","Tienda"]],tab,v=>{tab=v;paint()});
+      const head=el("div",{class:"colhead"},el("span",null,el("b",{text:own.size+"/"+MEE_ITEMS.length}),el("small",{text:"colección"})),el("span",null,el("b",{text:"💠 "+fr}),el("small",{text:"fragmentos"})),el("span",null,el("b",{text:String(meePity(I))}),el("small",{text:"para legendario seguro"})));
+      const grid=el("div",{class:"colgrid"});
+      const buy=it=>{const p=PRICE[it.r];if(meeFrags()<p){toast("Te faltan "+(p-meeFrags())+" fragmentos");return}
+        confirmBox("¿Comprar "+it.n+"?",MEE_TYPES[it.t]+" "+rarN(it.r)+" por "+p+" fragmentos.","Comprar",()=>{const J=meeInv();J.b=Object.assign({},J.b,{[it.id]:{p,at:Date.now()}});invSave(J);sfx("win",true);toast("¡"+it.n+" es tuyo!");paint()})};
+      if(tab==="shop"){
+        [[1,60],[2,130],[3,280]].forEach(([r,p])=>grid.append(el("button",{class:"coltile shop",type:"button",style:"--rc:"+rarC(r),onclick:()=>{if(meeFrags()<p){toast("Te faltan "+(p-meeFrags())+" fragmentos");return}
+          confirmBox("¿Comprar un cofre "+rarN(r)+"?","Cuesta "+p+" fragmentos. Lo abres con la ruleta.","Comprar",()=>{const J=meeInv(),ts=String(Date.now());J.bc=Object.assign({},J.bc,{[ts]:{r,p}});invSave(J);close();setTimeout(()=>meeOpenChest({id:"buy:"+ts,r,why:"Comprado en la tienda"}),250)})}},
+          chestIcon(r),el("b",{text:"Cofre "+rarN(r)}),el("small",{text:"💠 "+p}))));
+        const miss=MEE_ITEMS.filter(x=>!own.has(x.id)).sort((a,b)=>a.r-b.r);
+        body.replaceChildren(el("h3",{text:"Tienda"}),head,tabs,el("p",{class:"note",text:"Los repetidos de los cofres se vuelven fragmentos. Ahorra para el objeto que quieras o arriésgate con un cofre."}),grid);
+        if(miss.length){const g2=el("div",{class:"colgrid"});miss.forEach(it=>g2.append(el("button",{class:"coltile",type:"button",style:"--rc:"+rarC(it.r),onclick:()=>buy(it)},el("span",{class:"lt-f"},meeFace(it)),el("b",{text:it.n}),el("small",{text:MEE_TYPES[it.t]+" · 💠 "+PRICE[it.r]}))));
+          body.append(el("div",{class:"sec-h"},el("h3",{text:"Compra directo"})),g2)}
+        return}
+      const L=MEE_ITEMS.filter(x=>x.t===tab).sort((a,b)=>a.r-b.r);
+      if(tab==="av")grid.append(el("button",{class:"coltile"+(!eq.av?" on":""),type:"button",style:"--rc:var(--accent)",onclick:()=>{meeSetEquip("av",null);paint()}},el("span",{class:"lt-f"},(()=>{const a=el("span",{class:"avatar nopaint"});const ph=myPhoto();a.append(ph?el("img",{src:ph,alt:""}):el("span",{text:(userName()||"·")[0].toUpperCase()}));return a})()),el("b",{text:"Mi foto"}),el("small",{text:!eq.av?"Puesto":"Usar"})));
+      if(tab==="fr")grid.append(el("button",{class:"coltile"+(!eq.fr?" on":""),type:"button",style:"--rc:var(--accent)",onclick:()=>{meeSetEquip("fr",null);paint()}},el("span",{class:"lt-f"},el("span",{class:"lt-ic"},ic("x"))),el("b",{text:"Sin marco"}),el("small",{text:!eq.fr?"Puesto":"Usar"})));
+      if(tab==="ti")grid.append(el("button",{class:"coltile"+(!eq.ti?" on":""),type:"button",style:"--rc:var(--accent)",onclick:()=>{meeSetEquip("ti",null);paint()}},el("span",{class:"lt-f"},el("span",{class:"lt-ti",text:"Nivel"})),el("b",{text:"Título de nivel"}),el("small",{text:!eq.ti?"Puesto":"Usar"})));
+      L.forEach(it=>{const has=own.has(it.id),on=tab==="sd"?has&&sfxPick(it.cat)===it.i:eq[tab]===it.id;
+        grid.append(el("button",{class:"coltile"+(has?"":" locked")+(on?" on":""),type:"button",style:"--rc:"+rarC(it.r),onclick:()=>{
+            if(tab==="sd")sfx(it.cat,true,it.i);
+            if(!has){if(tab!=="sd")toast(rarN(it.r)+": sale en cofres o cómpralo por "+PRICE[it.r]+" 💠");else toast("Así suena. Sale en cofres o cómpralo por "+PRICE[it.r]+" 💠");return}
+            if(tab==="sd"){look.sfxv=Object.assign({},look.sfxv,{[it.cat]:it.i});lsSet(LOOK_K,look);paint();return}
+            meeSetEquip(tab,it.id);paint()}},
+          el("span",{class:"lt-f"},meeFace(it)),el("b",{text:it.n}),el("small",{text:has?(on?"Puesto":tab==="sd"?SFX_NAMES[it.cat]:"Usar"):rarN(it.r)+(tab==="sd"?" · "+SFX_NAMES[it.cat].toLowerCase():"")}),has?null:el("span",{class:"lk"},ic("lock"))))});
+      body.replaceChildren(el("h3",{text:"Tu colección"}),head,tabs,grid,el("p",{class:"note",text:"Lo bloqueado sale en los cofres (mientras más raro el cofre, mejor). Si te sale repetido, se vuelve fragmentos para la tienda."}))};
+    paint()})}
 /* resumen ligero para la app de Android (para sus avisos, cuando pasemos Mee a la app nativa) */
-function meeNative(){try{const M=meeCompute();return{lvl:M.lv.l,xp:M.T.xp,min:MEE_MIN,goal:MEE_GOAL,streak:M.streak,risk:M.atRisk&&M.streak>0,quests:(M.T.quests||[]).map(q=>({t:q.t,done:q.done}))}}catch(e){return null}}
-/* ---------- avisos: +XP flotante, misión cumplida, subir de nivel, racha en riesgo ---------- */
+function meeNative(){try{const M=meeCompute();return{lvl:M.lv.l,xp:M.T.xp,ef:M.T.ef,min:MEE_MIN2,goal:GRADES[5][1],grade:GRADES[M.T.g][0],streak:M.streak,risk:M.atRisk&&M.streak>0,chests:meePending(M).length,quests:(M.T.quests||[]).map(q=>({t:q.t,done:q.done}))}}catch(e){return null}}
+/* ---------- avisos: +XP flotante, misión cumplida, cofre ganado, día mejor, subir de nivel, racha en riesgo ---------- */
 function meeCheck(){let M;try{meeCache=null;M=meeCompute()}catch(e){console.warn("mee",e);return}
   paintLvl(M);
-  const last=lsGet(MEE_K,null),now={k:M.tk,xp:M.T.xp,l:M.lv.l,q:(M.T.quests||[]).filter(q=>q.done).map(q=>q.id),chest:!!M.T.chest,b:M.badges.filter(b=>b[3]).length};
+  const last=lsGet(MEE_K,null),now={k:M.tk,xp:M.T.xp,l:M.lv.l,g:M.T.g,q:(M.T.quests||[]).filter(q=>q.done).map(q=>q.id),ch:M.chests.length,b:M.badges.filter(b=>b[3]).length};
   lsSet(MEE_K,Object.assign({},last||{},now));
   if(!last||!gotServer&&user)return;
   if(prefs.meeOn===false)return;
   if(last.k===now.k&&now.xp>last.xp){const ev=M.T.ev,crit=ev.length&&ev[ev.length-1].crit;xpPop("+"+(now.xp-last.xp)+" XP",crit)}
-  if(last.k===now.k){const nq=(M.T.quests||[]).filter(q=>q.done&&!(last.q||[]).includes(q.id));nq.forEach((q,i)=>setTimeout(()=>xpPop("✅ Misión: "+q.t,false,true),900+i*1400));
-    if(now.chest&&!last.chest)setTimeout(()=>{xpPop("🎁 ¡Cofre del día desbloqueado!",true,true)},900+nq.length*1400)}
+  let w=900;
+  if(last.k===now.k){const nq=(M.T.quests||[]).filter(q=>q.done&&!(last.q||[]).includes(q.id));nq.forEach(q=>{setTimeout(()=>xpPop("✅ Misión: "+q.t,false,true),w);w+=1400});
+    if(last.g!==undefined&&now.g>last.g&&now.g>=2){const g=now.g;setTimeout(()=>{xpPop("🏆 ¡"+GRADES[g][0]+"! Tu cofre del día subió a "+rarN(g-1),g>=4,true);if(g>=4)sfx("win",true)},w);w+=1600}}
+  if(last.ch!==undefined&&now.ch>last.ch){const c=M.chests[M.chests.length-1],n=now.ch-last.ch;setTimeout(()=>{xpPop("🎁 ¡Ganaste "+(n>1?n+" cofres":"un cofre "+rarN(c.r))+"! Ábrelo en Mee",c.r>=3,true);sfx("coin",true,4)},w)}
   if(now.l>last.l)setTimeout(()=>meeLevelUp(M),600);
   if(now.b>(last.b||0)&&last.b!==undefined){const nb=M.badges.filter(b=>b[3]);setTimeout(()=>xpPop("🏅 Medalla: "+nb[nb.length-1][0],true,true),2200)}
   if(ui.view==="mee"||ui.view==="dash")renderSoon()}
 function xpPop(txt,crit,wide){if(!look.anim&&!wide){toast(txt);return}const b=el("div",{class:"xppop"+(crit?" crit":"")+(wide?" wide":""),text:txt+(crit&&!wide?" ¡CRÍTICO!":"")});document.body.append(b);
   if(crit)sfx("coin",true,4);setTimeout(()=>b.remove(),wide?2600:1600)}
 function meeLevelUp(M){if(document.querySelector("dialog.modal")){setTimeout(()=>meeLevelUp(M),2500);return}
-  sfx("coin",true,4);setTimeout(()=>sfx("check",true,9),250);
+  sfx("win",true);
   modal((d,close)=>{d.classList.add("lvlup");const conf=el("div",{class:"confetti"});for(let i=0;i<36;i++)conf.append(el("i",{style:"--x:"+Math.round(mhash(i+"x"+Date.now())*100)+"%;--d:"+(mhash(i+"d")*.8).toFixed(2)+"s;--c:"+ACCENTS[i%ACCENTS.length]}));
+    const r=M.lv.l%10===0?4:M.lv.l%5===0?3:1;
     d.append(conf,el("div",{class:"mbody"},el("div",{class:"lvbig"},el("small",{text:"NIVEL"}),el("b",{text:String(M.lv.l)})),el("h3",{text:"¡Subiste de nivel!"}),
-      el("p",{class:"note",text:"Ahora eres "+meeTitle(M.lv.l)+". Siguiente nivel: "+M.lv.need+" XP."}),el("button",{class:"btn big",type:"button",onclick:close},"¡Vamos!")))})}
+      el("p",{class:"note",text:"Ahora eres "+meeTitle(M.lv.l)+". Ganaste un cofre "+rarN(r)+". Siguiente nivel: "+M.lv.need+" XP."}),el("button",{class:"btn big",type:"button",onclick:()=>{close();go("mee")}},"¡Vamos!")))})}
 /* aviso de racha en riesgo (una vez al día, a partir de 1 h antes de tu aviso de la noche) */
 function meeRiskCheck(){if(prefs.meeOn===false)return;let M;try{M=meeCompute()}catch(e){return}if(!M.atRisk||M.streak<1)return;
   const ev=String(prefs.evening||"20:45").split(":").map(Number),now=new Date(),mins=now.getHours()*60+now.getMinutes();if(mins<ev[0]*60+(ev[1]||0)-60)return;
   const seen=lsGet("tablero.meeRisk","");if(seen===M.tk)return;lsSet("tablero.meeRisk",M.tk);
-  const msg="🔥 Tu racha de "+M.streak+" día"+(M.streak>1?"s":"")+" está en riesgo: te faltan "+(MEE_MIN-M.T.xp)+" XP hoy.";
+  const msg="🔥 Tu racha de "+M.streak+" día"+(M.streak>1?"s":"")+" está en riesgo: te faltan "+(MEE_MIN2-M.T.ef)+" de esfuerzo hoy.";
   if(document.hidden&&!NATIVE&&swReg&&notifOk()&&Notification.permission==="granted")try{swReg.showNotification("Mee",{body:msg,tag:"mee-risk",icon:"icons/icon-192.png"})}catch(e){}
   else xpPop(msg,false,true)}
 setInterval(meeRiskCheck,10*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(meeRiskCheck,4000)});
 /* anillo de nivel alrededor de tu foto (arriba a la derecha) */
-function paintLvl(M){const a=$("avatarBtn");if(!a)return;try{M=M||meeCompute()}catch(e){return}a.style.setProperty("--lp",Math.round(M.lv.cur/M.lv.need*100));a.dataset.lvl=M.lv.l;a.classList.add("lv")}
+function paintLvl(M){const a=$("avatarBtn");if(!a)return;try{M=M||meeCompute()}catch(e){return}a.style.setProperty("--lp",Math.round(M.lv.cur/M.lv.need*100));a.dataset.lvl=M.lv.l;a.classList.add("lv");a.classList.toggle("haschest",meePending(M).length>0)}
 /* tarjetita en Inicio */
-function meeMini(){let M;try{M=meeCompute()}catch(e){return null}const q=M.T.quests||[],qd=q.filter(x=>x.done).length,pct=Math.min(100,Math.round(M.T.xp/MEE_GOAL*100));
+function meeMini(){let M;try{M=meeCompute()}catch(e){return null}const T=M.T,q=T.quests||[],qd=q.filter(x=>x.done).length,nx=GRADES[Math.min(GRADES.length-1,T.g+1)],pct=Math.min(100,Math.round(T.ef/nx[1]*100)),pc=meePending(M).length;
   return el("button",{class:"meemini",type:"button",onclick:()=>go("mee")},
     el("span",{class:"mm-f"+(M.atRisk&&M.streak?" risk":"")},ic("flame"),el("b",{text:String(M.streak)})),
-    el("span",{class:"mm-m"},el("span",{class:"mm-t"},el("b",{text:"Nivel "+M.lv.l}),el("small",{text:M.T.xp+" XP hoy · misiones "+qd+"/"+q.length})),el("span",{class:"bar"},el("i",{style:"width:"+pct+"%"}))),
-    M.atRisk&&M.streak?el("small",{class:"mm-r",text:"¡Faltan "+(MEE_MIN-M.T.xp)+" XP!"}):null)}
+    el("span",{class:"mm-m"},el("span",{class:"mm-t"},el("b",{text:GRADES[T.g][0]}),el("small",{text:"Nivel "+M.lv.l+" · "+T.ef+" de esfuerzo · misiones "+qd+"/"+q.length})),el("span",{class:"bar"},el("i",{style:"width:"+pct+"%"}))),
+    pc?el("span",{class:"mm-c"},chestIcon(Math.max(...meePending(M).map(c=>c.r))),el("b",{text:String(pc)})):null,
+    M.atRisk&&M.streak?el("small",{class:"mm-r",text:"¡Faltan "+(MEE_MIN2-T.ef)+"!"}):null)}
 /* ---------- la sección ---------- */
 function renderMee(main){let M;try{meeCache=null;M=meeCompute()}catch(e){console.warn(e);main.append(el("div",{class:"blank",text:"No pude calcular tus puntos."}));return}
-  const T=M.T,lv=M.lv,nm=userName();
+  const T=M.T,lv=M.lv,nm=userName(),eq=meeEquip(),pend=meePending(M);
   const av=el("span",{class:"avatar big lv",style:"--lp:"+Math.round(lv.cur/lv.need*100),"data-lvl":String(lv.l)});paintAvatar(av);
-  main.append(el("section",{class:"meehero"},av,el("div",{class:"mh-i"},el("small",{text:meeTitle(lv.l).toUpperCase()}),el("h2",{text:(nm||"Tú")+" · Nivel "+lv.l}),
+  const title=eq.ti?MEE_IT[eq.ti].n:meeTitle(lv.l);
+  main.append(el("section",{class:"meehero"},el("button",{class:"avwrap",type:"button","aria-label":"Tu colección",onclick:()=>meeCollection("av")},av),el("div",{class:"mh-i"},el("small",{text:title.toUpperCase()}),el("h2",{text:(nm||"Tú")+" · Nivel "+lv.l}),
     el("span",{class:"bar big"},el("i",{style:"width:"+Math.round(lv.cur/lv.need*100)+"%"})),el("small",{text:lv.cur+" / "+lv.need+" XP para el nivel "+(lv.l+1)+" · "+M.total.toLocaleString("es-MX")+" XP en total"}))));
+  main.append(el("div",{class:"meebtns"},el("button",{class:"btn ghost",type:"button",onclick:()=>meeCollection("av")},ic("star"),"Colección "+M.own.size+"/"+MEE_ITEMS.length),
+    el("button",{class:"btn ghost",type:"button",onclick:()=>meeCollection("shop")},el("span",{text:"💠"}),meeFrags(M.inv)+" · Tienda")));
   // racha, escudos y multiplicador
   main.append(el("section",{class:"meestats"},
     el("div",{class:"ms"+(M.atRisk&&M.streak?" risk":"")},ic("flame"),el("b",{text:String(M.streak)}),el("small",{text:"racha · mejor "+M.best})),
     el("div",{class:"ms"},ic("shield"),el("b",{text:String(M.shields)}),el("small",{text:"escudo"+(M.shields===1?"":"s")})),
     el("div",{class:"ms"},ic("bolt"),el("b",{text:"x"+M.mult.toFixed(2)}),el("small",{text:"multiplicador"}))));
-  // hoy
-  const pct=Math.min(100,Math.round(T.xp/MEE_GOAL*100)),minOk=T.xp>=MEE_MIN;
-  main.append(el("section",{class:"panel meetoday"},el("div",{class:"mt-ring",style:"--p:"+pct},el("b",{text:String(T.xp)}),el("small",{text:"XP hoy"})),
-    el("div",{class:"mt-i"},el("b",{text:minOk?(T.xp>=MEE_GOAL?"¡Día legendario! 🏆":"Racha asegurada ✓"):"Te faltan "+(MEE_MIN-T.xp)+" XP para tu racha"}),
-      el("small",{text:"Mínimo "+MEE_MIN+" XP para sumar a tu racha · meta "+MEE_GOAL+" XP · con racha cada día vale más (+2% por día, hasta x1.5)."}),
-      M.shields&&!minOk?el("small",{class:"ok",text:"Tienes "+M.shields+" escudo"+(M.shields>1?"s":"")+": si hoy no llegas, uno protege tu racha."}):null)));
-  // misiones
+  // cofres por abrir
+  if(pend.length){const cs=el("div",{class:"chests"});
+    pend.slice().sort((a,b)=>(a.live?1:0)-(b.live?1:0)||b.r-a.r).forEach(c=>cs.append(el("button",{class:"cbox"+(c.live?" live":""),type:"button",style:"--rc:"+rarC(c.r),onclick:()=>meeOpenChest(c)},
+      chestIcon(c.r),el("b",{text:rarN(c.r)}),el("small",{text:c.live?"del día · puede subir":c.why}))));
+    main.append(el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Cofres por abrir"}),el("span",{class:"lbl",text:pend.length+" · legendario seguro en "+meePity(M.inv)})),cs))}
+  // hoy: calificación por esfuerzo
+  const g=T.g,nx=g<GRADES.length-1?GRADES[g+1]:null,pct=Math.min(100,Math.round(T.ef/(nx?nx[1]:GRADES[g][1])*100));
+  const ladder=el("div",{class:"ladder"},...GRADES.slice(1).map((G,i)=>el("span",{class:"lad"+(g>=i+1?" on":"")+(g===i+1?" cur":""),style:"--rc:"+rarC(i),title:G[0]+": "+G[1]+" de esfuerzo en "+G[2]+"+ áreas"},el("i"),el("small",{text:(x=>x[0].toUpperCase()+x.slice(1))(G[0].replace("Día ","").replace("Racha asegurada","Racha"))}))));
+  const areas=el("div",{class:"areas"},...MEE_AREAS.map(a=>el("span",{class:"area"+(areaOn(T.S,a[0])?" on":"")},ic(a[2]),a[1])));
+  let need="¡Día mítico! Lo más alto que existe.";
+  if(nx){const fe=Math.max(0,nx[1]-T.ef),fa=Math.max(0,nx[2]-T.nc);need="Para "+nx[0]+": "+(fe?"faltan "+fe+" de esfuerzo":"esfuerzo listo")+(fa?" y "+fa+" área"+(fa>1?"s":"")+" más":"")+"."}
+  main.append(el("section",{class:"panel meetoday g"+g,style:"--rc:"+rarC(Math.max(0,g-1))},el("div",{class:"mt-ring",style:"--p:"+pct},el("b",{text:String(T.ef)}),el("small",{text:"esfuerzo"})),
+    el("div",{class:"mt-i"},el("small",{class:"lbl",text:"Hoy"}),el("b",{class:"gname",text:GRADES[g][0]+(g>=5?" 🏆":"")}),el("small",{text:need}),
+      el("small",{text:T.xp+" XP ganados hoy"+(T.mult>1?" (x"+T.mult.toFixed(2)+" por racha)":"")}),
+      M.shields&&M.atRisk?el("small",{class:"ok",text:"Tienes "+M.shields+" escudo"+(M.shields>1?"s":"")+": si hoy no llegas, uno protege tu racha."}):null)),
+    ladder,areas);
+  // misiones del día
   const q=T.quests||[],qd=q.filter(x=>x.done).length;
-  const qs=el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Misiones de hoy"}),el("span",{class:"lbl",text:qd+"/"+q.length+" · +30 XP c/u"})));
-  q.forEach(x=>qs.append(el("div",{class:"quest"+(x.done?" done":"")},el("span",{class:"qi"},ic(x.done?"check":"target")),el("span",{class:"qt"},el("b",{text:x.t}),el("span",{class:"bar"},el("i",{style:"width:"+Math.round(x.n/x.of*100)+"%"}))),el("small",{text:x.n+"/"+x.of}))));
-  const opened=lsGet("tablero.chest","")===M.tk;
-  if(T.chest)qs.append(opened?el("div",{class:"chest open"},ic("gift"),el("b",{text:"Cofre de hoy: +"+T.chest+" XP"})):el("button",{class:"chest",type:"button",onclick:e=>{lsSet("tablero.chest",M.tk);const b=e.currentTarget;b.classList.add("opening");sfx("coin",true,4);setTimeout(()=>{xpPop("🎁 +"+T.chest+" XP",T.chest>=65,true);forceRender()},700)}},ic("gift"),el("b",{text:"¡Abre tu cofre del día!"})));
-  else qs.append(el("div",{class:"chest locked"},ic("gift"),el("span",{text:"Completa las 3 misiones y se abre un cofre sorpresa (20 a 80 XP)."})));
+  const qs=el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Misiones de hoy"}),el("span",{class:"lbl",text:qd+"/"+q.length+(qd===q.length?" · combo +40 XP":" · las 3 = combo +40 XP")})));
+  const qrow=x=>el("div",{class:"quest"+(x.done?" done":""),style:"--rc:"+rarC(x.r)},el("span",{class:"qi"},ic(x.done?"check":"target")),el("span",{class:"qt"},el("b",{text:x.t}),el("span",{class:"bar"},el("i",{style:"width:"+Math.round(x.n/x.of*100)+"%"}))),
+    el("span",{class:"qr"},chestIcon(x.r),el("small",{text:x.n+"/"+x.of})));
+  q.forEach(x=>qs.append(qrow(x)));
   main.append(qs);
+  // misiones de la semana
+  const mk=key(monday(today())),wq=M.wq.filter(x=>x.mon===mk);
+  if(wq.length){const ws=el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Misiones de la semana"}),el("span",{class:"lbl",text:wq.filter(x=>x.done).length+"/3 · se renuevan el lunes"})));
+    wq.forEach(x=>ws.append(qrow(x)));main.append(ws)}
   // jefes
   const ov=overdueList();
   if(ov.length)main.append(el("button",{class:"boss",type:"button",onclick:()=>openOverdueModal(true)},el("span",{class:"bi"},ic("bolt")),el("span",{class:"bt"},el("b",{text:ov.length+" jefe"+(ov.length>1?"s":"")+" te esperan"}),el("small",{text:"Tus tareas vencidas. Cada una que completes vale +15 XP extra."})),ic("right")));
@@ -3498,25 +3855,32 @@ function renderMee(main){let M;try{meeCache=null;M=meeCompute()}catch(e){console
   main.append(wk);
   // lo que sumaste hoy
   const feed=el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Lo que sumaste hoy"}),el("span",{class:"lbl",text:T.mult&&T.mult>1?"x"+T.mult.toFixed(2)+" por racha":""})));
-  if(T.ev.length)feed.append(el("ul",{class:"list xpfeed"},...T.ev.slice().reverse().map(e=>el("li",{class:e.crit?"crit":""},el("span",{class:"xi"},ic(e.icon||"star")),el("span",{class:"txt",text:e.why}),el("b",{text:"+"+e.xp+(e.crit?" ⚡":"")})))));
+  if(T.ev.length)feed.append(el("ul",{class:"list xpfeed"},...T.ev.slice().reverse().map(e=>el("li",{class:(e.crit?"crit":"")+(e.bonus?" bonus":"")},el("span",{class:"xi"},ic(e.icon||"star")),el("span",{class:"txt",text:e.why}),el("b",{text:"+"+e.xp+(e.crit?" ⚡":"")})))));
   else feed.append(el("div",{class:"blank",text:"Aún nada hoy. Completa una tarea, marca un hábito o escribe tu diario y empieza a sumar."}));
   main.append(feed);
-  // mapa de las últimas 12 semanas
+  // mapa de las últimas 12 semanas (color = calificación del día)
   const hm=el("div",{class:"meeheat"}),start=addDays(monday(today()),-77);
-  for(let i=0;i<84;i++){const d=addDays(start,i),k=key(d),x=M.D[k],v=x?x.total:0,lvl=v<=0?0:v<MEE_MIN?1:v<MEE_GOAL?2:v<250?3:4;
-    hm.append(el("i",{class:"h"+lvl+(k===M.tk?" td":"")+(x&&x.shield?" sh":""),title:d.getDate()+" "+MES[d.getMonth()]+": "+v+" XP"+(x&&x.shield?" (escudo)":""),style:d>today()?"visibility:hidden":null}))}
-  main.append(el("section",{class:"panel"},el("div",{class:"sec-h"},el("h2",{text:"Tus últimas 12 semanas"})),hm,el("p",{class:"note",text:"Cada cuadrito es un día: más verde, más XP. Los marcados con borde usaron un escudo."})));
+  for(let i=0;i<84;i++){const d=addDays(start,i),k=key(d),x=M.D[k],gg=x?x.g:0,lvl=!x||!x.ef?0:gg===0?1:gg===1?2:gg<=3?3:4;
+    hm.append(el("i",{class:"h"+lvl+(x&&gg>=5?" hl":"")+(k===M.tk?" td":"")+(x&&x.shield?" sh":""),title:d.getDate()+" "+MES[d.getMonth()]+": "+(x?GRADES[gg][0]+" · "+x.ef+" de esfuerzo":"nada")+(x&&x.shield?" (escudo)":""),style:d>today()?"visibility:hidden":null}))}
+  main.append(el("section",{class:"panel"},el("div",{class:"sec-h"},el("h2",{text:"Tus últimas 12 semanas"})),hm,el("p",{class:"note",text:"Cada cuadrito es un día: más color, mejor calificación. Dorado = legendario o mítico. Con borde = usaste un escudo."})));
   // medallas
   const got=M.badges.filter(b=>b[3]).length;
-  main.append(el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Medallas"}),el("span",{class:"lbl",text:got+" de "+M.badges.length})),
+  main.append(el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Medallas"}),el("span",{class:"lbl",text:got+" de "+M.badges.length+" · cada una da un cofre Especial"})),
     el("div",{class:"badges"},...M.badges.map(b=>el("div",{class:"badge"+(b[3]?" on":""),title:b[1]},el("span",{class:"bi"},ic(b[3]?b[2]:"lock")),el("b",{text:b[0]}),el("small",{text:b[1]}))))));
   // reglas
-  main.append(el("details",{class:"panel meerules"},el("summary",{text:"¿Cómo gano XP?"}),el("ul",null,...[
-    "Tarea completada: 10 XP · +5 si era prioridad alta · +5 si fue a tiempo","Jefe (tarea vencida) derrotado: +15 XP extra","Siguiente paso de proyecto: 25 XP",
-    "Hábito de palomita: 15 XP · por tiempo: 5 XP cada 15 min (+10 si llegas a tu meta del día)","Todos tus hábitos del día: +25 XP","Diario: 20 XP · review del domingo: +30 XP",
-    "Registrar tu dinero: 5 XP · si ganaste dinero ese día: +15 XP","Idea: 3 XP (hasta 5 al día) · Estación de foco terminada: 10 XP","Misión cumplida: 30 XP · las 3 abren un cofre de 20 a 80 XP",
-    "Golpe crítico: 12% de las veces una tarea, paso o hábito vale el doble ⚡","Racha: días con al menos "+MEE_MIN+" XP. Cada 7 días seguidos ganas un escudo (máx. 2) que te cubre un día malo.",
-    "Multiplicador: +2% de XP por cada día de racha, hasta x1.5."].map(t=>el("li",{text:t})))));
+  main.append(el("details",{class:"panel meerules"},el("summary",{text:"¿Cómo funciona?"}),el("ul",null,...[
+    "Esfuerzo = lo que de verdad hiciste hoy, sin bonos, críticos ni multiplicador. De él sale la calificación del día:",
+    ...GRADES.slice(1).map(G=>G[0]+": "+G[1]+" de esfuerzo"+(G[2]>1?" en "+G[2]+" áreas distintas":"")),
+    "Áreas: tareas, proyectos, hábitos, diario, dinero y foco. Los días altos piden variedad, no solo una cosa.",
+    "Tarea: 10 · +5 prioridad alta · +5 a tiempo · jefe (vencida) +15 · paso de proyecto: 25","Hábito de palomita: 15 · por tiempo: 5 cada 15 min (+10 si llegas a tu meta) · todos tus hábitos: +25",
+    "Diario: 20 · review del domingo: +30 · dinero: 5 (+15 si ganaste) · idea: 3 (hasta 5) · estación de foco: 10",
+    "Misiones del día: fácil (cofre Normal, +20 XP), media (cofre Raro, +35 XP) y difícil (cofre Especial, +60 XP; a veces es dorada: cofre Épico, +90 XP). Las 3: combo +40 XP.",
+    "Misiones de la semana: cofre Especial, Épico y Legendario (+100, +200 y +350 XP).",
+    "Cofre del día: aparece al asegurar tu racha y sube de rareza con tu calificación (Racha = Normal … Mítico = Mítico). Si lo abres antes, se queda como estaba.",
+    "También dan cofre: cada nivel (Raro; cada 5 Épico; cada 10 Legendario), rachas de 3, 7, 14, 30, 60 y 100 días, y cada medalla.",
+    "Cofres: ruleta con avatares, marcos, títulos, sonidos, XP o fragmentos. Cada "+PITY+" cofres sin legendario, el siguiente es legendario seguro. Repetidos = fragmentos para la tienda.",
+    "Golpe crítico: 12% de las veces una tarea, paso o hábito vale el doble de XP ⚡ (no cuenta como esfuerzo).",
+    "Racha: días con al menos "+MEE_MIN2+" de esfuerzo. Cada 7 días seguidos ganas un escudo (máx. 2). Multiplicador: +2% de XP por día de racha, hasta x1.5."].map(t=>el("li",{text:t})))));
   main.append(el("div",{class:"row",style:"gap:8px;margin:10px 0 24px"},el("button",{class:"btn ghost",type:"button",onclick:()=>{ui.setTab="profile";saveUi();openSettings()}},ic("user"),"Mi perfil"),
     el("button",{class:"btn ghost",type:"button",onclick:()=>{ui.setTab="notif";saveUi();openSettings()}},ic("bell"),"Avisos")));
 }

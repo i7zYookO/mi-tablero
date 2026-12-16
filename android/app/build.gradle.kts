@@ -33,6 +33,8 @@ android {
         targetSdk = 35
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"
+        // commit con el que se armó: si en GitHub hay uno más nuevo, la página se baja sola (Updater)
+        buildConfigField("String", "WEB_SHA", "\"" + (System.getenv("GITHUB_SHA") ?: "") + "\"")
     }
 
     // La llave para firmar viene de los secretos del repositorio (ANDROID_KEYSTORE y SIGN_PASS), nunca del código.

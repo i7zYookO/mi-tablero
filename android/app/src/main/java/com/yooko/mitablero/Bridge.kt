@@ -66,6 +66,11 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun previewAlarm(id: String) { a.runOnUiThread { AlarmSound.preview(ctx, if (id == "cur") AlarmSound.id(ctx) else id) } }
     @JavascriptInterface fun stopAlarmPreview() { a.runOnUiThread { AlarmSound.stopPreview() } }
     @JavascriptInterface fun update(): String = Updater.json(ctx)
+    /** Descarga la APK nueva y abre el instalador; avisa el avance a la página con TB_updProgress(n): 0-100, -1 error, -2 falta permiso. */
+    @JavascriptInterface fun installUpdate() { App.scope.launch { Updater.install(a) { p -> a.jsPublic("window.TB_updProgress&&TB_updProgress($p)") } } }
+    @JavascriptInterface fun checkUpdate() { App.scope.launch { Updater.check(ctx, true); a.jsPublic("window.TB_resume&&TB_resume()") } }
+    @JavascriptInterface fun reloadWeb() { a.reloadWeb() }
+    @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
     @JavascriptInterface fun openUrl(url: String) {
         if (!url.startsWith("https://")) return
         a.runOnUiThread { try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { } }

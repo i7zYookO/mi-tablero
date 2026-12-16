@@ -1498,7 +1498,7 @@ function renderProfile(sec,card){
   const bd=el("input",{type:"date","aria-label":"Cumpleaños",value:myBday()});bd.addEventListener("change",()=>{lsSet(BDAY_K,bd.value);savePrefs({birthday:bd.value});prefs.birthday=bd.value;render()});
   sec.append(card("star","Cumpleaños","Ese día te felicito en Inicio.",bd));
   // cuenta
-  if(HAS_FB)sec.append(user?card("user","Cuenta de Google",user.email||user.displayName||"Conectada",el("button",{class:"btn ghost",type:"button",onclick:signOut},"Salir"))
+  if(HAS_FB)sec.append(user?card("user","Cuenta de Google",(user.email||user.displayName||"Conectada")+(hasPw()?" · con contraseña":""),el("button",{class:"btn ghost",type:"button",onclick:openPwModal},hasPw()?"Cambiar contraseña":"Crear contraseña"),el("button",{class:"btn ghost",type:"button",onclick:signOut},"Salir"))
     :card("user","Sin cuenta","Lo que hagas se guarda en este aparato. Al entrar se sube a la nube sin borrar nada.",el("button",{class:"btn",type:"button",onclick:()=>{lsSet(GUEST_K,false);signIn()}},"Entrar con Google")));
   // asistentes: Claude y Duet pueden leer y agregar/editar en tu tablero, en tiempo real
   if(HAS_FB)sec.append(agentCard(card));

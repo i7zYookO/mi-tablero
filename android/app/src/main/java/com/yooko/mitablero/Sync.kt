@@ -60,7 +60,7 @@ object Sync {
                 val old = Store.snapshot(ctx)
                 snap.put("v", 1).put("at", System.currentTimeMillis()).put("pending", 0)
                 snap.put("projects", coll(tok, "$base/projects", listOf("name", "color", "archived", "next", "nextDue", "updatedAt", "order")))
-                snap.put("items", coll(tok, "$base/items", listOf("kind", "text", "project", "due", "done", "doneAt", "prio", "remindAt", "createdAt", "note")))
+                snap.put("items", coll(tok, "$base/items", listOf("kind", "text", "project", "due", "done", "doneAt", "prio", "remindAt", "createdAt", "note", "color")))
                 snap.put("habits", coll(tok, "$base/habits", null))
                 snap.put("steps", coll(tok, "$base/steps", listOf("project", "text", "at", "cancelled")))
                 val j = coll(tok, "$base/journal", listOf("week"))

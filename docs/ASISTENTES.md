@@ -40,7 +40,7 @@ La llave es `TB1.` + base64url de `{"k": apiKey, "p": projectId, "u": uid, "r": 
    - **Nunca borres** documentos.
 
 ### Formas de los datos
-- Tarea: `{kind:"task", text, note, project:"" (personal) o id de proyecto, done, doneAt, due:"AAAA-MM-DD"|null, prio:1|2|3, remindAt:"AAAA-MM-DDTHH:MM"|null, createdAt}`
+- Tarea: `{kind:"task", text, note, project:"" (personal) o id de proyecto, done, doneAt, due:"AAAA-MM-DD"|null, prio:1|2|3, remindAt:"AAAA-MM-DDTHH:MM"|null, createdAt, color:"#rrggbb"|null}` (`color` es opcional: sin él usa el color del proyecto o de personales)
 - Evento: igual pero `kind:"event"` y `due` obligatorio.
 - Idea: `{kind:"idea", text, project:"", done:false, att:[], createdAt}`
 - Proyecto: `{name, icon, color, order, next, nextAt, nextDue, nextAtt:[], updatedAt}` (el siguiente paso vive en `next`).

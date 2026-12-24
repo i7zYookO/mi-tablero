@@ -76,7 +76,7 @@ object Wb {
         showRun(ctx, after)
         if (!Alarms.canNotify(ctx)) return
         val n = Notification.Builder(ctx, AlarmSound.channel(ctx)).setSmallIcon(R.drawable.w_bell)
-            .setContentTitle("⏰ Terminó $name")
+            .setContentTitle("Terminó $name")
             .setContentText(if (next.isNotEmpty()) "Siguiente: $next. Entra para iniciarla." else "¡Terminaste todo el workflow!")
             .setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true)
             .setContentIntent(Alarms.openIntent(ctx, "wb", 3102)).setDeleteIntent(stopPi(ctx))

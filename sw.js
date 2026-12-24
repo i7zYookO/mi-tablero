@@ -2,12 +2,14 @@
    - Guarda la app en el teléfono para abrirla sin internet.
    - index.html: primero la red (así llegan los cambios solos), si no hay señal usa la copia.
    - Recibe las notificaciones (Firebase Cloud Messaging). */
-const V = "tablero-v18";
+const V = "tablero-v19";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "firebase-config.js",
   "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js",
   "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js",
   "fonts/inter.woff2", "fonts/sora.woff2", "icons/icon-192.png", "icons/badge-96.png", "icons/favicon-32.png", "icons/apple-touch-icon.png"];
 const FONTS = "tablero-fonts";
+// fotos, fondos y sonidos de la colección: pesan más y no cambian, así que no se vuelven a bajar en cada versión
+const MEE = "tablero-mee";
 
 importScripts("firebase-config.js", "vendor/firebase-app-compat.js", "vendor/firebase-messaging-compat.js");
 
@@ -15,7 +17,7 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== FONTS).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== FONTS && k !== MEE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -38,6 +40,17 @@ async function staleWhileRevalidate(req, cacheName) {
   return hit || (await net) || Response.error();
 }
 
+async function cacheFirst(req, cacheName) {
+  const c = await caches.open(cacheName);
+  const hit = await c.match(req.url);
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res.status === 200) c.put(req.url, res.clone());
+    return res;
+  } catch (e) { return Response.error(); }
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -45,6 +58,8 @@ self.addEventListener("fetch", e => {
   if (url.origin === location.origin) {
     if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) {
       e.respondWith(networkFirst(req));
+    } else if (url.pathname.includes("/mee/")) {
+      e.respondWith(cacheFirst(req, MEE));
     } else {
       e.respondWith(staleWhileRevalidate(req, V));
     }

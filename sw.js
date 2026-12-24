@@ -2,7 +2,7 @@
    - Guarda la app en el teléfono para abrirla sin internet.
    - index.html: primero la red (así llegan los cambios solos), si no hay señal usa la copia.
    - Recibe las notificaciones (Firebase Cloud Messaging). */
-const V = "tablero-v19";
+const V = "tablero-v20";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "firebase-config.js",
   "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js",
   "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js",
@@ -58,6 +58,9 @@ self.addEventListener("fetch", e => {
   if (url.origin === location.origin) {
     if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) {
       e.respondWith(networkFirst(req));
+    } else if (url.pathname.endsWith("/mee/catalogo.json")) {
+      // la lista de contenido nuevo: primero la red; sin señal, la app usa la copia que ella misma guardó
+      e.respondWith(fetch(req).catch(() => Response.error()));
     } else if (url.pathname.includes("/mee/")) {
       e.respondWith(cacheFirst(req, MEE));
     } else {

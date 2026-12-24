@@ -2,7 +2,8 @@ name: App Android
 on:
   push:
     branches: [main, "claude/**"]
-    paths: ["android/**", "index.html", "firebase-config.js", "vendor/**", "icons/**", "fonts/**", "sounds/**", "mee/**", ".github/workflows/android.yml"]
+    # index.html y mee/ no van aquí a propósito: la app los baja sola, así que no hace falta una APK nueva
+    paths: ["android/**", "vendor/**", "icons/**", "fonts/**", "sounds/**", ".github/workflows/android.yml"]
   workflow_dispatch: {}
 permissions:
   contents: write

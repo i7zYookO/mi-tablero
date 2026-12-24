@@ -1269,6 +1269,39 @@ html.desk main[data-view=money]~.fab{display:none}
 .calttl b{display:inline-block}
 #wall.ph::after{background:color-mix(in srgb,var(--bg) 79%,transparent)}
 .rembtn{justify-self:start;align-self:flex-start;width:max-content;min-height:36px;padding:6px 14px;font-size:.86rem}
+/* ---------- workflows en movimiento ---------- */
+@property --pr{syntax:"<number>";inherits:true;initial-value:0}
+.wbtime .dg{display:inline-grid;overflow:hidden;vertical-align:bottom}.wbtime .dg b{grid-area:1/1;font:inherit}
+html.anim .wbtime .dg .in{animation:dgIn .3s cubic-bezier(.2,.8,.2,1) both}html.anim .wbtime .dg .out{animation:dgOut .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dgIn{from{transform:translateY(75%);opacity:0}}@keyframes dgOut{to{transform:translateY(-75%);opacity:0}}
+.wbf-c .rip{position:absolute;inset:0;border-radius:50%;pointer-events:none;border:3px solid var(--accent);opacity:0}
+html.anim .wbfocus.fx-start{animation:wfRise .6s cubic-bezier(.2,1.2,.35,1) both}
+html.anim .wbfocus.fx-next{animation:wfNext .55s cubic-bezier(.2,.9,.25,1) both}
+html.anim .wbfocus.fx-wait{animation:wfNext .55s .25s cubic-bezier(.2,.9,.25,1) both}
+@keyframes wfRise{from{opacity:0;transform:translateY(34px) scale(.92)}}
+@keyframes wfNext{from{opacity:0;transform:translateX(64px) rotate(1.2deg)}}
+html.anim .wbfocus:is(.fx-start,.fx-next,.fx-resume) .rip{animation:wfRip 1s .16s ease-out}
+@keyframes wfRip{from{opacity:.7;transform:scale(.9)}to{opacity:0;transform:scale(1.55)}}
+html.anim .wbfocus:is(.fx-start,.fx-next) .wbf-c .n{animation:wfNum .6s .12s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes wfNum{from{opacity:0;transform:scale(2.1)}}
+html.anim .wbfocus:is(.fx-start,.fx-next) .wbf-i>*{animation:wfText .45s calc(.1s + var(--t,0)*70ms) cubic-bezier(.2,.8,.2,1) both}
+.wbf-i>:nth-child(2){--t:1}.wbf-i>:nth-child(3){--t:2}
+@keyframes wfText{from{opacity:0;transform:translateX(18px)}}
+html.anim .wbfocus.fx-pause .wbf-c{animation:wfHold .4s ease-out}@keyframes wfHold{40%{transform:scale(.93)}}
+html.anim .wbfocus.fx-resume .wbf-c{animation:wfGo .5s cubic-bezier(.3,1.5,.5,1),wbbreath 3s .5s ease-in-out infinite!important}@keyframes wfGo{from{transform:scale(.93)}}
+.wbf-c{transition:filter .4s}.wbfocus.paused .wbf-c{filter:grayscale(.85)}
+html.anim .wbfocus.paused .wbtime{animation:wfBlink 2.2s ease-in-out infinite}@keyframes wfBlink{50%{opacity:.45}}
+/* la línea entre estaciones: avanza con el tiempo y se llena al terminar */
+.wbs.cur .ln i{height:calc(var(--pr,0)*1%);opacity:.55}
+html.anim .wbs.cur:is(.fx-start,.fx-next) .wbn{animation:wbpop .55s cubic-bezier(.34,1.56,.64,1) both}
+html.anim .wbs.just .wbn{animation:wbpop .5s cubic-bezier(.34,1.56,.64,1) both}
+html.anim .wbs.just .wbn svg,html.anim .wbp-ic.ok.go svg{stroke-dasharray:30;animation:wfDraw .5s .2s ease-out both}@keyframes wfDraw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+html.anim .wbs.new{animation:wfAdd .45s cubic-bezier(.2,1.1,.35,1) both;animation-delay:calc(min(var(--i),8)*45ms)}@keyframes wfAdd{from{opacity:0;transform:translateY(-16px) scale(.96)}}
+.wbs.bye{min-height:0;height:0!important;opacity:0;transform:translateX(-40px);overflow:hidden;transition:height .26s ease,opacity .2s,transform .26s ease-in}
+html.anim .wbs.wave .wbn{animation:wfWave .6s calc(.15s + var(--i)*90ms) cubic-bezier(.34,1.56,.64,1)}@keyframes wfWave{45%{transform:translateY(-12px) scale(1.1)}}
+.wbdone{position:relative}html.anim .wbdone>b{animation:wfRise .6s .2s cubic-bezier(.2,1.2,.35,1) both}
+html.anim .wbbar .big svg{transition:transform .2s}html.anim .wbbar .big:active svg{transform:scale(1.25)}
+html.desk .wbs{transition:background .15s}
 /*V2END*/</style>
 </head>
 <body>
@@ -1391,6 +1424,24 @@ const THEMES={
   medianoche:["#eaecf8","#fcfcff","#3b46a8","#080a16","#111529","#98a4ff"],tinta:["#ffffff","#f5f5f4","#111111","#000000","#0e0e0e","#ffffff"],aurora:["#e9f3f1","#fbfffe","#0b7266","#070f14","#0f1c24","#66f2c5"],eclipse:["#f0ebf2","#fefcff","#75308a","#000000","#0f0b12","#ffa552"]};
 /* los que se ven de miniatura con otra foto */
 const BG_TH={"f-niebla":"bosque","f-cumbres":"cumbre","f-muelle":"lago","f-valle":"cumbre","f-estrellas":"vialactea"};
+/* ---------- CONTENIDO QUE LLEGA SOLO: mee/catalogo.json ----------
+   Los lotes nuevos de la colección viven en ese archivo, no aquí. La app lo revisa al abrir, guarda una copia en el aparato y
+   lo suma a lo de siempre sin recargar ni instalar nada. Solo agrega: una clave que ya existe nunca se reemplaza.
+   Cómo agregar un lote: docs/CONTENIDO.md. Se revisa con scripts/catalogo.mjs */
+const CAT_K="tablero.cat",catOk=c=>c&&c.v===1&&Array.isArray(c.lotes)?c:null,catThings=c=>c?c.lotes.flatMap(l=>Array.isArray(l.cosas)?l.cosas.filter(x=>x&&/^[a-z]{2}:[a-z0-9-]+$/.test(x.id||"")&&x.n):[]):[];
+let CAT=catOk(lsGet(CAT_K,null));const catNew=new Set();
+/* primera parte: colores, fondos, efectos, acabados y paquetes de sonido (hace falta antes de vestir la app) */
+function catStyle(){let css="";for(const x of catThings(CAT)){const t=x.id.slice(0,2),k=x.id.slice(3);
+    if(/^(bt|cd|an)$/.test(t)&&x.css)css+=x.css+"\n";
+    if(catNew.has(x.id))continue;
+    if(t==="th"&&Array.isArray(x.color)&&x.color.length===6&&!THEMES[k])THEMES[k]=x.color;
+    else if(t==="bg"&&x.svg&&!BGS[k]){BGS[k]=()=>[x.mide||0,x.svg];if(x.pos==="abajo")BGS[k].abajo=true}
+    else if(t==="bg"&&k.startsWith("f-")&&x.mini)BG_TH[k]=x.mini;
+    else if(t==="ck"&&x.svg&&!FXS[k]){FXS[k]=x.svg;if(Array.isArray(x.color))FX_C[k]=x.color}
+    else if(t==="pk"&&!PACKS.some(q=>q[0]===k)){PACKS.push([k,x.n,x.r||0]);if(typeof SFX_READY!=="undefined"&&SFX_READY)packAdd(PACKS[PACKS.length-1])}
+    catNew.add(x.id)}
+  let st=document.getElementById("catcss");if(!css){if(st)st.remove();return}if(!st){st=document.createElement("style");st.id="catcss";document.head.append(st)}if(st.textContent!==css)st.textContent=css}
+var SFX_READY=false;const FX_C={};
 const seeded=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const BGS={
   puntos:()=>[26,'<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26"><circle cx="13" cy="13" r="1.5"/></svg>'],
@@ -1408,14 +1459,16 @@ let wallK=null;
 function applyWall(){const k=skinOf("bg"),ph=k.startsWith("f-");if(k===wallK)return;wallK=k;const old=document.getElementById("wall");if(old)old.remove();
   document.documentElement.classList.toggle("wall",!!k&&(ph||!!BGS[k]));if(!k||!ph&&!BGS[k])return;
   const w=document.createElement("div");w.id="wall";w.setAttribute("aria-hidden","true");
-  if(ph){const i=new Image();let t=0;i.onerror=()=>{if(!t++)i.src="https://i7zyooko.github.io/mi-tablero/mee/b/"+k.slice(2)+".webp";else i.remove()};i.alt="";i.decoding="async";i.src="mee/b/"+k.slice(2)+".webp";w.className="ph";w.append(i)}
-  else{const i=document.createElement("i"),u=bgImg(k),s=bgC[k][0];for(const p of["-webkit-mask","mask"]){i.style.setProperty(p+"-image",u);i.style.setProperty(p+"-size",s?s+"px auto":"cover");i.style.setProperty(p+"-repeat",s?"repeat":"no-repeat");i.style.setProperty(p+"-position",k==="montanas"?"center bottom":"center")}w.append(i)}
+  if(ph){const i=new Image();let t=0;i.onerror=()=>{if(!t++)meeRemote("b/"+k.slice(2)+".webp").then(u=>{i.src=u}).catch(()=>i.remove());else i.remove()};i.alt="";i.decoding="async";i.src="mee/b/"+k.slice(2)+".webp";w.className="ph";w.append(i)}
+  else{const i=document.createElement("i"),u=bgImg(k),s=bgC[k][0];for(const p of["-webkit-mask","mask"]){i.style.setProperty(p+"-image",u);i.style.setProperty(p+"-size",s?s+"px auto":"cover");i.style.setProperty(p+"-repeat",s?"repeat":"no-repeat");i.style.setProperty(p+"-position",k==="montanas"||BGS[k].abajo?"center bottom":"center")}w.append(i)}
   document.body.prepend(w)}
 /* paquetes de sonidos grabados (mee/s): [clave, nombre, rareza]. Se agregan AL FINAL de cada lista de SFX, nunca en medio */
 const PACKS=[["papel","Escritorio",0],["minimal","Discreto",0],["soft","Suave",0],["organic","Orgánico",1],["agua","Agua",1],["rubber","Elástico",1],["alcancia","Alcancía",1],["mechanical","Mecánico",2],["madera","Taller de madera",2],["pizarron","Pizarrón",2],["studio","Estudio",2],["arcade","Maquinitas",2],["glass","Vidrio",3],["zen","Zen",3],["dreamy","Ensueño",3],["scifi","Nave espacial",4],["cinematic","De película",4]];
+
 /* efecto al completar: unas cuantas piezas que salen de la palomita */
 const FXS={chispas:'<path d="M5 0L6 4 10 5 6 6 5 10 4 6 0 5 4 4Z"/>',hojas:'<path d="M5 0C9 3 9 7 5 10C1 7 1 3 5 0Z"/>',petalos:'<path d="M5 0C8 1 9 6 5 10C1 6 2 1 5 0Z"/>',confeti:'<rect x="2.5" y="1" width="5" height="8" rx="1"/>',burbujas:'<path fill-rule="evenodd" d="M5 0a5 5 0 1 0 0 10A5 5 0 0 0 5 0Zm0 1.3a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4Z"/>',
   estrellas:'<path d="M5 0L6.5 3.4 10 3.7 7.3 6 8.2 9.6 5 7.6 1.8 9.6 2.7 6 0 3.7 3.5 3.4Z"/>',nieve:'<path d="M4.5 0h1v10h-1zM.4 2.9l.5-.9 8.7 5-.5.9zM.4 7.1l8.7-5 .5.9-8.7 5z"/>',monedas:'<circle cx="5" cy="5" r="4.6"/>',plumas:'<path d="M9.6.4C5 .4 1 3 1 7.4L0 10l1.4-.6L2.8 8C7 8 9.8 5 9.6.4Z"/>',tinta:'<circle cx="5" cy="5" r="4.4"/>'};
+catStyle();
 function burst(node,kind){if(!look.anim||!node)return;kind=kind||skinOf("ck");const r=node.getBoundingClientRect();if(!r.width)return;
   const host=node.closest("dialog")||document.body,L=el("div",{class:"burst k-"+(kind||"base"),"aria-hidden":"true"}),R=Math.random;L.style.left=(r.left+r.width/2)+"px";L.style.top=(r.top+r.height/2)+"px";
   if(kind==="ondas"||!kind)for(let i=0;i<(kind?3:1);i++)L.append(el("i",{class:"rg",style:"--d:"+i*130+"ms"}));
@@ -1556,10 +1609,10 @@ const alarmFile=id=>"sounds/alarm-"+String(id).slice(1)+".wav";
 const sfxLocked=(name,i)=>{const x=(SFX[name]||[])[i];return!!(x&&x[2])&&!meeOwns(x[2])};
 const sfxPick=name=>{const L=SFX[name]||[],v=(look.sfxv||{})[name];return Number.isInteger(v)&&v>=0&&v<L.length&&!sfxLocked(name,v)?v:0};
 /* los paquetes grabados se agregan al final: [nombre, nada, "pk:clave", rareza, archivo] */
-PACKS.forEach(([k,n,r])=>Object.keys(SFX).forEach(c=>SFX[c].push([n,null,"pk:"+k,r,k+"-"+c+".mp3"])));
+const packAdd=([k,n,r])=>Object.keys(SFX).forEach(c=>SFX[c].push([n,null,"pk:"+k,r,k+"-"+c+".mp3"]));PACKS.forEach(packAdd);SFX_READY=true;
 let actx=null;const sfxLast={},sfxBuf={};let sfxAny=0;
 /* baja un sonido grabado una vez y lo deja listo; si el celular aún no trae el archivo, lo toma de la web */
-function sfxLoad(f){return sfxBuf[f]||(sfxBuf[f]=(async()=>{for(const b of["mee/s/","https://i7zyooko.github.io/mi-tablero/mee/s/"])try{const r=await fetch(b+f);if(!r.ok)continue;return await actx.decodeAudioData(await r.arrayBuffer())}catch(e){}delete sfxBuf[f];return null})())}
+function sfxLoad(f){return sfxBuf[f]||(sfxBuf[f]=(async()=>{for(const b of[()=>"mee/s/"+f,()=>meeRemote("s/"+f)])try{const r=await fetch(await b());if(!r.ok)continue;return await actx.decodeAudioData(await r.arrayBuffer())}catch(e){}delete sfxBuf[f];return null})())}
 function sfx(name,force,variant){
   if(!look.sfx&&!force)return;const now=Date.now();if(!force&&(now-(sfxLast[name]||0)<160||now-sfxAny<90))return;sfxLast[name]=now;sfxAny=now;
   try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;actx=new A()}if(actx.state==="suspended")actx.resume();
@@ -1705,7 +1758,7 @@ function connect(){
         if(ln&&!prefs.name)up.name=ln;if(lp&&!prefs.photo)up.photo=lp;if(lb&&!prefs.birthday)up.birthday=lb;if(Object.keys(up).length)savePrefs(up)}
       if(prefs.photo)lsSet(PHOTO_K,prefs.photo);if(prefs.birthday)lsSet(BDAY_K,prefs.birthday);
       if(NATIVE&&!s.metadata.fromCache&&prefs.nativeNotif!==true)savePrefs({nativeNotif:true});
-      wbAdopt(prefs);agentNotice();invSync();nativeSoon();paintAvatarAll();if(ui.view!=="mee")renderSoon();if(settingsRefresh)settingsRefresh()},()=>{}));
+      wbAdopt(prefs,!s.metadata.fromCache&&!s.metadata.hasPendingWrites);agentNotice();invSync();nativeSoon();paintAvatarAll();if(ui.view!=="mee")renderSoon();if(settingsRefresh)settingsRefresh()},()=>{}));
     flush();flushMedia();registerToken();
   });
 }
@@ -1842,15 +1895,40 @@ function importFile(){
   document.body.append(inp);inp.click();
 }
 
-/* ---------- AJUSTES: Notificaciones · Estética · Perfil ---------- */
+/* ---------- AJUSTES: Notificaciones · Perfil ---------- */
 function swBtn(on,label,onToggle){const b=el("button",{class:"switch",type:"button",role:"switch","aria-checked":String(!!on),"aria-label":label});
   b.addEventListener("click",()=>{const v=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",String(v));onToggle(v)});return b}
-function renderSettings(main){
-  const tab=["notif","look","profile"].includes(ui.setTab)?ui.setTab:"notif";
-  const sec=el("section",{class:"sec settings"});
-  const card=(icon,title,sub,...right)=>el("div",{class:"setrow"+(right.filter(Boolean).length>1||right.some(r=>r&&(r.classList.contains("seg")||r.type==="date"))?" tall":"")},el("span",{class:"aico"},ic(icon)),
+const setCard=(icon,title,sub,...right)=>el("div",{class:"setrow"+(right.filter(Boolean).length>1||right.some(r=>r&&(r.classList.contains("seg")||r.type==="date"))?" tall":"")},el("span",{class:"aico"},ic(icon)),
     el("span",{class:"stxt"},el("b",{text:title}),sub?el("small",{text:sub}):null),el("span",{class:"sact"},...right));
-  sec.append(el("div",{class:"seg settabs",role:"tablist"},...[["notif","Notificaciones","bell"],["look","Estética","palette"],["profile","Perfil","user"]].map(([v,l,i])=>
+/* estilo de la app: vive en Mee (antes era la pestaña Estética de Ajustes) */
+const lookPaint=()=>{if(settingsRefresh)settingsRefresh();if(ui.view==="mee")forceRender()};
+function meeStyle(main){const card=setCard,E=meeEquip(),sec=el("section",{class:"sec settings full"});
+  sec.append(card("star","Lo que traes puesto","Colores, fondos, botones, tarjetas y transiciones de tu colección.",el("button",{class:"btn",type:"button",onclick:()=>{ui.colTab="all";meeCollection()}},"Cambiar")));
+    const sw_=(k,label)=>swBtn(look[k],label,v=>{look[k]=v;lsSet(LOOK_K,look);applyLook();if(k==="sfx"&&v)sfx("toggle")});
+    const sw2=el("div",{class:"swatches"});
+    ["",...ACCENTS].forEach(c=>sw2.append(el("button",{type:"button",class:"sw"+(c?"":" def"),style:c?"--c:"+c:null,"aria-label":c?"Color "+c:"Color original","aria-pressed":String((look.accent||"")===c),
+      onclick:()=>{look.accent=c;lsSet(LOOK_K,look);applyLook();lookPaint()}})));
+    const free=el("input",{type:"color",value:look.accent||"#1f6f5c","aria-label":"Otro color"});free.addEventListener("change",()=>{look.accent=free.value;lsSet(LOOK_K,look);applyLook();lookPaint()});sw2.append(free);
+    sec.append(card("palette","Color de acento",E.th?"Cambia solo el acento de tu paleta "+MEE_IT[E.th].n+". El primero lo quita.":"Botones, pestañas y casillas. El primero es el original."),sw2);
+    const gl=el("div",{class:"glyphs"}),ci=iconOf();
+    ICON_GLYPHS.forEach(g=>gl.append(el("button",{type:"button","aria-label":"Ícono "+g,"aria-pressed":String(g===ci.g),style:"--gc:"+ICON_COLORS[ci.c],onclick:()=>setIcon(g,ci.c)},ic(g))));
+    const gc=el("div",{class:"swatches"});ICON_COLORS.forEach((c,i)=>gc.append(el("button",{type:"button",class:"sw",style:"--c:"+c,"aria-label":"Color de ícono "+(i+1),"aria-pressed":String(i===ci.c),onclick:()=>setIcon(ci.g,i)})));
+    sec.append(card(ci.g,"Ícono de la app",NATIVE?"El mismo en el botón de Inicio y en el ícono de tu celular.":"El del botón de Inicio (en la app de Android también cambia el ícono del celular)."),gl,gc);
+    sec.append(card("moon","Tema","Claro, oscuro o el mismo que tu celular.",segPick([["auto","Auto"],["light","Claro"],["dark","Oscuro"]],look.theme||"auto",v=>{look.theme=v;lsSet(LOOK_K,look);applyLook()})));
+    sec.append(card("bolt","Neones y sombras","Brillo neón y sombras suaves en botones y tarjetas.",sw_("fx","Neones y sombras")));
+    sec.append(card("repeat","Animaciones","Transiciones suaves al cambiar de sección y abrir ventanas.",sw_("anim","Animaciones")));
+    sec.append(card("mic","Efectos de sonido","Elige cómo suena cada cosa: hay 13 opciones para cada una y muchas más se desbloquean en Mee.",sw_("sfx","Efectos de sonido"),
+      el("button",{class:"btn ghost",type:"button",onclick:()=>{Object.keys(SFX).forEach((x,i)=>setTimeout(()=>sfx(x,true),i*650))}},"Oír")));
+    const sl=el("div",{class:"sndlist"});
+    Object.keys(SFX).forEach(k=>sl.append(el("button",{class:"sndrow",type:"button",onclick:()=>openSoundPicker(k)},el("span",{class:"l",text:SFX_NAMES[k]}),el("b",{text:SFX[k][sfxPick(k)][0]}),ic("down"))));
+    sl.append(el("button",{class:"sndrow",type:"button",onclick:()=>openSoundPicker("alarm")},el("span",{class:"l"},ic("bell"),"Alarma de los workflows"),el("b",{text:alarmLabel()}),ic("down")));
+    sec.append(sl);
+    main.append(sec)}
+function renderSettings(main){
+  const tab=["notif","profile"].includes(ui.setTab)?ui.setTab:"notif";
+  const sec=el("section",{class:"sec settings"});
+  const card=setCard;
+  sec.append(el("div",{class:"seg settabs",role:"tablist"},...[["notif","Notificaciones","bell"],["profile","Perfil","user"]].map(([v,l,i])=>
     el("button",{type:"button",role:"tab","aria-pressed":String(v===tab),onclick:()=>{ui.setTab=v;saveUi();if(settingsRefresh)settingsRefresh()}},ic(i),l))));
   {const uc=updateCard(card);if(uc)sec.append(uc)}
   if(tab==="notif"&&NATIVE){
@@ -1878,29 +1956,6 @@ function renderSettings(main){
     sec.append(card("alert","Tareas vencidas","Cada 2 días, una ventana (y en la app de Android una notificación aparte) con lo que se te pasó, para completarlo o reagendarlo.",
       el("button",{class:"btn ghost",type:"button",onclick:()=>openOverdueModal(true)},"Ver"),swBtn(prefs.overdueOn!==false,"Recordatorio de tareas vencidas",v=>{prefs.overdueOn=v;savePrefs({overdueOn:v});nativeSoon()})));
     sec.append(card("flame","Avisos de Mee","Tu racha en riesgo, misiones del día y subidas de nivel.",swBtn(prefs.meeOn!==false,"Avisos de Mee",v=>{prefs.meeOn=v;savePrefs({meeOn:v});nativeSoon()})));
-  }
-  if(tab==="look"){
-    const E=meeEquip(),nOwn=MEE_ITEMS.filter(x=>x.how!=="C"&&meeOwns(x.id)).length,nTot=MEE_ITEMS.filter(x=>x.how!=="C").length;
-    sec.append(card("star","Tu colección",nOwn+" de "+nTot+" desbloqueados: colores, fondos, botones, tarjetas, transiciones, marcos y sonidos.",el("button",{class:"btn",type:"button",onclick:()=>{const b=document.querySelector("dialog.modal .mx");if(b)b.click();ui.colTab="all";meeCollection()}},"Abrir")));
-    const sw_=(k,label)=>swBtn(look[k],label,v=>{look[k]=v;lsSet(LOOK_K,look);applyLook();if(k==="sfx"&&v)sfx("toggle")});
-    const sw2=el("div",{class:"swatches"});
-    ["",...ACCENTS].forEach(c=>sw2.append(el("button",{type:"button",class:"sw"+(c?"":" def"),style:c?"--c:"+c:null,"aria-label":c?"Color "+c:"Color original","aria-pressed":String((look.accent||"")===c),
-      onclick:()=>{look.accent=c;lsSet(LOOK_K,look);applyLook();if(settingsRefresh)settingsRefresh()}})));
-    const free=el("input",{type:"color",value:look.accent||"#1f6f5c","aria-label":"Otro color"});free.addEventListener("change",()=>{look.accent=free.value;lsSet(LOOK_K,look);applyLook();if(settingsRefresh)settingsRefresh()});sw2.append(free);
-    sec.append(card("palette","Color de acento",E.th?"Cambia solo el acento de tu paleta "+MEE_IT[E.th].n+". El primero lo quita.":"Botones, pestañas y casillas. El primero es el original."),sw2);
-    const gl=el("div",{class:"glyphs"}),ci=iconOf();
-    ICON_GLYPHS.forEach(g=>gl.append(el("button",{type:"button","aria-label":"Ícono "+g,"aria-pressed":String(g===ci.g),style:"--gc:"+ICON_COLORS[ci.c],onclick:()=>setIcon(g,ci.c)},ic(g))));
-    const gc=el("div",{class:"swatches"});ICON_COLORS.forEach((c,i)=>gc.append(el("button",{type:"button",class:"sw",style:"--c:"+c,"aria-label":"Color de ícono "+(i+1),"aria-pressed":String(i===ci.c),onclick:()=>setIcon(ci.g,i)})));
-    sec.append(card(ci.g,"Ícono de la app",NATIVE?"El mismo en el botón de Inicio y en el ícono de tu celular.":"El del botón de Inicio (en la app de Android también cambia el ícono del celular)."),gl,gc);
-    sec.append(card("moon","Tema","Claro, oscuro o el mismo que tu celular.",segPick([["auto","Auto"],["light","Claro"],["dark","Oscuro"]],look.theme||"auto",v=>{look.theme=v;lsSet(LOOK_K,look);applyLook()})));
-    sec.append(card("bolt","Neones y sombras","Brillo neón y sombras suaves en botones y tarjetas.",sw_("fx","Neones y sombras")));
-    sec.append(card("repeat","Animaciones","Transiciones suaves al cambiar de sección y abrir ventanas.",sw_("anim","Animaciones")));
-    sec.append(card("mic","Efectos de sonido","Elige cómo suena cada cosa: hay 13 opciones para cada una y muchas más se desbloquean en Mee.",sw_("sfx","Efectos de sonido"),
-      el("button",{class:"btn ghost",type:"button",onclick:()=>{Object.keys(SFX).forEach((x,i)=>setTimeout(()=>sfx(x,true),i*650))}},"Oír")));
-    const sl=el("div",{class:"sndlist"});
-    Object.keys(SFX).forEach(k=>sl.append(el("button",{class:"sndrow",type:"button",onclick:()=>openSoundPicker(k)},el("span",{class:"l",text:SFX_NAMES[k]}),el("b",{text:SFX[k][sfxPick(k)][0]}),ic("down"))));
-    sl.append(el("button",{class:"sndrow",type:"button",onclick:()=>openSoundPicker("alarm")},el("span",{class:"l"},ic("bell"),"Alarma de los workflows"),el("b",{text:alarmLabel()}),ic("down")));
-    sec.append(sl);
   }
   if(tab==="profile")renderProfile(sec,card);
   main.append(sec);
@@ -2892,7 +2947,7 @@ function renderDash(main){
 
   const mm=meeMini();if(mm)main.append(mm);
   if(eb)main.append(eb);
-  const nb=nativeBanner();if(nb)main.append(nb);
+  const nb=nativeBanner();if(nb)main.append(nb);const cb=catBanner();if(cb)main.append(cb);
   /* siguientes pasos: carrusel con todos los proyectos que tienen paso en curso */
   const focus=list.filter(p=>p.next).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   if(focus.length)main.append(stepCarousel(focus));
@@ -2991,26 +3046,48 @@ function openSoundPicker(kind){
     const more=isA&&NATIVE?el("button",{class:"btn ghost",type:"button",style:"width:100%",onclick:()=>{close();nCall("pickAlarmSound")}},ic("music"),"Elegir otro sonido de mi celular…"):null;
     d.append(el("div",{class:"mbody"},el("h3",{text:isA?"Sonido de la alarma":SFX_NAMES[kind]}),
       el("p",{class:"note",text:isA?"Suena al terminar cada estación de tu workflow, hasta que la detengas. Toca uno para oírlo.":"Toca una opción para oírla; se queda la que elijas."}),list,more,
-      el("div",{class:"mfoot"},el("button",{class:"btn",type:"button",onclick:()=>{close();if(settingsRefresh)settingsRefresh();if(ui.view==="wb")forceRender()}},"Listo"))));
+      el("div",{class:"mfoot"},el("button",{class:"btn",type:"button",onclick:()=>{close();if(settingsRefresh)settingsRefresh();if(ui.view==="wb"||ui.view==="mee")forceRender()}},"Listo"))));
     const sel=list.querySelector(".sopt.on");if(sel)setTimeout(()=>sel.scrollIntoView({block:"nearest"}),50);
   });
 }
-window.TB_alarmSound=()=>{if(settingsRefresh)settingsRefresh();if(ui.view==="wb")forceRender();toast("Alarma: "+alarmLabel())};
+window.TB_alarmSound=()=>{if(settingsRefresh)settingsRefresh();if(ui.view==="wb"||ui.view==="mee")forceRender();toast("Alarma: "+alarmLabel())};
 /* ---------- WORKBLOCKS: un workflow de estaciones con cronómetro, una tras otra ----------
    wb = {name, createdAt, defAt, st:[{id,name,sec,min}]  (sec = duración en segundos; las viejas solo traen min), run:{i, s, end, left}}
    s: "idle" (antes de empezar: se puede editar) · "run" · "pause" · "ready" (terminó una, espera que inicies la siguiente) · "done"
-   El workflow (nombre y estaciones) se guarda también en tu cuenta; el cronómetro va solo en este aparato. */
-const WB_K="tablero.wb";
+   Todo (estaciones y cronómetro) va también en tu cuenta (prefs.wb): lo que haces en un aparato se ve en los demás.
+   "at" = último cambio hecho a mano; gana el más nuevo. Que una estación termine no es un cambio a mano: cada aparato lo calcula solo. */
+const WB_K="tablero.wb",WBD_K="tablero.wbdel",WBOLD_K="tablero.wbold";
 let wb=lsGet(WB_K,null);if(wb&&(!wb.run||!Array.isArray(wb.st)))wb=Object.assign({st:[]},wb,{run:{i:0,s:"idle"}});
+if(wb&&!wb.at&&wb.run.s!=="idle"){wb.at=Date.now();lsSet(WB_K,wb)}
+let wbFx="",wbWait=0;const wbSeen=new Set(wb?wb.st.map(x=>x.id):[]);
 let wbJust=-1,wbLoopT=0,wbRingT=0,wbRinging=false;
 function wbTitle(){if(!wb)return"";const d=new Date(wb.createdAt||Date.now());return (wb.name||"Workflow")+" - "+d.getDate()+" "+MES[d.getMonth()]+(d.getFullYear()!==today().getFullYear()?" "+d.getFullYear():"")}
-function wbSave(def){if(wb){if(def)wb.defAt=Date.now();lsSet(WB_K,wb)}else lsSet(WB_K,null);
-  if(def&&fs&&user)savePrefs({wb:wb?{name:wb.name,createdAt:wb.createdAt,defAt:wb.defAt,st:wb.st}:null});wbNative()}
-/* si editaste el workflow en otro aparato, se trae (solo si aquí no está corriendo) */
-function wbAdopt(p){const r=p&&p.wb;if(r===undefined)return;
-  if(r===null){if(wb&&wb.run.s==="idle"&&(p.wbDel||0)>(wb.defAt||0)){wb=null;lsSet(WB_K,null);wbNative()}return}
-  if(!r||!Array.isArray(r.st))return;
-  if(!wb||((r.defAt||0)>(wb.defAt||0)&&wb.run.s==="idle")){wb=Object.assign({},r,{run:wb&&wb.createdAt===r.createdAt?wb.run:{i:0,s:"idle"}});lsSet(WB_K,wb);wbNative()}}
+const wbAt=w=>w?Math.max(Number(w.at)||0,Number(w.defAt)||0,Number(w.createdAt)||0):0;
+/* guarda; "local" = no es un cambio a mano (no se sube) */
+function wbSave(def,local){
+  if(wb){if(!local){wb.at=Math.max(Date.now(),wbAt(wb)+1);if(def)wb.defAt=wb.at}lsSet(WB_K,wb)}
+  else{lsSet(WB_K,null);if(!local)lsSet(WBD_K,Date.now())}
+  if(!local)wbPush();wbNative()}
+function wbPush(){if(!fs||!user)return;if(!wb){savePrefs({wb:null,wbDel:Number(lsGet(WBD_K,0))||Date.now()});return}
+  const r=wb.run,n=v=>v==null?null:v;/* los vacíos van como null: al unir, Firestore no borra lo que falta */
+  savePrefs({wb:JSON.parse(JSON.stringify({name:wb.name||"Workflow",createdAt:wb.createdAt||wbAt(wb),defAt:wb.defAt||wbAt(wb),at:wbAt(wb),st:wb.st,run:{i:r.i||0,s:r.s,end:r.end||0,left:n(r.left),pend:n(r.pend),off:!!r.off}}))})}
+/* un workflow distinto que estaba en este aparato no se pierde al llegar otro: queda aquí para volver a usarlo */
+function wbStash(w){if(!w||!w.st.length)return;const L=(lsGet(WBOLD_K,[])||[]).filter(x=>x.createdAt!==w.createdAt);L.unshift(Object.assign({},w,{run:{i:0,s:"idle"}}));lsSet(WBOLD_K,L.slice(0,8))}
+/* llega lo de tu cuenta: si es más nuevo que lo de aquí se usa; si lo de aquí es más nuevo, se sube */
+function wbAdopt(p,srv){if(!p)return;const r=p.wb&&Array.isArray(p.wb.st)?p.wb:null,R=r?wbAt(r):Number(p.wbDel)||0,L=wb?wbAt(wb):Number(lsGet(WBD_K,0))||0;
+  if(R===L)return;if(R<L){if(srv)wbPush();return}
+  /* si estás editando una estación, espera a que cierres la ventana */
+  clearTimeout(wbWait);if(ui.view==="wb"&&!wbPop&&document.querySelector("dialog.modal[open]")){wbWait=setTimeout(()=>wbAdopt(prefs,false),1200);return}
+  const old=wb;
+  if(!r){wb=null;lsSet(WBD_K,R)}
+  else{const same=old&&old.createdAt===r.createdAt,q=r.run&&(Number(r.at)||0)>=(Number(r.defAt)||0)?r.run:same&&old.run.s==="idle"?old.run:null,run={i:0,s:"idle"};
+    if(q&&["run","pause","ready","done"].includes(q.s)&&r.st.length){run.s=q.s;run.i=Math.min(r.st.length-1,Math.max(0,q.i|0));if(q.s==="run")run.end=Number(q.end)||Date.now();if(q.s==="pause")run.left=Number(q.left)||0;if(q.pend!=null&&r.st[q.pend])run.pend=q.pend;if(q.off)run.off=true}
+    if(old&&!same)wbStash(old);
+    wb={name:r.name,createdAt:r.createdAt,defAt:r.defAt,at:R,st:JSON.parse(JSON.stringify(r.st)),run};
+    const a=old&&old.run.s,b=run.s;wbFx=same&&a!==b?(b==="run"?(a==="pause"?"resume":a==="ready"?"next":"start"):b==="pause"?"pause":""):""}
+  lsSet(WB_K,wb);wbJust=-1;
+  if(!wb||wb.run.pend==null)wbPopClose();if((!wb||wb.run.pend==null||wb.run.off)&&wbIsRinging())wbStopAlarm();
+  wbNative();if(ui.view==="wb")forceRender()}
 const wbCur=()=>wb&&wb.st[wb.run.i];
 /* duración de una estación: "sec" (nuevo, con segundos) o "min" (las que ya existían) */
 const wbMs=x=>x?(Number(x.sec)>0?Number(x.sec):Math.max(1,Number(x.min)||0)*60)*1000:0;
@@ -3024,9 +3101,9 @@ function wbNative(){if(!NATIVE)return;const r=wb&&wb.run,c=wbCur(),n=wb&&wb.st[(
   nCall("wbSync",JSON.stringify(wb?{title:wbTitle(),s:r.s,i:r.i,total:wb.st.length,name:c?c.name:"",next:n?n.name:"",end:r.end||0,left:r.s==="pause"?r.left:0}:{s:"none"}))}
 /* revisa si ya acabó la estación en curso */
 function wbTick(){if(!wb||wb.run.s!=="run"||Date.now()<wb.run.end)return false;
-  const r=wb.run;wbJust=r.i;r.pend=r.i;r.end=0;
+  const r=wb.run,late=Date.now()-r.end;wbJust=r.i;r.pend=r.i;r.end=0;delete r.off;
   if(r.i+1<wb.st.length){r.i++;r.s="ready"}else r.s="done";
-  wbSave(false);wbAlarm();setTimeout(wbPopup,50);return true}
+  wbSave(false,true);if(NATIVE||late<90000)wbAlarm();setTimeout(wbPopup,50);return true}
 /* alarma: en la app de Android suena la del celular (hasta que la detengas); en el navegador, aquí mismo */
 let wbAudio=null;
 function wbAlarm(){wbRinging=true;if(NATIVE)return;stopSoundPreview();try{if(wbAudio)wbAudio.pause();wbAudio=new Audio(alarmFile(alarmCur().id));wbAudio.loop=true;wbAudio.play().catch(()=>{
@@ -3037,15 +3114,15 @@ const wbIsRinging=()=>NATIVE?!!nCall("wbRinging"):wbRinging;
 function wbStopLoop(){clearInterval(wbLoopT);wbLoopT=0}
 /* revisión cada segundo mientras haya algo corriendo (aunque estés en otra sección) */
 setInterval(()=>{if(wbTick()&&ui.view==="wb")forceRender()},1000);
-function wbDo(act){if(!wb)return;const r=wb.run,c=wbCur();
-  if(act==="start"){if(!c)return;if(r.s==="idle")r.i=0;const cc=wbCur();r.s="run";r.end=Date.now()+wbMs(cc);delete r.left;sfx("toggle")}
+function wbDo(act){if(!wb)return;const r=wb.run,c=wbCur(),was=r.s;
+  if(act==="start"){if(!c)return;if(r.s==="idle")r.i=0;const cc=wbCur();r.s="run";r.end=Date.now()+wbMs(cc);delete r.left;delete r.pend;delete r.off;sfx("toggle")}
   else if(act==="pause"&&r.s==="run"){r.left=Math.max(0,r.end-Date.now());r.s="pause";r.end=0}
   else if(act==="resume"&&r.s==="pause"){r.end=Date.now()+r.left;r.s="run";delete r.left}
   else if(act==="stop"||act==="repeat"){wb.run={i:0,s:"idle"};wbStopAlarm();wbPopClose()}
-  wbJust=-1;wbSave(false);forceRender()}
+  wbFx={start:was==="ready"?"next":"start",pause:"pause",resume:"resume"}[act]||"";wbJust=-1;wbSave(false);forceRender()}
 function wbDelete(){confirmBox("¿Borrar el workflow?","Se borra "+wbTitle()+" con sus estaciones. Después puedes crear uno nuevo.","Borrar",()=>{
-  wb=null;wbStopAlarm();if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("trash");forceRender();toast("Workflow borrado")},true)}
-function wbFinish(){wb=null;wbStopAlarm();if(fs&&user)savePrefs({wb:null,wbDel:Date.now()});wbSave(false);sfx("check");forceRender();toast("¡Workflow terminado! Buen trabajo")}
+  wb=null;wbStopAlarm();wbSave(false);sfx("trash");forceRender();toast("Workflow borrado")},true)}
+function wbFinish(){wb=null;wbStopAlarm();wbSave(false);sfx("check");forceRender();toast("¡Workflow terminado! Buen trabajo")}
 /* selector de tiempo digital: horas, minutos y segundos.
    Se escribe en cada casilla (con 2 dígitos salta sola a la siguiente) o con las flechitas (dejarlas presionadas va más rápido) */
 function timePicker(sec0){
@@ -3092,13 +3169,13 @@ function openStationModal(st){
       el("button",{class:"btn ghost",type:"button",onclick:()=>openWbTaskPicker(sel,v=>{sel=v;paintAtt()})},ic("tasks"),xs.length?"Cambiar tareas ("+xs.length+")":"Adjuntar tareas"))};paintAtt();
     const save=()=>{const n=nm.value.trim(),sec=tp.get();if(!n){nm.focus();toast("Ponle nombre a la estación");return}if(!(sec>=1)){tp.first.focus();toast("Pon un tiempo mayor a cero");return}
       const min=Math.max(1,Math.round(sec/60)),tasks=sel.filter(x=>wbRefInfo(x));
-      if(st){st.name=n;st.sec=sec;st.min=min;st.tasks=tasks}else wb.st.push({id:"s-"+uid(),name:n,sec,min,tasks});wbSave(true);close();forceRender()};
+      const cur=st&&wb&&wb.st.find(x=>x.id===st.id);if(!wb){close();return}if(cur){cur.name=n;cur.sec=sec;cur.min=min;cur.tasks=tasks}else wb.st.push({id:"s-"+uid(),name:n,sec,min,tasks});wbSave(true);close();forceRender()};
     nm.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tp.first.focus()}});
     tp.last.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tp.last.blur();save()}});
     d.append(el("div",{class:"mbody"},el("h3",{text:st?"Editar estación":"Nueva estación"}),el("label",{class:"lbl",text:"Nombre"}),nm,
       el("label",{class:"lbl",text:"Tiempo del cronómetro"}),tp.el,quick,
       el("span",{class:"lbl",text:"Tareas para esta estación (opcional)"}),attBox,
-      el("div",{class:"mfoot"},st?el("button",{class:"btn danger",type:"button",onclick:()=>{close();confirmBox("¿Quitar "+st.name+"?","","Quitar",()=>{wb.st=wb.st.filter(x=>x!==st);wbSave(true);forceRender()},true)}},"Quitar"):null,
+      el("div",{class:"mfoot"},st?el("button",{class:"btn danger",type:"button",onclick:()=>{close();confirmBox("¿Quitar "+st.name+"?","","Quitar",()=>wbDrop(st),true)}},"Quitar"):null,
         el("button",{class:"btn ghost",type:"button",onclick:close},"Cancelar"),el("button",{class:"btn",type:"button",onclick:save},st?"Guardar":"Agregar"))));
   });
 }
@@ -3147,29 +3224,43 @@ function openWbTaskPicker(sel0,onDone){
 let wbPop=null;
 function wbPopClose(){if(wbPop){const p=wbPop;wbPop=null;clearInterval(p.t);p.close()}}
 function wbAck(){if(!wb||wb.run.pend==null)return;const stn=wb.st[wb.run.pend];delete wb.run.pend;wbSave(false);meeLogWb(stn);if(ui.view==="wb")forceRender();else render()}
-function wbPopup(){if(!wb||wb.run.pend==null||wbPop||document.hidden)return;const stn=wb.st[wb.run.pend];if(!stn){delete wb.run.pend;wbSave(false);return}
+function wbPopup(){if(!wb||wb.run.pend==null||wbPop||document.hidden)return;const stn=wb.st[wb.run.pend];if(!stn){delete wb.run.pend;wbSave(false,true);return}
   modal((d,close)=>{d.classList.add("wbpop");const body=el("div",{class:"mbody"});d.append(body);let phase="";
     const done=()=>{wbStopAlarm();sfx("check",true);wbPopClose();wbAck()};
-    const paint=()=>{const ring=wbIsRinging(),ph=ring?"ring":"done";if(ph===phase&&ph==="ring")return;phase=ph;
+    const paint=()=>{const ring=wbIsRinging(),ph=ring?"ring":"done";if(ph===phase&&ph==="ring")return;
+      /* apagada aquí: que también se calle en tus otros aparatos */
+      if(phase==="ring"&&ph==="done"&&wb&&wb.run.pend!=null&&!wb.run.off){wb.run.off=true;wbSave(false)}
+      const first=ph!==phase;phase=ph;
       if(ring)body.replaceChildren(el("div",{class:"wbp-ic ring"},ic("bell")),el("h3",{text:"Terminó "+stn.name}),el("p",{class:"note",text:"Tiempo cumplido. Apaga la alarma para continuar."}),
         el("button",{class:"btn big",type:"button",onclick:()=>{wbStopAlarm();paint()}},ic("bell"),"Apagar alarma"));
-      else body.replaceChildren(el("div",{class:"wbp-ic ok"},ic("check")),el("h3",{text:"¡Completo!"}),el("p",{class:"note",text:stn.name+" · "+fmtSpan(wbMs(stn))}),
-        wbTaskList(stn,()=>{phase="";paint()})||el("p",{class:"note",text:"Esta estación no tenía tareas adjuntas."}),
-        el("button",{class:"btn big",type:"button",onclick:done},ic("check"),"Completado"))};
+      else body.replaceChildren(el("div",{class:"wbp-ic ok"+(first?" go":"")},ic("check")),el("h3",{text:"¡Completo!"}),el("p",{class:"note",text:stn.name+" · "+fmtSpan(wbMs(stn))}),
+        wbTaskList(stn,()=>{phase="done";paint()})||el("p",{class:"note",text:"Esta estación no tenía tareas adjuntas."}),
+        el("button",{class:"btn big",type:"button",onclick:done},ic("check"),"Completado"));if(!ring&&first)setTimeout(()=>burst(body.querySelector(".wbp-ic")),180)};
     paint();
-    wbPop={close,t:setInterval(paint,800)};
+    wbPop={close,t:setInterval(()=>{if(phase==="ring")paint()},800)};
     d.addEventListener("close",()=>{if(wbPop&&wbPop.close===close){clearInterval(wbPop.t);wbPop=null;wbStopAlarm();wbAck()}});
   });
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{wbTick();wbPopup()},300)});
+/* reloj que rueda: solo se mueve el número que cambió */
+function wbClock(node,txt){if(!node||node.dataset.v===txt)return;const old=node.dataset.v||"";node.dataset.v=txt;
+  if(!look.anim||old.length!==txt.length||document.hidden){node.replaceChildren(...[...txt].map(c=>el("span",{class:"dg"+(c===":"?" sep":"")},el("b",{text:c}))));return}
+  [...txt].forEach((c,i)=>{if(old[i]===c)return;const d=node.children[i],n=el("b",{class:"in",text:c}),o=d.lastElementChild;d.querySelectorAll(".out").forEach(x=>x.remove());o.className="out";d.append(n);setTimeout(()=>o.remove(),320)})}
+/* una estación se encoge antes de irse */
+function wbDrop(x){const go_=()=>{wb.st=wb.st.filter(y=>y.id!==x.id);wbSave(true);forceRender()},n=document.querySelector('.wbs[data-id="'+x.id+'"]');
+  if(!look.anim||!n){go_();return}n.style.height=n.offsetHeight+"px";void n.offsetHeight;n.classList.add("bye");setTimeout(go_,280)}
+function wbOldList(){const L=(lsGet(WBOLD_K,[])||[]).filter(x=>x&&Array.isArray(x.st)&&(!wb||x.createdAt!==wb.createdAt));if(!L.length)return null;
+  return el("section",{class:"sec"},el("div",{class:"sec-h"},el("h2",{text:"Guardados en este aparato"})),...L.map(x=>setCard("timer",x.name||"Workflow",x.st.length+" estacion"+(x.st.length===1?"":"es")+" · "+fmtSpan(x.st.reduce((a,y)=>a+wbMs(y),0)),
+    el("button",{class:"btn ghost",type:"button",onclick:()=>{wbStash(wb);lsSet(WBOLD_K,(lsGet(WBOLD_K,[])||[]).filter(y=>y.createdAt!==x.createdAt));wb=Object.assign({},x,{run:{i:0,s:"idle"}});wbSave(true);forceRender()}},"Usar"),
+    el("button",{class:"ibtn",type:"button","aria-label":"Borrar "+(x.name||"workflow"),onclick:()=>confirmBox("¿Borrar "+(x.name||"este workflow")+"?","Solo está guardado en este aparato.","Borrar",()=>{lsSet(WBOLD_K,(lsGet(WBOLD_K,[])||[]).filter(y=>y.createdAt!==x.createdAt));forceRender()},true)},ic("x")))))}
 function renderWorkblocks(main){
-  wbTick();
+  wbTick();const fx=wbFx;wbFx="";
   if(!wb){const inp=el("input",{type:"text",maxlength:"40",placeholder:"Nombre del workflow (ej. Mañana de foco)"});
     const mk=()=>{const n=inp.value.trim();if(!n){inp.focus();toast("Ponle nombre al workflow");return}wb={name:n,createdAt:Date.now(),st:[],run:{i:0,s:"idle"}};wbSave(true);forceRender();openStationModal()};
     inp.addEventListener("keydown",e=>{if(e.key==="Enter")mk()});
     main.append(el("section",{class:"wbempty"},el("h2",{text:"Tu workflow de workblocks"}),
       el("p",{class:"note",text:"Un workflow son bloques de foco uno tras otro: cada estación tiene su nombre y su cronómetro. Al terminar una suena una alarma y tú decides cuándo empezar la siguiente. Solo hay un workflow a la vez."}),
-      inp,el("button",{class:"btn big",type:"button",onclick:mk},ic("plus"),"Crear workflow")));return}
+      inp,el("button",{class:"btn big",type:"button",onclick:mk},ic("plus"),"Crear workflow")));const ol=wbOldList();if(ol)main.append(ol);return}
   const r=wb.run,total=wb.st.reduce((a,x)=>a+wbMs(x),0),edit=r.s==="idle";
   const nmBtn=edit?el("button",{class:"ibtn",type:"button","aria-label":"Cambiar nombre",onclick:()=>{
     modal((d,close)=>{const i=el("input",{type:"text",maxlength:"40",value:wb.name});const ok=()=>{const v=i.value.trim();if(!v)return;wb.name=v;wbSave(true);close();forceRender()};i.addEventListener("keydown",e=>{if(e.key==="Enter")ok()});
@@ -3181,23 +3272,24 @@ function renderWorkblocks(main){
   const fc=wbCur();
   if(fc&&(r.s==="run"||r.s==="pause"||r.s==="ready")){const pr=r.s==="ready"?0:Math.round((1-wbLeft()/wbMs(fc))*1000)/10;
     const tl=wbTaskList(fc);
-    main.append(el("section",{class:"wbfocus"+(r.s==="pause"?" paused":"")+(r.s==="ready"?" ready":""),id:"wbFocus",style:"--pr:"+pr},
-      el("div",{class:"wbf-top"},el("div",{class:"wbf-c"},el("span",{class:"n",text:String(r.i+1)}),el("small",{text:"de "+wb.st.length})),
-        el("div",{class:"wbf-i"},el("small",{text:r.s==="ready"?"Siguiente estación":r.s==="pause"?"En pausa":"En curso"}),el("b",{class:"nm",text:fc.name}),el("span",{class:"wbtime",id:"wbTime",text:fmtClock(wbLeft())}))),
+    main.append(el("section",{class:"wbfocus"+(r.s==="pause"?" paused":"")+(r.s==="ready"?" ready":"")+(fx?" fx-"+fx:r.s==="ready"&&wbJust>=0?" fx-wait":""),id:"wbFocus",style:"--pr:"+pr},
+      el("div",{class:"wbf-top"},el("div",{class:"wbf-c"},el("i",{class:"rip","aria-hidden":"true"}),el("span",{class:"n",text:String(r.i+1)}),el("small",{text:"de "+wb.st.length})),
+        el("div",{class:"wbf-i"},el("small",{text:r.s==="ready"?"Siguiente estación":r.s==="pause"?"En pausa":"En curso"}),el("b",{class:"nm",text:fc.name}),el("span",{class:"wbtime",id:"wbTime"}))),
       tl?el("div",{class:"wbf-t"},el("span",{class:"lbl",text:"Tareas de esta estación"}),tl):null,
       el("button",{class:"chip wbf-add",type:"button",onclick:()=>openWbTaskPicker(wbTasksOf(fc),v=>{fc.tasks=v;wbSave(true);forceRender()})},ic("plus"),tl?"Cambiar tareas":"Adjuntar tareas")))}
+  wbClock(main.querySelector("#wbTime"),fmtClock(wbLeft()));if(fx==="start"||fx==="next"){const c=main.querySelector(".wbf-c");setTimeout(()=>burst(c),240)}
   // el workflow, grande, de arriba hacia abajo
   const T=el("section",{class:"wbt"});
   wb.st.forEach((x,k)=>{const done=r.s==="done"||k<r.i,cur=!done&&k===r.i&&r.s!=="idle";
-    const row=el("div",{class:"wbs"+(done?" done":"")+(cur?" cur":"")+(cur&&r.s==="pause"?" paused":"")+(k===wbJust?" just":"")+(cur&&wbJust===k-1?" pop":"")});
+    const row=el("div",{class:"wbs"+(done?" done":"")+(cur?" cur":"")+(cur&&r.s==="pause"?" paused":"")+(k===wbJust?" just":"")+(cur&&wbJust===k-1?" pop":"")+(cur&&fx?" fx-"+fx:"")+(wbSeen.has(x.id)?"":" new")+(r.s==="done"&&wbJust>=0?" wave":""),"data-id":x.id,style:"--i:"+k});wbSeen.add(x.id);
     row.append(el("span",{class:"ln"},el("i")),el("span",{class:"wbn"},done?ic("check"):el("span",{text:String(k+1)})),
       el("span",{class:"nm"},el("b",{text:x.name}),el("small",{text:fmtSpan(wbMs(x))+(cur&&r.s==="ready"?" · lista para iniciar":"")})));
     const na=wbTasksOf(x).filter(wbRefInfo).length;if(na){const sm=row.querySelector(".nm small");if(sm)sm.textContent+=" · "+na+" tarea"+(na>1?"s":"")}
-    if(cur)row.append(el("span",{class:"wbtime sm",id:"wbTimeRow",text:fmtClock(wbLeft())}));
+    if(cur)row.append(el("span",{class:"wbtime sm",id:"wbTimeRow"}));
     else if(edit)row.append(el("span",{class:"ed"},el("button",{class:"ibtn",type:"button","aria-label":"Editar "+x.name,onclick:()=>openStationModal(x)},ic("pencil")),
-      el("button",{class:"ibtn",type:"button","aria-label":"Quitar "+x.name,onclick:()=>confirmBox("¿Quitar "+x.name+"?","","Quitar",()=>{wb.st=wb.st.filter(y=>y!==x);wbSave(true);forceRender()},true)},ic("x"))));
+      el("button",{class:"ibtn",type:"button","aria-label":"Quitar "+x.name,onclick:()=>confirmBox("¿Quitar "+x.name+"?","","Quitar",()=>wbDrop(x),true)},ic("x"))));
     else row.append(el("span",{class:"note",text:done?"hecha":""}));
-    if(cur){const pr=()=>{const c=wbCur();return c?Math.round((1-wbLeft()/(wbMs(c)))*1000)/10:0};row.style.setProperty("--pr",pr())}
+    if(cur){const pr=()=>{const c=wbCur();return c?Math.round((1-wbLeft()/(wbMs(c)))*1000)/10:0};row.style.setProperty("--pr",pr());wbClock(row.querySelector("#wbTimeRow"),fmtClock(wbLeft()))}
     T.append(row)});
   if(!wb.st.length)T.append(el("p",{class:"note",text:"Agrega tu primera estación con el botón de abajo."}));
   main.append(T);
@@ -3222,8 +3314,10 @@ function renderWorkblocks(main){
   if(r.s!=="idle"&&!NATIVE)main.append(el("p",{class:"note",text:"En el navegador la alarma solo suena con la página abierta. En la app de Android suena aunque la cierres."}));
   // reloj en vivo (sin repintar todo)
   wbStopLoop();if(r.s==="idle"||r.s==="ready")wbLoopT=setInterval(()=>{const t=$("wbEnd");if(!t){wbStopLoop();return}const e=wbEndAt();t.textContent=e?hm(e):"—"},15000);
-  if(r.s==="run")wbLoopT=setInterval(()=>{const t=$("wbTime");if(!t){wbStopLoop();return}const c2=wbCur(),txt=fmtClock(wbLeft()),pr=c2?Math.round((1-wbLeft()/(wbMs(c2)))*1000)/10:0;t.textContent=txt;
-    const tr=$("wbTimeRow");if(tr){tr.textContent=txt;const row=tr.closest(".wbs");if(row)row.style.setProperty("--pr",pr)}const f=$("wbFocus");if(f)f.style.setProperty("--pr",pr)},500);
+  if(r.s==="run")wbLoopT=setInterval(()=>{const t=$("wbTime");if(!t){wbStopLoop();return}const c2=wbCur(),txt=fmtClock(wbLeft()),pr=c2?Math.round((1-wbLeft()/(wbMs(c2)))*1000)/10:0;wbClock(t,txt);
+    const tr=$("wbTimeRow");if(tr){wbClock(tr,txt);const row=tr.closest(".wbs");if(row)row.style.setProperty("--pr",pr)}const f=$("wbFocus");if(f)f.style.setProperty("--pr",pr)},500);
+  if(edit){const ol=wbOldList();if(ol)main.append(ol)}
+  if(r.s==="done"&&wbJust>=0&&look.anim)confettiIn(main.querySelector(".wbdone"),30);
   if(wbJust>=0)setTimeout(()=>{wbJust=-1},1500);
 }
 /* nombre para el saludo: el que pongas en Ajustes, o el primero de tu cuenta de Google */
@@ -4242,10 +4336,38 @@ function setFrame(n,id){const k=id?id.slice(3):"",u=k&&frImg(k);if(!k){delete n.
 
 /* ---------- piezas visuales ---------- */
 const coinEl=(n,cls)=>el("span",{class:"coins"+(cls?" "+cls:"")},ic("coin"),el("b",{text:Number(n).toLocaleString("es-MX")}));
-const ckSvg=k=>({hojas:["#6fae5a","#4d8f4a","#c9a13b"],petalos:["#f8b9cd","#fbd3e0","#ef8fb0"],confeti:["#e5602b","#2f7fd1","#f0b429","#2e9e6a"],burbujas:["#7cc7ea","#bfe6f7"],ondas:["var(--accent)"],estrellas:["#f6c945","#ffe9a3"],nieve:["#a9d8ef","#dff1fa"],monedas:["#f0b429","#d99a1c"],plumas:["#48a3a8","#2b6f8f","#cfe3dc"],tinta:["var(--fg)"],chispas:["#ffb02e","#ff7a1a","#ffe08a"]}[k]||["var(--accent)"]);
+const ckSvg=k=>({hojas:["#6fae5a","#4d8f4a","#c9a13b"],petalos:["#f8b9cd","#fbd3e0","#ef8fb0"],confeti:["#e5602b","#2f7fd1","#f0b429","#2e9e6a"],burbujas:["#7cc7ea","#bfe6f7"],ondas:["var(--accent)"],estrellas:["#f6c945","#ffe9a3"],nieve:["#a9d8ef","#dff1fa"],monedas:["#f0b429","#d99a1c"],plumas:["#48a3a8","#2b6f8f","#cfe3dc"],tinta:["var(--fg)"],chispas:["#ffb02e","#ff7a1a","#ffe08a"]}[k]||FX_C[k]||["var(--accent)"]);
 /* foto o dibujo con respaldo: si el celular aún no trae el archivo (APK vieja), lo toma de la web */
 const MEE_WEB="https://i7zyooko.github.io/mi-tablero/mee/";
-function meeImg(path,cls){const i=el("img",{alt:"",class:cls||null,loading:"lazy",decoding:"async",src:"mee/"+path});let t=0;i.addEventListener("error",()=>{if(!t++)i.src=MEE_WEB+path;else i.replaceWith(ic("image"))});return i}
+function meeImg(path,cls){const i=el("img",{alt:"",class:cls||null,loading:"lazy",decoding:"async",src:"mee/"+path});let t=0;i.addEventListener("error",()=>{if(!t++)meeRemote(path).then(u=>{i.src=u}).catch(()=>i.replaceWith(ic("image")));else i.replaceWith(ic("image"))});return i}
+/* archivo de la web que este aparato no trae: se baja una sola vez y queda guardado para verlo sin internet */
+const meeBlobs={};
+function meeRemote(path){return meeBlobs[path]||(meeBlobs[path]=(async()=>{const u=MEE_WEB+path;let c=null,q=null;try{c=await caches.open("tablero-mee");q=await c.match(u)}catch(e){}
+  if(!q){q=await fetch(u);if(!q.ok)throw new Error("http "+q.status);if(c)c.put(u,q.clone()).catch(()=>{})}
+  return URL.createObjectURL(await q.blob())})().catch(e=>{delete meeBlobs[path];throw e}))}
+/* segunda parte del catálogo: marcos y fichas de la colección */
+function catItems(){const nw=[];for(const x of catThings(CAT)){if(MEE_IT[x.id])continue;const p=x.id.slice(0,2),k=x.id.slice(3),t=/^(ph|pe)$/.test(p)?"av":p;if(!MEE_TYPES[t]||!/^(S|L\d+|B:.+)$/.test(x.how||""))continue;
+    if(t==="fr"){if(!x.svg)continue;if(!FRS[k])FRS[k]=()=>x.svg}
+    if((t==="th"&&!THEMES[k])||(t==="bg"&&!k.startsWith("f-")&&!BGS[k])||(t==="ck"&&!FXS[k])||(/^(bt|cd|an)$/.test(t)&&!x.css))continue;
+    const it={id:x.id,t,r:Math.min(5,Math.max(0,x.r|0)),n:x.n,how:x.how,k,lote:1};if(t==="av")it.img="a/"+k+".webp";if(t==="bg"&&k.startsWith("f-"))it.img="b/"+k.slice(2)+".webp";
+    MEE_ITEMS.push(it);MEE_IT[it.id]=it;nw.push(it)}
+  if(nw.length){ownC=null;meeCache=null}return nw}
+catItems();skinSync();
+/* el último lote: se anuncia en Inicio hasta que lo ves, y queda primero en la tienda */
+const catLast=()=>CAT&&CAT.lotes[CAT.lotes.length-1]||null,catLoteItems=l=>l?l.cosas.map(x=>MEE_IT[x.id]).filter(Boolean):[];
+const CATSEEN_K="tablero.catseen",catFresh=()=>{const l=catLast();return l&&lsGet(CATSEEN_K,"")!==l.id&&catLoteItems(l).length?l:null};
+function catSeen(){const l=catLast();if(l&&lsGet(CATSEEN_K,"")!==l.id)lsSet(CATSEEN_K,l.id)}
+function catBanner(){const l=catFresh();if(!l)return null;const n=catLoteItems(l).length;
+  return el("div",{class:"banner"},ic("star"),el("span",{text:"Llegó "+l.n+": "+n+" cosas nuevas para tu colección."}),el("button",{class:"btn",type:"button",onclick:()=>{ui.shopTab="all";meeCollection("shop")}},"Ver"),
+    el("button",{class:"ibtn",type:"button","aria-label":"Cerrar aviso",onclick:()=>{catSeen();forceRender()}},ic("x")))}
+let catAt=0;
+async function catCheck(){if(Date.now()-catAt<30*60e3||navigator.onLine===false)return;catAt=Date.now();
+  for(const u of NATIVE?[MEE_WEB+"catalogo.json","mee/catalogo.json"]:["mee/catalogo.json",MEE_WEB+"catalogo.json"])try{
+    const q=await fetch(u,{cache:"no-cache"});if(!q.ok)continue;const c=catOk(await q.json());if(!c)continue;
+    /* una copia más vieja que la que ya tengo no la reemplaza */
+    if(CAT&&c.lotes.length<CAT.lotes.length)return;if(CAT&&JSON.stringify(c)===JSON.stringify(CAT))return;
+    CAT=c;lsSet(CAT_K,c);catStyle();const nw=catItems();skinSync();applyLook();paintAvatarAll();if(nw.length){meeCheck();if(ui.view==="mee"||ui.view==="dash")render()}return}catch(e){}}
+setTimeout(catCheck,NATIVE?900:1600);document.addEventListener("visibilitychange",()=>{if(!document.hidden)catCheck()});
 function avFace(it){return it.img?meeImg(it.img):el("span",{class:"emo",style:"--g:"+rarC(it.r),text:it.v})}
 function meeFace(it,big){const t=it.t;
   if(t==="av")return el("span",{class:"avatar nopaint"+(big?" big":"")},avFace(it));
@@ -4341,7 +4463,7 @@ function meeMini(){let M;try{M=meeCompute()}catch(e){return null}const T=M.T,q=T
     el("span",{class:"mm-m"},el("span",{class:"mm-t"},el("b",{text:GRADES[T.g][0]}),el("small",{text:risk?"Faltan "+(MEE_MIN2-T.ef)+" de esfuerzo para tu racha":qd+" de "+q.length+" misiones"})),el("span",{class:"pb"},el("i",{style:"width:"+pct+"%"}))),
     coinEl(meeCoins(M)))}
 /* ---------- la sección ---------- */
-const MEE_TABS=[["today","Hoy"],["path","Camino"],["ach","Logros"],["col","Colección"],["shop","Tienda"]];
+const MEE_TABS=[["today","Hoy"],["path","Camino"],["ach","Logros"],["col","Colección"],["shop","Tienda"],["look","Estilo"]];
 function renderMee(main){let M;try{meeCache=null;M=meeCompute()}catch(e){console.warn(e);main.append(el("div",{class:"blank",text:"No pude calcular tus puntos."}));return}
   const lv=M.lv,nm=userName(),eq=meeEquip(),tab=MEE_TABS.some(x=>x[0]===ui.meeTab)?ui.meeTab:"today";
   const av=el("span",{class:"avatar big lv",style:"--lp:"+Math.round(lv.cur/lv.need*100),"data-lvl":String(lv.l)});paintAvatar(av);
@@ -4350,7 +4472,8 @@ function renderMee(main){let M;try{meeCache=null;M=meeCompute()}catch(e){console
       el("span",{class:"pb big"},el("i",{style:"width:"+Math.round(lv.cur/lv.need*100)+"%"})),el("small",{text:"Faltan "+(lv.need-lv.cur).toLocaleString("es-MX")+" XP para el nivel "+(lv.l+1)})),
     el("button",{class:"mh-c",type:"button","aria-label":"Ir a la tienda",onclick:()=>{ui.meeTab="shop";saveUi();forceRender()}},coinEl(meeCoins(M)),el("small",{text:"monedas"}))));
   main.append(el("div",{class:"seg meetabs full",role:"tablist"},...MEE_TABS.map(([v,l])=>el("button",{type:"button",role:"tab","aria-pressed":String(v===tab),onclick:()=>{if(ui.meeTab===v)return;ui.meeTab=v;saveUi();forceRender();animIn()}},l))));
-  ({today:meeToday,path:meePath,ach:meeAch,col:meeCol,shop:meeShop})[tab](main,M)}
+  ({today:meeToday,path:meePath,ach:meeAch,col:meeCol,shop:meeShop,look:meeStyle})[tab](main,M);
+  const tb=main.querySelector(".meetabs");if(tb&&tb.scrollWidth>tb.clientWidth){const on=tb.querySelector("[aria-pressed=true]");tb.scrollLeft=on.offsetLeft-tb.offsetLeft-(tb.clientWidth-on.offsetWidth)/2}}
 function meeToday(main,M){const T=M.T;
   const g=T.g,nx=g<GRADES.length-1?GRADES[g+1]:null,pct=Math.min(100,Math.round(T.ef/(nx?nx[1]:GRADES[g][1])*100));
   const ladder=el("div",{class:"ladder"},...GRADES.slice(1).map((G,i)=>el("span",{class:"lad"+(g>=i+1?" on":"")+(g===i+1?" cur":""),style:"--rc:"+rarC(i),title:G[0]+": "+G[1]+" de esfuerzo en "+G[2]+" o más áreas. Da "+COINS[i]+" monedas"},el("i"),el("small",{text:(x=>x[0].toUpperCase()+x.slice(1))(G[0].replace("Día ","").replace("Racha asegurada","Racha"))}))));
@@ -4420,10 +4543,11 @@ function meeCol(main,M){const L=meeShown(),own=meeOwned(),t=MEE_IT&&MEE_KINDS.so
       itGrid(cut,M),cut.length<xs.length?el("button",{class:"btn ghost",type:"button",onclick:()=>{ui.colTab=k[0];saveUi();forceRender();window.scrollTo(0,0)}},"Ver los "+xs.length):null))})}
 function meeShop(main,M){const own=meeOwned(),c=meeCoins(M),t=MEE_KINDS.some(k=>k[0]===ui.shopTab)?ui.shopTab:"all",L=MEE_ITEMS.filter(x=>x.how==="S"&&!own.has(x.id)&&(t==="all"||x.t===t));
   main.append(kindTabs(t,v=>{ui.shopTab=v;saveUi();forceRender()},MEE_KINDS));
-  if(!L.length){main.append(el("div",{class:"blank full",text:"Ya tienes todo lo de aquí."}));return}
+  const ult=catLast(),nv=catLoteItems(ult).filter(x=>t==="all"||x.t===t);
+  if(nv.length)main.append(el("section",{class:"sec full"},el("div",{class:"sec-h"},el("h2",{text:"Lo nuevo: "+ult.n}),el("span",{class:"lbl",text:nv.filter(x=>own.has(x.id)).length+" de "+nv.length})),itGrid(nv,M)));setTimeout(catSeen,0);
   const can=L.filter(x=>itPrice(x)<=c).sort((a,b)=>itPrice(b)-itPrice(a)),no=L.filter(x=>itPrice(x)>c).sort((a,b)=>itPrice(a)-itPrice(b));
   if(can.length)main.append(el("section",{class:"sec full"},el("div",{class:"sec-h"},el("h2",{text:"Te alcanza para"}),el("span",{class:"lbl",text:can.length+" cosas"})),itGrid(can,M)));
-  if(no.length)main.append(el("section",{class:"sec full"},el("div",{class:"sec-h"},el("h2",{text:"Para ahorrar"}),el("span",{class:"lbl",text:"Tienes "+c.toLocaleString("es-MX")+" monedas"})),itGrid(no,M)))}
+  if(no.length)main.append(el("section",{class:"sec full"},el("div",{class:"sec-h"},el("h2",{text:"Para ahorrar"}),el("span",{class:"lbl",text:"Tienes "+c.toLocaleString("es-MX")+" monedas"})),itGrid(no,M)));if(!L.length)main.append(el("div",{class:"blank full",text:"Ya tienes todo lo de aquí."}))}
 /* ---------- APK: atrás, abrir desde widgets/notificaciones, avisos ---------- */
 function closeTopModal(){const ds=[...document.querySelectorAll("dialog.modal")];if(!ds.length)return false;const d=ds[ds.length-1],x=d.querySelector(".mx");if(x)x.click();else{try{d.close()}catch(e){}d.remove()}return true}
 window.TB_back=()=>{if(closeTopModal())return"1";

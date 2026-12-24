@@ -1268,6 +1268,7 @@ html.desk main[data-view=money]~.fab{display:none}
 .carousel .current{box-shadow:none}
 .calttl b{display:inline-block}
 #wall.ph::after{background:color-mix(in srgb,var(--bg) 79%,transparent)}
+.rembtn{justify-self:start;align-self:flex-start;width:max-content;min-height:36px;padding:6px 14px;font-size:.86rem}
 /*V2END*/</style>
 </head>
 <body>
@@ -1626,11 +1627,11 @@ window.addEventListener("pagehide",()=>{if(persistT)persist()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&persistT)persist()});
 let rsT=0;function renderSoon(){if(rsT)return;rsT=requestAnimationFrame(()=>{rsT=0;render()})}
 function queue(path,data){outbox=outbox.filter(o=>o.path!==path);outbox.push({path,data});persist();updateSync();flush()}
-function put(coll,obj){const prev=state[coll][obj.id];
+function put(coll,obj){dueIx=null;const prev=state[coll][obj.id];
   if(!prev)sfx("coin");else if((!prev.done&&obj.done)||(!prev.doneAt&&obj.doneAt)||(coll==="habits"&&JSON.stringify(prev.days||{})!==JSON.stringify(obj.days||{})))sfx("check");
   else if(["text","title","name","note","body","reason"].some(k=>(prev[k]||"")!==(obj[k]||"")))sfx("pencil");
   state[coll][obj.id]=obj;const c=Object.assign({},obj);delete c.id;queue(coll+"/"+obj.id,c)}
-function del(coll,id){if(state[coll][id])sfx("trash");delete state[coll][id];queue(coll+"/"+id,null)}
+function del(coll,id){dueIx=null;if(state[coll][id])sfx("trash");delete state[coll][id];queue(coll+"/"+id,null)}
 function putProject(p){p.updatedAt=Date.now();put("projects",p)}
 function touch(pid){const p=state.projects[pid];if(p)putProject(Object.assign({},p))}
 /* ---------- nube: Firebase (Firestore guarda copia y cola sin internet) ---------- */
@@ -2642,7 +2643,7 @@ function openTaskModal(pid,task,defDue,defText){
     const rD=el("input",{type:"date","aria-label":"Día del recordatorio"});rD.value=r0[0]||"";
     const rT=el("input",{type:"time","aria-label":"Hora del recordatorio"});rT.value=r0[1]||"09:00";
     const remBox=el("div",{class:"inline",style:"align-items:center"},rD,rT);
-    const remBtn=el("button",{class:"chip",type:"button"});
+    const remBtn=el("button",{class:"chip rembtn",type:"button"});
     const paintRem=()=>{remBox.hidden=!remOn;remBtn.setAttribute("aria-pressed",String(remOn));remBtn.replaceChildren(ic("bell"),remOn?"Quitar recordatorio":"Agregar recordatorio")};
     remBtn.addEventListener("click",()=>{remOn=!remOn;if(remOn&&!rD.value)rD.value=dp.get()||key(today());paintRem()});paintRem();
     // evento: solo aparece en el calendario, no se palomea (solo personal)
@@ -2919,8 +2920,8 @@ function renderDash(main){
 
 /* ---------- TAREAS PERSONALES (sin proyecto) ---------- */
 const personalTasks=()=>Object.values(state.items).filter(isPersonal);
-const eventsOn=k=>Object.values(state.items).filter(i=>isEvent(i)&&!i.project&&i.due===k);
-function dayTaskCounts(k){const xs=personalTasks().filter(i=>i.due===k);return{all:xs.length,done:xs.filter(i=>i.done).length,open:xs.filter(i=>!i.done).length,xs,evs:eventsOn(k)}}
+const eventsOn=k=>(byDay().D[k]||[]).filter(i=>isEvent(i)&&!i.project);
+function dayTaskCounts(k){const xs=(byDay().D[k]||[]).filter(isPersonal);return{all:xs.length,done:xs.filter(i=>i.done).length,open:xs.filter(i=>!i.done).length,xs,evs:eventsOn(k)}}
 function openDayTasksModal(k){const d=parse(k);
   modal((dl,close)=>{const body=el("div",{class:"mbody"});dl.append(body);
     const paint=()=>{const {xs,evs}=dayTaskCounts(k);body.replaceChildren(el("h3",{text:DOWL[d.getDay()]+" "+d.getDate()+" de "+MESL[d.getMonth()]}),
@@ -3254,14 +3255,21 @@ const CALF=[["habits","Hábitos","repeat"],["tasks","Tareas de proyecto","folder
 const PERSONAL_C="#8b5cf6",EVENT_C="#0e9fb0";
 const isPersonal=it=>it&&it.kind==="task"&&!it.project;
 const isEvent=it=>it&&it.kind==="event";
+/* tareas, eventos y pasos ordenados por día: el calendario pregunta por ~40 días en cada pintada.
+   Se arma una vez por pintada y se tira al terminar, así nunca muestra datos viejos. */
+let dueIx=null;
+function byDay(){if(dueIx)return dueIx;const D={},S={},add=(o,k,x)=>{(o[k]||(o[k]=[])).push(x)};
+  for(const it of Object.values(state.items))if(it.due&&(it.kind==="task"||it.kind==="event"))add(D,it.due,it);
+  for(const st of Object.values(state.steps))if(st.at)add(S,key(new Date(st.at)),st);
+  dueIx={D,S};queueMicrotask(()=>{dueIx=null});return dueIx}
 function dayEvents(d){
   const k=key(d),tk=key(today()),f=ui.calFilter,ev=[];
-  for(const it of Object.values(state.items)){if(it.kind==="event"&&!it.project&&it.due===k&&f.personal!==false){ev.push({kind:"event",text:it.text,done:false,pc:itemColor(it),it});continue}
+  for(const it of byDay().D[k]||[]){if(it.kind==="event"&&!it.project&&f.personal!==false){ev.push({kind:"event",text:it.text,done:false,pc:itemColor(it),it});continue}
     if(it.kind!=="task"||it.due!==k)continue;
     if(isPersonal(it)){if(f.personal!==false)ev.push({kind:"ptask",text:it.text,done:!!it.done,late:!it.done&&k<tk,pc:itemColor(it),it});continue}
     const p=state.projects[it.project];if(!f.tasks||!p||p.archived)continue;
     ev.push({kind:"task",text:it.text,done:!!it.done,late:!it.done&&k<tk,pc:itemColor(it),it,p})}
-  if(f.steps){for(const st of Object.values(state.steps)){const p=state.projects[st.project];if(!p||p.archived||!st.at||key(new Date(st.at))!==k)continue;ev.push({kind:st.cancelled?"stepx":"step",text:st.text,done:true,late:!!st.cancelled,pc:color(p),p,st})}
+  if(f.steps){for(const st of byDay().S[k]||[]){const p=state.projects[st.project];if(!p||p.archived)continue;ev.push({kind:st.cancelled?"stepx":"step",text:st.text,done:true,late:!!st.cancelled,pc:color(p),p,st})}
     for(const p of projList())if(p.next&&p.nextDue===k)ev.push({kind:"step",text:p.next,done:false,late:k<tk,pc:color(p),p})}
   let hab=null;
   if(f.habits){const hs=habitList().filter(h=>startOf(h)<=d&&sched(h,d));if(hs.length)hab={hs,n:hs.filter(h=>has(h,k)).length}}

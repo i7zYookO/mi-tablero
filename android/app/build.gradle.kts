@@ -10,7 +10,7 @@ val buildNumber = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
 // para que abra al instante y sin internet. Así hay un solo código para la web y para Android.
 val copyWeb by tasks.registering(Sync::class) {
     from(rootProject.projectDir.parentFile) {
-        include("index.html", "firebase-config.js", "manifest.webmanifest", "vendor/**", "icons/**", "fonts/**", "sounds/**")
+        include("index.html", "firebase-config.js", "manifest.webmanifest", "vendor/**", "icons/**", "fonts/**", "sounds/**", "mee/**")
     }
     into(layout.buildDirectory.dir("generated/webassets/web"))
 }

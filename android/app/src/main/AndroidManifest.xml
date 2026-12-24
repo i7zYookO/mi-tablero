@@ -276,6 +276,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_tasks"/>
         </receiver>
+        <receiver android:name=".HabitsWidgetReceiver" android:exported="true" android:label="@string/w_habits">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_habits"/>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

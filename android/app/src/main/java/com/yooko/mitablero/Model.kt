@@ -15,7 +15,8 @@ import java.util.Locale
 data class Entry(val text: String, val color: Int, val kind: String, val done: Boolean, val late: Boolean)
 class DayInfo(val date: LocalDate, val entries: List<Entry>, val habN: Int, val habT: Int)
 data class Area(val view: String, val icon: Int, val name: String, val big: String, val sub: String, val bad: Boolean)
-data class TaskRow(val id: String, val text: String, val color: Int, val sub: String, val late: Boolean, val today: Boolean)
+data class TaskRow(val id: String, val text: String, val color: Int, val sub: String, val late: Boolean, val today: Boolean, val prio: Int, val group: Int)
+data class HabitRow(val key: String, val name: String, val done: Boolean, val sub: String, val week: List<Int>)
 data class Filter(val habits: Boolean = true, val tasks: Boolean = true, val personal: Boolean = true, val steps: Boolean = true)
 data class Reminder(val key: String, val at: LocalDateTime, val title: String, val body: String, val nav: String)
 data class Summary(val title: String, val text: String, val lines: List<String>)
@@ -43,6 +44,11 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
     fun str(x: JSONObject, k: String): String = if (!x.has(k) || x.isNull(k)) "" else x.optString(k, "")
     private fun proj(id: String): JSONObject? = if (id.isEmpty()) null else projects.optJSONObject(id)
     private fun colorOf(p: JSONObject?): Int = parseColor(p?.let { str(it, "color") }, 0xFF5B5BD6.toInt())
+    /** Color de una tarea o evento: el que le pusiste a mano; si no, el de su proyecto, el de personales o el de eventos. */
+    private fun itemColor(it: JSONObject): Int {
+        val p = proj(str(it, "project"))
+        return parseColor(str(it, "color"), if (p != null) colorOf(p) else if (str(it, "kind") == "event") EVENT else PERSONAL)
+    }
     private fun isPersonal(it: JSONObject) = str(it, "kind") == "task" && str(it, "project").isEmpty()
     private fun dateOf(ms: Long): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
     private fun prio(it: JSONObject): Int { val p = it.optInt("prio", 2); return if (p in 1..3) p else 2 }
@@ -77,13 +83,13 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
         val k = d.toString(); val ev = ArrayList<Entry>()
         for ((_, it) in itemList) {
             val kind = str(it, "kind"); val due = str(it, "due"); val pid = str(it, "project"); val text = str(it, "text")
-            if (kind == "event" && pid.isEmpty() && due == k) { if (f.personal) ev.add(Entry(text, PERSONAL, "personal", false, false)); continue }
+            if (kind == "event" && pid.isEmpty() && due == k) { if (f.personal) ev.add(Entry(text, itemColor(it), "personal", false, false)); continue }
             if (kind != "task" || due != k) continue
             val done = it.optBoolean("done")
-            if (pid.isEmpty()) { if (f.personal) ev.add(Entry(text, PERSONAL, "personal", done, !done && k < tk)); continue }
+            if (pid.isEmpty()) { if (f.personal) ev.add(Entry(text, itemColor(it), "personal", done, !done && k < tk)); continue }
             val p = proj(pid) ?: continue
             if (!f.tasks || p.optBoolean("archived")) continue
-            ev.add(Entry(text, colorOf(p), "tasks", done, !done && k < tk))
+            ev.add(Entry(text, itemColor(it), "tasks", done, !done && k < tk))
         }
         if (f.steps) {
             for (st in stepList) {
@@ -144,18 +150,36 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
         val xs = itemList.filter { (_, it) ->
             str(it, "kind") == "task" && !it.optBoolean("done") &&
                 (str(it, "project").isEmpty() || proj(str(it, "project"))?.optBoolean("archived") == false)
-        }.sortedWith(compareBy<Pair<String, JSONObject>>({ prio(it.second) }, { str(it.second, "due").ifEmpty { "9999" } }, { it.second.optLong("createdAt") }))
+        }.sortedWith(compareBy<Pair<String, JSONObject>>({ groupOf(str(it.second, "due")) }, { str(it.second, "due").ifEmpty { "9999" } }, { prio(it.second) }, { it.second.optLong("createdAt") }))
         return xs.map { (id, it) ->
             val p = proj(str(it, "project")); val due = str(it, "due")
             val di = dueTxt(due)
             val parts = ArrayList<String>()
             if (di != null) parts.add(di)
-            if (prio(it) == 1) parts.add("Alta")
             parts.add(p?.let { str(it, "name") } ?: "Personal")
-            TaskRow(id, str(it, "text"), if (p != null) colorOf(p) else PERSONAL, parts.joinToString(" · "),
-                due.isNotEmpty() && due < tk, due == tk)
+            TaskRow(id, str(it, "text"), itemColor(it), parts.joinToString(" · "),
+                due.isNotEmpty() && due < tk, due == tk, prio(it), groupOf(due))
         }
     }
+
+    /** Los mismos grupos que la pantalla de Tareas: vencidas, hoy, mañana, 7 días, más adelante y sin fecha. */
+    private fun groupOf(due: String): Int {
+        val d = try { LocalDate.parse(due) } catch (e: Exception) { return 5 }
+        val n = java.time.temporal.ChronoUnit.DAYS.between(today, d)
+        return when { n < 0 -> 0; n == 0L -> 1; n == 1L -> 2; n <= 7 -> 3; else -> 4 }
+    }
+
+    // ---------- hábitos de hoy ----------
+    /** Cada hábito con sus últimos 7 días (el último es hoy): 1 hecho, 0 no hecho, -1 no tocaba. */
+    fun habitsToday(): List<HabitRow> = habitList.filter { !startOf(it).isAfter(today) }.map { h ->
+        val week = (6 downTo 0).map { i ->
+            val d = today.minusDays(i.toLong())
+            if (has(h, d.toString())) 1 else if (d.isBefore(startOf(h)) || !sched(h, d)) -1 else 0
+        }
+        val done = has(h, tk)
+        HabitRow(str(h, "name"), str(h, "name"), done,
+            if (done) "Hecho" else if (skipped(h, tk)) "Hoy no se pudo" else if (!sched(h, today)) "Hoy no toca" else "Pendiente", week)
+    }.sortedBy { if (it.sub == "Pendiente") 0 else if (it.done) 2 else 1 }
 
     fun dueTxt(due: String): String? {
         val d = try { LocalDate.parse(due) } catch (e: Exception) { return null }
@@ -178,38 +202,45 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
         val per = open.filter { isPersonal(it) && str(it, "due").let { d -> d.isNotEmpty() && d <= tk } }.sortedBy { str(it, "due") }
         val pro = open.filter { val p = proj(str(it, "project")); p != null && !p.optBoolean("archived") && str(it, "due").let { d -> d.isNotEmpty() && d <= tk } }.sortedBy { str(it, "due") }
         val nexts = projList.map { it.second }.filter { !it.optBoolean("archived") && str(it, "next").isNotEmpty() }.sortedByDescending { it.optLong("updatedAt") }
-        for (e in evs) lines.add("• 📅 " + str(e, "text") + (str(e, "remindAt").substringAfter("T", "").let { if (it.isNotEmpty()) " · $it" else "" }))
+        if (evs.isNotEmpty()) lines.add(HEAD + "Eventos")
+        for (e in evs) lines.add("• " + str(e, "text") + (str(e, "remindAt").substringAfter("T", "").let { if (it.isNotEmpty()) " · $it" else "" }))
+        if (per.isNotEmpty()) lines.add(HEAD + "Tareas personales")
         for (t in per) lines.add("• " + str(t, "text") + (if (str(t, "due") < tk) " (vencida)" else ""))
+        if (pro.isNotEmpty()) lines.add(HEAD + "Tareas de proyectos")
         for (t in pro) lines.add("• " + str(t, "text") + " · " + str(proj(str(t, "project"))!!, "name") + (if (str(t, "due") < tk) " (vencida)" else ""))
-        for (p in nexts) lines.add("• ➜ " + str(p, "next") + " · " + str(p, "name") + str(p, "nextDue").let { if (it.isEmpty()) "" else if (it < tk) " (vencido)" else if (it == tk) " (hoy)" else "" })
+        if (nexts.isNotEmpty()) lines.add(HEAD + "Siguientes pasos")
+        for (p in nexts) lines.add("• " + str(p, "next") + " · " + str(p, "name") + str(p, "nextDue").let { if (it.isEmpty()) "" else if (it < tk) " (vencido)" else if (it == tk) " (hoy)" else "" })
         val nT = per.size + pro.size + evs.size
         val parts = ArrayList<String>()
         parts.add(if (nT > 0) "$nT pendiente${if (nT > 1) "s" else ""} para hoy" else "Nada vence hoy")
         if (nexts.isNotEmpty()) parts.add("${nexts.size} paso${if (nexts.size > 1) "s" else ""} en curso")
         val nm = name()
-        return Summary("Buenos días" + (if (nm.isNotEmpty()) ", $nm" else "") + " ☀️", parts.joinToString(" · "), lines)
+        return Summary("Buenos días" + (if (nm.isNotEmpty()) ", $nm" else ""), parts.joinToString(" · "), lines)
     }
 
     /** Fin del día: hábitos sin hacer, lo que vence hoy, diario y dinero del día. */
     fun evening(): Summary {
         val lines = ArrayList<String>(); var pend = 0
         val hs = habitList.filter { needsToday(it) && !startOf(it).isAfter(today) }
-        if (hs.isNotEmpty()) { pend += hs.size; for (h in hs) lines.add("• " + str(h, "name") + " (hábito)") }
+        if (hs.isNotEmpty()) { pend += hs.size; lines.add(HEAD + "Hábitos sin marcar"); for (h in hs) lines.add("• " + str(h, "name")) }
         val dueT = itemList.map { it.second }.filter { str(it, "kind") == "task" && !it.optBoolean("done") && str(it, "due") == tk &&
             (isPersonal(it) || proj(str(it, "project"))?.optBoolean("archived") == false) }
-        for (t in dueT) { pend++; lines.add("• " + str(t, "text") + (proj(str(t, "project"))?.let { " · " + str(it, "name") } ?: "") + " (vence hoy)") }
-        for ((_, p) in projList) if (!p.optBoolean("archived") && str(p, "next").isNotEmpty() && str(p, "nextDue") == tk) { pend++; lines.add("• ➜ " + str(p, "next") + " · " + str(p, "name") + " (vence hoy)") }
+        val nx = projList.map { it.second }.filter { !it.optBoolean("archived") && str(it, "next").isNotEmpty() && str(it, "nextDue") == tk }
+        if (dueT.isNotEmpty() || nx.isNotEmpty()) lines.add(HEAD + "Vence hoy")
+        for (t in dueT) { pend++; lines.add("• " + str(t, "text") + (proj(str(t, "project"))?.let { " · " + str(it, "name") } ?: "")) }
+        for (p in nx) { pend++; lines.add("• " + str(p, "next") + " · " + str(p, "name")) }
+        lines.add(HEAD + "Tu registro")
         val sun = today.dayOfWeek == DayOfWeek.SUNDAY; val j = journal.optJSONObject(tk)
         val jOk = if (sun) (j?.optInt("w", 0) ?: 0) == 1 else j != null
-        if (!jOk) { pend++; lines.add(if (sun) "• 📓 Te falta la review de la semana" else "• 📓 Te falta la nota del diario de hoy") }
+        if (!jOk) { pend++; lines.add(if (sun) "• Te falta la review de la semana" else "• Te falta la nota del diario de hoy") }
         val mv = moneyList().filter { it.third == tk }
-        if (mv.isEmpty()) lines.add("• 💵 No registraste movimientos de dinero hoy")
+        if (mv.isEmpty()) lines.add("• No registraste movimientos de dinero hoy")
         else {
             val out = mv.filter { it.first == "out" }.sumOf { it.second }; val inn = mv.filter { it.first == "in" }.sumOf { it.second }
-            lines.add("• 💵 Hoy: gastaste ${money(out)}" + (if (inn > 0) " e ingresaste ${money(inn)}" else ""))
+            lines.add("• Hoy gastaste ${money(out)}" + (if (inn > 0) " e ingresaste ${money(inn)}" else ""))
         }
         val txt = if (pend == 0) "¡Día completo! Todo al corriente." else "Te queda${if (pend > 1) "n" else ""} $pend pendiente${if (pend > 1) "s" else ""} de hoy"
-        return Summary("Cierre del día 🌙", txt, lines)
+        return Summary("Cierre del día", txt, lines)
     }
 
     /** Tareas (personales y de proyecto) y siguientes pasos con fecha límite que ya pasó y no se completaron. */
@@ -225,7 +256,7 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
         for ((_, p) in projList) {
             val d = str(p, "nextDue")
             if (!p.optBoolean("archived") && str(p, "next").isNotEmpty() && d.isNotEmpty() && d < tk)
-                r.add(d to "• ➜ " + str(p, "next") + " · " + str(p, "name") + " (" + (dueTxt(d) ?: d) + ")")
+                r.add(d to "• " + str(p, "next") + " · " + str(p, "name") + " (" + (dueTxt(d) ?: d) + ")")
         }
         return r.sortedBy { it.first }.map { it.second }
     }
@@ -239,7 +270,7 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
             val at = try { LocalDateTime.parse(ra) } catch (e: Exception) { continue }
             if (at.isBefore(from) || at.isAfter(until)) continue
             val note = str(it, "note").take(140)
-            r.add(Reminder("t:$id:$ra", at, "🔔 " + str(it, "text"), note.ifEmpty { if (kind == "event") "Recordatorio de tu evento." else "Recordatorio de tu tarea." }, "task:$id"))
+            r.add(Reminder("t:$id:$ra", at, str(it, "text"), note.ifEmpty { if (kind == "event") "Recordatorio de tu evento." else "Recordatorio de tu tarea." }, "task:$id"))
         }
         for (h in habitList) {
             val rm = str(h, "remind"); if (!Regex("^\\d{1,2}:\\d{2}$").matches(rm)) continue
@@ -248,7 +279,7 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
             while (!d.isAfter(until.toLocalDate())) {
                 val at = d.atTime(t)
                 if (!at.isBefore(from) && !at.isAfter(until) && sched(h, d)) {
-                    r.add(Reminder("h:" + str(h, "name") + ":" + d, at, "⏰ " + str(h, "name"), "Toca hoy. Márcalo cuando lo hagas.", "habits")); break
+                    r.add(Reminder("h:" + str(h, "name") + ":" + d, at, str(h, "name"), "Toca hoy. Márcalo cuando lo hagas.", "habits")); break
                 }
                 d = d.plusDays(1)
             }
@@ -274,6 +305,10 @@ class Model(val s: JSONObject, val today: LocalDate = LocalDate.now()) {
 
     companion object {
         val PERSONAL = Color.parseColor("#8b5cf6")
+        val EVENT = Color.parseColor("#0e9fb0")
+        /** Marca de título de sección dentro de las líneas de una notificación (se pinta en negritas). */
+        const val HEAD = "§"
+        val GROUPS = arrayOf("Vencidas", "Hoy", "Mañana", "Próximos 7 días", "Más adelante", "Sin fecha")
         val MES = arrayOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
         val MESL = arrayOf("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
         val DOW = arrayOf("dom", "lun", "mar", "mié", "jue", "vie", "sáb")

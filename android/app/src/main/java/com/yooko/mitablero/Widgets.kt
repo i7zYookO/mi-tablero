@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -24,6 +25,7 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
+import androidx.glance.appwidget.lazy.itemsIndexed
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.background
@@ -56,8 +58,10 @@ private object C {
     val surface = ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF12151B))
     val cell = ColorProvider(day = Color(0xFFF0F1F5), night = Color(0xFF1A1E26))
     val fg = ColorProvider(day = Color(0xFF161922), night = Color(0xFFECEEF3))
+    val empty = ColorProvider(day = Color(0xFFD3D7E0), night = Color(0xFF3A4150))
     val muted = ColorProvider(day = Color(0xFF5D6475), night = Color(0xFF9AA1B2))
     val bad = Fixed(Color(0xFFE5484D))
+    val warn = Fixed(Color(0xFFE59E0B))
     val white = Fixed(Color.White)
 }
 
@@ -73,7 +77,8 @@ object Widgets {
     suspend fun updateAll(ctx: Context) {
         val am = AppWidgetManager.getInstance(ctx); val gm = GlanceAppWidgetManager(ctx)
         val pairs = listOf(MonthWidgetReceiver::class.java to MonthWidget(), WeekWidgetReceiver::class.java to WeekWidget(),
-            AreasWidgetReceiver::class.java to AreasWidget(), TasksWidgetReceiver::class.java to TasksWidget())
+            AreasWidgetReceiver::class.java to AreasWidget(), TasksWidgetReceiver::class.java to TasksWidget(),
+            HabitsWidgetReceiver::class.java to HabitsWidget())
         for ((rc, w) in pairs) {
             val ids = try { am.getAppWidgetIds(ComponentName(ctx, rc)) } catch (e: Exception) { IntArray(0) }
             for (id in ids) try { w.update(ctx, gm.getGlanceIdBy(id)) } catch (e: Exception) { }
@@ -198,7 +203,9 @@ private fun AreasView(ctx: Context, m: Model?) {
         LazyColumn(GlanceModifier.fillMaxSize()) {
             items(areas, itemId = { it.view.hashCode().toLong() }) { a ->
                 Row(GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(open(ctx, a.view)), verticalAlignment = Alignment.CenterVertically) {
-                    Image(ImageProvider(a.icon), contentDescription = null, colorFilter = ColorFilter.tint(acc), modifier = GlanceModifier.size(20.dp))
+                    Box(GlanceModifier.size(34.dp).background(Fixed(Color(accentOf(m)).copy(alpha = .15f))).cornerRadius(11.dp), contentAlignment = Alignment.Center) {
+                        Image(ImageProvider(a.icon), contentDescription = null, colorFilter = ColorFilter.tint(acc), modifier = GlanceModifier.size(19.dp))
+                    }
                     Spacer(GlanceModifier.width(10.dp))
                     Column(GlanceModifier.defaultWeight()) {
                         Text(a.name, maxLines = 1, style = TextStyle(color = C.fg, fontSize = 13.sp, fontWeight = FontWeight.Medium))
@@ -211,7 +218,57 @@ private fun AreasView(ctx: Context, m: Model?) {
     }
 }
 
+/** Título del widget con un número al lado y, si se pide, el botón "+" para agregar sin buscar en la app. */
+@Composable
+private fun Head(ctx: Context, title: String, sub: String, nav: String, acc: Color, plus: String?) {
+    Row(GlanceModifier.fillMaxWidth().padding(start = 2.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(GlanceModifier.defaultWeight().clickable(open(ctx, nav))) {
+            Text(title, maxLines = 1, style = TextStyle(color = C.fg, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+            Text(sub, maxLines = 1, style = TextStyle(color = C.muted, fontSize = 11.sp))
+        }
+        if (plus != null) Box(GlanceModifier.size(38.dp).background(Fixed(acc)).cornerRadius(13.dp).clickable(open(ctx, plus)), contentAlignment = Alignment.Center) {
+            Image(ImageProvider(R.drawable.w_plus), contentDescription = "Agregar tarea",
+                colorFilter = ColorFilter.tint(if (acc.luminance() > .45f) Fixed(Color(0xFF161922)) else C.white), modifier = GlanceModifier.size(20.dp))
+        }
+    }
+}
+
+// ---------------- hábitos de hoy ----------------
+class HabitsWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val m = loadModel(context)
+        provideContent { HabitsView(context, m) }
+    }
+}
+
+@Composable
+private fun HabitsView(ctx: Context, m: Model?) {
+    if (m == null) { Empty(ctx, "Abre Mi Tablero una vez para ver aquí tus hábitos."); return }
+    val acc = Color(accentOf(m)); val xs = m.habitsToday(); val n = xs.count { it.done }
+    Column(GlanceModifier.fillMaxSize().background(C.surface).cornerRadius(20.dp).padding(horizontal = 10.dp, vertical = 8.dp)) {
+        Head(ctx, "Tus hábitos", if (xs.isEmpty()) "Crea el primero" else "$n hecho${if (n == 1) "" else "s"} hoy", "habits", acc, null)
+        LazyColumn(GlanceModifier.fillMaxSize()) {
+            itemsIndexed(xs, itemId = { i, _ -> i.toLong() }) { _, h ->
+                Row(GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(open(ctx, "habits")), verticalAlignment = Alignment.CenterVertically) {
+                    Column(GlanceModifier.defaultWeight()) {
+                        Text(h.name, maxLines = 1, style = TextStyle(color = if (h.done) C.muted else C.fg, fontSize = 13.sp, fontWeight = FontWeight.Medium))
+                        Text(h.sub, maxLines = 1, style = TextStyle(color = if (h.done) Fixed(acc) else C.muted, fontSize = 11.sp))
+                    }
+                    // últimos 7 días, hoy al final
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        for (d in h.week) Box(GlanceModifier.padding(start = 4.dp)) {
+                            Box(GlanceModifier.size(9.dp).background(if (d == 1) Fixed(acc) else if (d == 0) C.empty else C.cell).cornerRadius(5.dp)) {}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // ---------------- todas las tareas ----------------
+/** Una línea de la lista: título de grupo o tarea. */
+private class Line(val head: String?, val t: TaskRow?)
 class TasksWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val m = loadModel(context)
@@ -223,23 +280,30 @@ class TasksWidget : GlanceAppWidget() {
 private fun TasksView(ctx: Context, m: Model?) {
     if (m == null) { Empty(ctx, "Abre Mi Tablero una vez para ver aquí tus tareas."); return }
     val acc = Color(accentOf(m)); val xs = m.tasks()
+    val rows = ArrayList<Line>(); var g = -1
+    for (t in xs) { if (t.group != g) { g = t.group; rows.add(Line(Model.GROUPS[g], null)) }; rows.add(Line(null, t)) }
     Column(GlanceModifier.fillMaxSize().background(C.surface).cornerRadius(20.dp).padding(horizontal = 10.dp, vertical = 8.dp)) {
-        Row(GlanceModifier.fillMaxWidth().padding(start = 2.dp, bottom = 4.dp).clickable(open(ctx, "tasks")), verticalAlignment = Alignment.CenterVertically) {
-            Text("Tus tareas", style = TextStyle(color = C.fg, fontSize = 14.sp, fontWeight = FontWeight.Bold), modifier = GlanceModifier.defaultWeight())
-            Text("${xs.size} pendiente${if (xs.size == 1) "" else "s"}", style = TextStyle(color = C.muted, fontSize = 11.sp))
-        }
+        Head(ctx, "Tus tareas", if (xs.isEmpty()) "Nada pendiente" else "${xs.size} pendiente${if (xs.size == 1) "" else "s"}", "tasks", acc, "new:task")
         if (xs.isEmpty()) {
             Box(GlanceModifier.fillMaxSize().clickable(open(ctx, "tasks")), contentAlignment = Alignment.Center) {
-                Text("Todo al día ✨", style = TextStyle(color = C.muted, fontSize = 13.sp))
+                Text("Todo al día. Toca + para agregar algo.", style = TextStyle(color = C.muted, fontSize = 13.sp))
             }
         } else LazyColumn(GlanceModifier.fillMaxSize()) {
-            items(xs, itemId = { it.id.hashCode().toLong() }) { t ->
-                Row(GlanceModifier.fillMaxWidth().padding(vertical = 4.dp).clickable(open(ctx, "task:" + t.id)), verticalAlignment = Alignment.CenterVertically) {
-                    Box(GlanceModifier.width(4.dp).height(30.dp).background(Fixed(Color(t.color))).cornerRadius(2.dp)) {}
-                    Spacer(GlanceModifier.width(8.dp))
-                    Column(GlanceModifier.defaultWeight()) {
-                        Text(t.text, maxLines = 2, style = TextStyle(color = C.fg, fontSize = 13.sp))
-                        Text(t.sub, maxLines = 1, style = TextStyle(color = if (t.late) C.bad else if (t.today) Fixed(acc) else C.muted, fontSize = 11.sp))
+            items(rows, itemId = { (it.head ?: it.t!!.id).hashCode().toLong() }) { r ->
+                val t = r.t
+                if (t == null) Text(r.head!!, style = TextStyle(color = if (r.head == Model.GROUPS[0]) C.bad else C.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                    modifier = GlanceModifier.fillMaxWidth().padding(start = 2.dp, top = 6.dp, bottom = 2.dp))
+                else Box(GlanceModifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                    // la tira de la izquierda es el color de la tarea; el punto de la derecha, su importancia
+                    Row(GlanceModifier.fillMaxWidth().background(C.cell).cornerRadius(10.dp).clickable(open(ctx, "task:" + t.id)), verticalAlignment = Alignment.CenterVertically) {
+                        Box(GlanceModifier.width(5.dp).height(44.dp).background(Fixed(Color(t.color)))) {}
+                        Column(GlanceModifier.defaultWeight().padding(horizontal = 9.dp, vertical = 5.dp)) {
+                            Text(t.text, maxLines = 2, style = TextStyle(color = C.fg, fontSize = 13.sp))
+                            Text(t.sub, maxLines = 1, style = TextStyle(color = if (t.late) C.bad else if (t.today) Fixed(acc) else C.muted, fontSize = 11.sp))
+                        }
+                        if (t.prio < 3) Box(GlanceModifier.padding(end = 11.dp)) {
+                            Box(GlanceModifier.size(9.dp).background(if (t.prio == 1) C.bad else C.warn).cornerRadius(5.dp)) {}
+                        }
                     }
                 }
             }
@@ -251,3 +315,4 @@ class MonthWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWi
 class WeekWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = WeekWidget() }
 class AreasWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = AreasWidget() }
 class TasksWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = TasksWidget() }
+class HabitsWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = HabitsWidget() }

@@ -9,8 +9,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.StyleSpan
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -18,6 +25,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import org.json.JSONObject
 
 /** Notificaciones hechas en el teléfono: llegan a su hora aunque no haya internet. */
 object Alarms {
@@ -73,11 +81,62 @@ object Alarms {
                 for (r in m.reminders(LocalDateTime.now(), 8).take(60)) add("remind", r.key, r.at) { it.putExtra("title", r.title).putExtra("body", r.body).putExtra("nav", r.nav) }
             }
         }
+        // los que pospusiste con el botón de la notificación (se guardan para que sobrevivan a un reinicio)
+        val sn = snoozed(ctx); val keep = JSONObject(); val t0 = System.currentTimeMillis()
+        for (k in sn.keys().asSequence().toList()) {
+            val o = sn.optJSONObject(k) ?: continue; val at = o.optLong("at"); if (at <= t0) continue
+            keep.put(k, o)
+            add("later", k, LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(at), ZoneId.systemDefault())) { it.putExtra("title", o.optString("title")).putExtra("body", o.optString("body")).putExtra("nav", o.optString("nav")) }
+        }
+        prefs.edit().putString("snooze", keep.toString()).apply()
         for (k in old - now) {
             val (type, key) = k.split("|", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
             am.cancel(pi(ctx, type, key))
         }
         prefs.edit().putStringSet("alarms", now).apply()
+    }
+
+    private fun snoozed(ctx: Context): JSONObject = try { JSONObject(Store.prefs(ctx).getString("snooze", "{}")!!) } catch (e: Exception) { JSONObject() }
+
+    /** Botón "Posponer 1 h" de un recordatorio. */
+    @Synchronized fun snooze(ctx: Context, key: String, i: Intent) {
+        val s = snoozed(ctx)
+        s.put(key, JSONObject().put("at", System.currentTimeMillis() + 3_600_000L).put("title", i.getStringExtra("title") ?: "Recordatorio")
+            .put("body", i.getStringExtra("body") ?: "").put("nav", i.getStringExtra("nav") ?: "dash"))
+        Store.prefs(ctx).edit().putString("snooze", s.toString()).commit()
+        ctx.getSystemService(NotificationManager::class.java).cancel(i.getIntExtra("nid", 0))
+    }
+
+    fun remindId(key: String) = 2000 + (key.hashCode() and 0x3fffffff) % 100000
+
+    fun remind(ctx: Context, key: String, title: String, body: String, nav: String) {
+        val id = remindId(key)
+        val later = pi(ctx, "snooze", key) { it.putExtra("title", title).putExtra("body", body).putExtra("nav", nav).putExtra("nid", id) }
+        notify(ctx, id, App.CH_REMIND, title, body, emptyList(), nav, R.drawable.w_bell,
+            listOf(Notification.Action.Builder(null, "Posponer 1 h", later).build(),
+                Notification.Action.Builder(null, "Abrir", openIntent(ctx, nav, id)).build()))
+    }
+
+    private fun accent(ctx: Context) = Model.parseColor(Store.snapshot(ctx)?.optString("accent"), 0xFF1F6F5C.toInt())
+
+    /** Círculo del color de tu app con el dibujo del aviso (el sol, la luna, la campana…). */
+    private fun badge(ctx: Context, icon: Int, color: Int): Bitmap {
+        val n = 128; val bm = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888); val c = Canvas(bm)
+        c.drawCircle(n / 2f, n / 2f, n / 2f, Paint(Paint.ANTI_ALIAS_FLAG).also { it.color = color })
+        val light = android.graphics.Color.luminance(color) > .45f
+        ctx.getDrawable(icon)?.mutate()?.let { it.setTint(if (light) 0xFF161922.toInt() else -1); it.setBounds(34, 34, n - 34, n - 34); it.draw(c) }
+        return bm
+    }
+
+    /** El texto largo con los títulos de cada parte en negritas. */
+    private fun rich(text: String, lines: List<String>): CharSequence {
+        val b = SpannableStringBuilder(text)
+        for (l in lines) {
+            val h = l.startsWith(Model.HEAD); b.append(if (h) "\n\n" else "\n")
+            val s = b.length; b.append(l.removePrefix(Model.HEAD))
+            if (h) b.setSpan(StyleSpan(Typeface.BOLD), s, b.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return b
     }
 
     fun openIntent(ctx: Context, nav: String, req: Int): PendingIntent {
@@ -86,16 +145,19 @@ object Alarms {
         return PendingIntent.getActivity(ctx, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    fun notify(ctx: Context, id: Int, channel: String, title: String, text: String, lines: List<String>, nav: String) {
+    fun notify(ctx: Context, id: Int, channel: String, title: String, text: String, lines: List<String>, nav: String,
+               icon: Int = R.drawable.w_check, actions: List<Notification.Action> = emptyList()) {
         if (!canNotify(ctx)) return
+        val col = accent(ctx)
         val b = Notification.Builder(ctx, channel)
-            .setSmallIcon(R.drawable.w_check)
+            .setSmallIcon(icon).setLargeIcon(badge(ctx, icon, col))
             .setContentTitle(title).setContentText(text)
             .setContentIntent(openIntent(ctx, nav, id))
             .setAutoCancel(true)
             .setCategory(if (channel == App.CH_REMIND) Notification.CATEGORY_REMINDER else Notification.CATEGORY_EVENT)
-            .setColor(Model.parseColor(Store.snapshot(ctx)?.optString("accent"), 0xFF1F6F5C.toInt()))
-        if (lines.isNotEmpty()) b.setStyle(Notification.BigTextStyle().bigText((listOf(text) + lines).joinToString("\n")))
+            .setColor(col).setShowWhen(true)
+        for (a in actions) b.addAction(a)
+        if (lines.isNotEmpty()) b.setStyle(Notification.BigTextStyle().bigText(rich(text, lines)))
         try { ctx.getSystemService(NotificationManager::class.java).notify(id, b.build()) } catch (e: SecurityException) { }
     }
 }
@@ -123,7 +185,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 val m = Model.load(ctx) ?: return
                 if (!m.prefs.optBoolean("notifOn", true)) return
                 val s = if (type == "morning") m.morning() else m.evening()
-                Alarms.notify(ctx, if (type == "morning") 1001 else 1002, App.CH_SUMMARY, s.title, s.text, s.lines, if (type == "morning") "dash" else "areas")
+                Alarms.notify(ctx, if (type == "morning") 1001 else 1002, App.CH_SUMMARY, s.title, s.text, s.lines, if (type == "morning") "dash" else "areas",
+                    if (type == "morning") R.drawable.w_sun else R.drawable.w_moon)
                 Widgets.updateAll(ctx)
             }
             "overdue" -> {
@@ -139,14 +202,14 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
                 sp.edit().putLong("overdueLast", System.currentTimeMillis()).apply()
                 val n = xs.size
-                Alarms.notify(ctx, 1003, App.CH_OVERDUE, "⚠️ Tienes $n tarea${if (n > 1) "s" else ""} vencida${if (n > 1) "s" else ""}",
-                    "Complétala${if (n > 1) "s" else ""} o reagéndala${if (n > 1) "s" else ""}. Te lo recuerdo cada 2 días.", xs.take(12), "overdue")
+                Alarms.notify(ctx, 1003, App.CH_OVERDUE, "Tienes $n tarea${if (n > 1) "s" else ""} vencida${if (n > 1) "s" else ""}",
+                    "Complétala${if (n > 1) "s" else ""} o reagéndala${if (n > 1) "s" else ""}. Te lo recuerdo cada 2 días.", xs.take(12), "overdue", R.drawable.w_alert)
             }
-            "remind" -> {
+            "snooze" -> Alarms.snooze(ctx, key, intent)
+            "remind", "later" -> {
                 val m = Model.load(ctx)
                 if (m != null && (!m.prefs.optBoolean("notifOn", true) || !m.stillDue(key))) return
-                Alarms.notify(ctx, 2000 + (key.hashCode() and 0x3fffffff) % 100000, App.CH_REMIND,
-                    intent.getStringExtra("title") ?: "Recordatorio", intent.getStringExtra("body") ?: "", emptyList(), intent.getStringExtra("nav") ?: "dash")
+                Alarms.remind(ctx, key, intent.getStringExtra("title") ?: "Recordatorio", intent.getStringExtra("body") ?: "", intent.getStringExtra("nav") ?: "dash")
             }
         }
     }

@@ -1074,6 +1074,7 @@ dialog.modal .mbody>.itface:first-child{padding-right:18px}
 /* marcos dibujados */
 .avatar[data-fr=svg]{border-color:transparent;box-shadow:none!important}
 .avatar[data-fr=svg]::before{inset:-20%;border-radius:0;background:var(--frimg) center/100% 100% no-repeat;-webkit-mask:none;mask:none}
+.avatar.big[data-fr=svg]::before{inset:-20%;-webkit-mask:none;mask:none}
 #avatarBtn[data-fr=svg]{margin:5px}
 /* tu personaje */
 .meehero{background:var(--surface);border-radius:20px;padding:20px 18px;margin:0;box-shadow:var(--shadow);gap:22px}
@@ -3916,7 +3917,7 @@ function paceChart(y,m,S,PS,lastD){const nd=new Date(y,m+1,0).getDate(),pd=new D
   if(A.length){e("path",{d:line(A)+"L"+X(A.length-1)+" "+(H-18)+"L"+X(0)+" "+(H-18)+"Z",class:"fill"});e("path",{d:line(A),class:"cur"})}
   const vl=e("line",{y1:8,y2:H-18,class:"vl",visibility:"hidden"}),dt=e("circle",{r:5,class:"dt",visibility:"hidden"});if(A.length){dt.setAttribute("cx",X(A.length-1));dt.setAttribute("cy",Y(A[A.length-1]));dt.setAttribute("visibility","visible")}
   const mv=ev=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.round(((ev.clientX-r.left)/r.width*W-8)/(W-16)*(N-1)))),a=A[i],b=B[Math.min(i,B.length-1)];vl.setAttribute("x1",X(i));vl.setAttribute("x2",X(i));vl.setAttribute("visibility","visible");if(a!=null){dt.setAttribute("cx",X(i));dt.setAttribute("cy",Y(a))}
-    tip.hidden=false;tip.replaceChildren(el("b",{text:"Día "+(i+1)}),a!=null?el("span",{text:"Este mes "+money(Math.round(a))}):null,PS.out.length?el("span",{text:"El pasado "+money(Math.round(b))}):"");tip.style.left=Math.min(82,Math.max(18,X(i)/W*100))+"%"};
+    tip.hidden=false;tip.replaceChildren(el("b",{text:"Día "+(i+1)}),a!=null?el("span",{text:"Este mes "+money(Math.round(a))}):"",PS.out.length?el("span",{text:"El pasado "+money(Math.round(b))}):"");tip.style.left=Math.min(82,Math.max(18,X(i)/W*100))+"%"};
   sv.addEventListener("pointermove",mv);sv.addEventListener("pointerdown",mv);sv.addEventListener("pointerleave",()=>{tip.hidden=true;vl.setAttribute("visibility","hidden");if(A.length){dt.setAttribute("cx",X(A.length-1));dt.setAttribute("cy",Y(A[A.length-1]))}});
   box.append(sv,tip,el("div",{class:"hleg"},el("i",{class:"lg cur"}),el("span",{text:"Este mes"}),PS.out.length?el("i",{class:"lg prev"}):"",PS.out.length?el("span",{text:"El pasado"}):""));return box}
 /* calendario tipo trading: verde si entró más de lo que salió ese día, rojo si al revés */
@@ -4390,13 +4391,13 @@ function meeItem(it){
         it.t==="ck"?el("button",{class:"btn ghost",type:"button",onclick:e=>burst(body.querySelector(".f-ck .ok"),it.k)},ic("play"),"Ver"):
         it.t==="pk"?el("button",{class:"btn ghost",type:"button",onclick:()=>packPlay(it.k)},ic("play"),"Oír"):it.t==="sd"?el("button",{class:"btn ghost",type:"button",onclick:()=>sfx(it.cat,true,it.i)},ic("play"),"Oír"):null;
       const face=meeFace(it,true);
-      body.replaceChildren(el("div",{class:"itface t-"+it.t,style:"--rc:"+rarC(it.r)},face),el("h3",{text:it.n}),
+      body.replaceChildren(...[el("div",{class:"itface t-"+it.t,style:"--rc:"+rarC(it.r)},face),el("h3",{text:it.n}),
         el("p",{class:"note"},kind[1],", ",el("b",{style:"color:"+rarC(it.r),text:rarN(it.r).toLowerCase()}),". "+(it.t==="sd"?"Suena "+SFX_NAMES[it.cat].toLowerCase()+".":kind[4]+".")),
         has?null:el("div",{class:"ithow"},el("span",{text:h[0]}),el("span",{class:"pb"},el("i",{style:"width:"+Math.round(h[1]/h[2]*100)+"%"})),el("small",{text:h[1].toLocaleString("es-MX")+" de "+h[2].toLocaleString("es-MX")})),
         !has&&skin?el("p",{class:"note",text:"Así se vería tu app con esto puesto."}):null,
         el("div",{class:"mfoot"},demo,
           has?(on&&it.t!=="pk"&&it.t!=="sd"?el("button",{class:"btn ghost",type:"button",onclick:()=>{skinTry=null;meeSetEquip(it.t,null);close();forceRender()}},"Quitar"):el("button",{class:"btn",type:"button",disabled:on||null,onclick:()=>{itUse(it);close();forceRender()}},on?"En uso":"Usar")):
-          it.how==="S"?el("button",{class:"btn",type:"button",disabled:meeCoins(M)<itPrice(it)||null,onclick:()=>meeBuy(it,()=>{close();forceRender()})},ic("coin"),"Comprar por "+itPrice(it)):null))};
+          it.how==="S"?el("button",{class:"btn",type:"button",disabled:meeCoins(M)<itPrice(it)||null,onclick:()=>meeBuy(it,()=>{close();forceRender()})},ic("coin"),"Comprar por "+itPrice(it)):null)].filter(Boolean))};/* sin vacíos: replaceChildren los escribiría como "null" */
     paint()})}
 function itCard(it,M){const has=meeOwns(it.id),on=has&&itOn(it),h=has?null:itHow(it,M);
   return el("button",{class:"itc"+(has?"":" locked")+(on?" on":""),type:"button",style:"--rc:"+rarC(it.r),"aria-label":it.n+(has?on?", en uso":", tuyo":", "+h[0]),onclick:()=>meeItem(it)},
